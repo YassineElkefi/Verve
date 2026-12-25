@@ -1,0 +1,218 @@
+import Link from "next/link";
+import {
+  ArrowRight,
+  BookOpen,
+  CheckCircle2,
+  Clock3,
+  GraduationCap,
+  Play,
+  Sparkles,
+} from "lucide-react";
+
+import { AppShell } from "@/components/layout/app-shell";
+import { germanA1Course } from "@/features/learning/data/german-a1";
+
+export default function CoursesPage() {
+  const totalLessons = germanA1Course.units.reduce(
+    (total, unit) => total + unit.lessons.length,
+    0,
+  );
+
+  return (
+    <AppShell>
+      <div className="mx-auto max-w-[1150px] space-y-8">
+        <div>
+          <div className="mb-3 flex items-center gap-2 text-xs font-semibold text-primary">
+            <GraduationCap size={16} />
+            YOUR COURSES
+          </div>
+
+          <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">
+            My learning
+          </h1>
+
+          <p className="mt-2 text-sm text-muted">
+            Explore your learning path and continue building your skills.
+          </p>
+        </div>
+
+        <section className="overflow-hidden rounded-3xl border border-border bg-surface">
+          <div className="relative overflow-hidden bg-[#173F32] p-6 text-white sm:p-9">
+            <div className="pointer-events-none absolute -right-16 -top-24 h-72 w-72 rounded-full border-[40px] border-white/[0.05]" />
+
+            <div className="relative z-10">
+              <div className="flex flex-wrap items-center gap-3">
+                <span className="text-4xl">{germanA1Course.flag}</span>
+
+                <span className="rounded-full bg-white/10 px-3 py-1.5 text-xs font-bold text-emerald-100">
+                  CEFR {germanA1Course.level}
+                </span>
+
+                <span className="rounded-full bg-emerald-400/15 px-3 py-1.5 text-xs font-bold text-emerald-200">
+                  YOUR ACTIVE COURSE
+                </span>
+              </div>
+
+              <h2 className="mt-6 text-2xl font-bold sm:text-3xl">
+                {germanA1Course.title}
+              </h2>
+
+              <p className="mt-3 max-w-xl text-sm leading-6 text-emerald-100/80">
+                {germanA1Course.description}
+              </p>
+
+              <div className="mt-7 flex flex-wrap gap-5 text-xs text-emerald-100">
+                <span className="flex items-center gap-2">
+                  <BookOpen size={15} />
+                  {totalLessons} lessons
+                </span>
+
+                <span className="flex items-center gap-2">
+                  <GraduationCap size={15} />
+                  4 units
+                </span>
+
+                <span className="flex items-center gap-2">
+                  <Sparkles size={15} />
+                  Beginner friendly
+                </span>
+              </div>
+
+              <Link
+                href="/learn/german-a1/lesson-1"
+                className="mt-8 inline-flex items-center gap-2 rounded-xl bg-white px-5 py-3 text-sm font-bold text-[#173F32] transition hover:bg-emerald-50"
+              >
+                <Play size={16} fill="currentColor" />
+                Start learning
+                <ArrowRight size={16} />
+              </Link>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-2 divide-x divide-border sm:grid-cols-4">
+            <CourseMetric label="Course level" value="A1 Beginner" />
+            <CourseMetric label="Units" value="4" />
+            <CourseMetric label="Lessons" value={String(totalLessons)} />
+            <CourseMetric label="Learning mode" value="Self-paced" />
+          </div>
+        </section>
+
+        <section className="space-y-5">
+          <div>
+            <h2 className="text-lg font-bold">Your learning path</h2>
+            <p className="mt-1 text-sm text-muted">
+              Follow the units in order or explore any available lesson.
+            </p>
+          </div>
+
+          <div className="space-y-4">
+            {germanA1Course.units.map((unit, index) => (
+              <section
+                key={unit.id}
+                className="verve-card overflow-hidden"
+              >
+                <div className="flex flex-col gap-4 p-5 sm:flex-row sm:items-center sm:p-6">
+                  <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-primary/10 text-primary">
+                    <span className="text-base font-bold">
+                      {String(index + 1).padStart(2, "0")}
+                    </span>
+                  </div>
+
+                  <div className="min-w-0 flex-1">
+                    <p className="text-[10px] font-bold tracking-widest text-primary">
+                      UNIT {index + 1}
+                    </p>
+
+                    <h3 className="mt-1 font-bold">{unit.title}</h3>
+
+                    <p className="mt-1 text-xs text-muted">
+                      {unit.description}
+                    </p>
+                  </div>
+
+                  <div className="flex items-center gap-2 text-xs text-muted">
+                    <BookOpen size={15} />
+                    {unit.lessons.length} lessons
+                  </div>
+                </div>
+
+                <div className="border-t border-border">
+                  {unit.lessons.map((lesson, lessonIndex) => {
+                    const isFirstLesson = lesson.id === "lesson-1";
+                    const LessonIcon =
+                      lesson.type === "review" ? Sparkles : BookOpen;
+
+                    return (
+                      <div
+                        key={lesson.id}
+                        className="flex items-center gap-3 border-b border-border px-5 py-4 last:border-b-0 sm:px-6"
+                      >
+                        <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-background text-muted">
+                          <LessonIcon size={17} />
+                        </div>
+
+                        <div className="min-w-0 flex-1">
+                          <p className="truncate text-sm font-semibold">
+                            {lesson.title}
+                          </p>
+
+                          <p className="mt-1 truncate text-xs text-muted">
+                            {lesson.description}
+                          </p>
+                        </div>
+
+                        <div className="hidden items-center gap-1.5 text-xs text-muted sm:flex">
+                          <Clock3 size={13} />
+                          {lesson.duration} min
+                        </div>
+
+                        {isFirstLesson ? (
+                          <Link
+                            href="/learn/german-a1/lesson-1"
+                            className="flex shrink-0 items-center gap-1.5 rounded-lg bg-primary/10 px-3 py-2 text-xs font-bold text-primary transition hover:bg-primary/20"
+                          >
+                            Start
+                            <ArrowRight size={14} />
+                          </Link>
+                        ) : (
+                          <span className="shrink-0 rounded-lg bg-background px-3 py-2 text-[10px] font-semibold text-muted">
+                            Available soon
+                          </span>
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
+              </section>
+            ))}
+          </div>
+        </section>
+
+        <div className="rounded-2xl border border-dashed border-border p-5 text-center">
+          <CheckCircle2 size={22} className="mx-auto text-primary" />
+          <p className="mt-3 text-sm font-semibold">
+            A little progress every day adds up.
+          </p>
+          <p className="mt-1 text-xs text-muted">
+            Your German learning journey starts with the first lesson.
+          </p>
+        </div>
+      </div>
+    </AppShell>
+  );
+}
+
+function CourseMetric({
+  label,
+  value,
+}: {
+  label: string;
+  value: string;
+}) {
+  return (
+    <div className="px-4 py-5 text-center">
+      <p className="text-sm font-bold">{value}</p>
+      <p className="mt-1 text-[11px] text-muted">{label}</p>
+    </div>
+  );
+}
