@@ -26,6 +26,7 @@ export default function VocabularyPage() {
     { id: "food", label: "Food" },
     { id: "travel", label: "Travel" },
     { id: "daily-life", label: "Daily life" },
+    { id: "alphabet", label: "Alphabet" },
   ];
 
   const {

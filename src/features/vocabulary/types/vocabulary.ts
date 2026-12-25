@@ -5,7 +5,8 @@ export type VocabularyCategory =
   | "family"
   | "food"
   | "travel"
-  | "daily-life";
+  | "daily-life"
+  | "alphabet";
 
 export interface VocabularyItem {
   id: string;
