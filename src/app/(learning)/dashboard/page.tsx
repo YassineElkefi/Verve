@@ -234,7 +234,7 @@ export default function DashboardPage() {
 
                     <div className="min-w-0 flex-1">
                       <p className="truncate text-sm font-semibold">
-                        {formatLessonTitle(lesson.lessonId)}
+                        {formatLessonTitle(lesson.courseId, lesson.lessonId)}
                       </p>
                       <p className="mt-1 text-xs text-muted">
                         {formatCompletionDate(lesson.completedAt)}
@@ -418,9 +418,18 @@ function calculateLearningStreak(completionDates: string[]): number {
   return streak;
 }
 
-function formatLessonTitle(lessonId: string): string {
-  if (lessonId === "lesson-1") {
-    return "Hallo! Greetings and introductions";
+function formatLessonTitle(
+  courseId: string,
+  lessonId: string,
+): string {
+  if (courseId === germanA1Course.id) {
+    for (const unit of germanA1Course.units) {
+      const lesson = unit.lessons.find(
+        (item) => item.id === lessonId,
+      );
+
+      if (lesson) return lesson.title;
+    }
   }
 
   return lessonId.replaceAll("-", " ");
