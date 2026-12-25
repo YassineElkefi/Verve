@@ -1,3 +1,4 @@
+
 "use client";
 
 import Link from "next/link";
@@ -9,20 +10,26 @@ import {
   GraduationCap,
   Play,
   Sparkles,
+  Lock,
 } from "lucide-react";
 
 import { AppShell } from "@/components/layout/app-shell";
 import { germanA1Course } from "@/features/learning/data/german-a1";
 import { useLearningProgress } from "@/features/progress/hooks/use-learning-progress";
 
+const implementedLessons = new Set([
+  "lesson-1",
+  "lesson-2",
+  "lesson-3",
+]);
+
 export default function CoursesPage() {
   const { progress, isLoading, isLessonCompleted } =
     useLearningProgress();
 
-  const totalLessons = germanA1Course.units.reduce(
-    (total, unit) => total + unit.lessons.length,
-    0,
-  );
+  const allLessons = germanA1Course.units.flatMap((unit) => unit.lessons);
+
+  const totalLessons = allLessons.length;
 
   const completedLessons = progress.completedLessons.filter(
     (lesson) => lesson.courseId === germanA1Course.id,
@@ -33,10 +40,33 @@ export default function CoursesPage() {
       ? Math.round((completedLessons / totalLessons) * 100)
       : 0;
 
-  const firstLessonCompleted = isLessonCompleted(
-    germanA1Course.id,
-    "lesson-1",
-  );
+  const nextAvailableLesson = allLessons.find((lesson, index) => {
+    if (!implementedLessons.has(lesson.id)) return false;
+    if (isLessonCompleted(germanA1Course.id, lesson.id)) return false;
+
+    return allLessons
+      .slice(0, index)
+      .every((previousLesson) =>
+        isLessonCompleted(germanA1Course.id, previousLesson.id),
+      );
+  });
+
+  const latestCompletedLesson = [...allLessons]
+    .reverse()
+    .find((lesson) => isLessonCompleted(germanA1Course.id, lesson.id));
+
+  const featuredLesson = nextAvailableLesson ?? latestCompletedLesson;
+  const featuredLessonHref = featuredLesson
+    ? `/learn/german-a1/${featuredLesson.id}`
+    : "/learn/german-a1/lesson-1";
+
+  const featuredLessonLabel = nextAvailableLesson
+    ? isLessonCompleted(germanA1Course.id, nextAvailableLesson.id)
+      ? "Continue learning"
+      : "Continue learning"
+    : latestCompletedLesson
+      ? "Review latest lesson"
+      : "Start learning";
 
   return (
     <AppShell>
@@ -99,11 +129,11 @@ export default function CoursesPage() {
               </div>
 
               <Link
-                href="/learn/german-a1/lesson-1"
+                href={featuredLessonHref}
                 className="mt-8 inline-flex items-center gap-2 rounded-xl bg-white px-5 py-3 text-sm font-bold text-[#173F32] transition hover:bg-emerald-50"
               >
                 <Play size={16} fill="currentColor" />
-                {firstLessonCompleted ? "Review first lesson" : "Start learning"}
+                {featuredLessonLabel}
                 <ArrowRight size={16} />
               </Link>
 
@@ -147,7 +177,7 @@ export default function CoursesPage() {
           <div>
             <h2 className="text-lg font-bold">Your learning path</h2>
             <p className="mt-1 text-sm text-muted">
-              Follow the units in order or explore any available lesson.
+              Complete each lesson to unlock the next one.
             </p>
           </div>
 
@@ -188,6 +218,7 @@ export default function CoursesPage() {
                       ) : (
                         <BookOpen size={15} />
                       )}
+
                       {isLoading
                         ? `${unit.lessons.length} lessons`
                         : `${unitCompleted}/${unit.lessons.length} completed`}
@@ -201,11 +232,32 @@ export default function CoursesPage() {
                         lesson.id,
                       );
 
-                      const isFirstLesson = lesson.id === "lesson-1";
+                      const isImplemented = implementedLessons.has(
+                        lesson.id,
+                      );
 
-                      const LessonIcon =
-                        isCompleted
-                          ? CheckCircle2
+                      const globalIndex = allLessons.findIndex(
+                        (item) => item.id === lesson.id,
+                      );
+
+                      const prerequisitesCompleted = allLessons
+                        .slice(0, globalIndex)
+                        .every((previousLesson) =>
+                          isLessonCompleted(
+                            germanA1Course.id,
+                            previousLesson.id,
+                          ),
+                        );
+
+                      const isAvailable =
+                        isImplemented && prerequisitesCompleted;
+
+                      const isLocked = isImplemented && !isAvailable;
+
+                      const LessonIcon = isCompleted
+                        ? CheckCircle2
+                        : isLocked
+                          ? Lock
                           : lesson.type === "review"
                             ? Sparkles
                             : BookOpen;
@@ -219,7 +271,9 @@ export default function CoursesPage() {
                             className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl ${
                               isCompleted
                                 ? "bg-primary/10 text-primary"
-                                : "bg-background text-muted"
+                                : isAvailable
+                                  ? "bg-primary/10 text-primary"
+                                  : "bg-background text-muted"
                             }`}
                           >
                             <LessonIcon size={17} />
@@ -240,14 +294,31 @@ export default function CoursesPage() {
                             {lesson.duration} min
                           </div>
 
-                          {isFirstLesson ? (
+                          {isLoading ? (
+                            <span className="shrink-0 rounded-lg bg-background px-3 py-2 text-[10px] font-semibold text-muted">
+                              Loading...
+                            </span>
+                          ) : isCompleted ? (
                             <Link
-                              href="/learn/german-a1/lesson-1"
+                              href={`/learn/german-a1/${lesson.id}`}
                               className="flex shrink-0 items-center gap-1.5 rounded-lg bg-primary/10 px-3 py-2 text-xs font-bold text-primary transition hover:bg-primary/20"
                             >
-                              {isCompleted ? "Review" : "Start"}
+                              Review
                               <ArrowRight size={14} />
                             </Link>
+                          ) : isAvailable ? (
+                            <Link
+                              href={`/learn/german-a1/${lesson.id}`}
+                              className="flex shrink-0 items-center gap-1.5 rounded-lg bg-primary px-3 py-2 text-xs font-bold text-white transition hover:bg-primary/90"
+                            >
+                              Start
+                              <ArrowRight size={14} />
+                            </Link>
+                          ) : isLocked ? (
+                            <span className="flex shrink-0 items-center gap-1.5 rounded-lg bg-background px-3 py-2 text-[10px] font-semibold text-muted">
+                              <Lock size={12} />
+                              Locked
+                            </span>
                           ) : (
                             <span className="shrink-0 rounded-lg bg-background px-3 py-2 text-[10px] font-semibold text-muted">
                               Available soon
@@ -265,9 +336,11 @@ export default function CoursesPage() {
 
         <div className="rounded-2xl border border-dashed border-border p-5 text-center">
           <CheckCircle2 size={22} className="mx-auto text-primary" />
+
           <p className="mt-3 text-sm font-semibold">
             A little progress every day adds up.
           </p>
+
           <p className="mt-1 text-xs text-muted">
             {completedLessons > 0
               ? `You've completed ${completedLessons} lesson${completedLessons === 1 ? "" : "s"}. Keep it up!`
