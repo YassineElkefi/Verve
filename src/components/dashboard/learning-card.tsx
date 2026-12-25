@@ -1,0 +1,79 @@
+"use client";
+
+import Link from "next/link";
+import { ArrowRight, BookOpen, Clock3, Play } from "lucide-react";
+import { motion } from "framer-motion";
+
+export function LearningCard() {
+  const progress = 18;
+
+  return (
+    <motion.section
+      initial={{ opacity: 0, y: 12 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.4 }}
+      className="relative overflow-hidden rounded-3xl bg-[#173F32] p-6 text-white sm:p-8"
+    >
+      <div className="pointer-events-none absolute -right-16 -top-20 h-64 w-64 rounded-full border-[35px] border-white/[0.05]" />
+      <div className="pointer-events-none absolute -bottom-28 right-20 h-64 w-64 rounded-full border-[35px] border-white/[0.04]" />
+
+      <div className="relative z-10">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <span className="rounded-full bg-white/10 px-3 py-1.5 text-[10px] font-bold tracking-wider text-emerald-100">
+            CONTINUE LEARNING
+          </span>
+
+          <div className="flex items-center gap-1.5 text-xs text-emerald-100">
+            <Clock3 size={14} />
+            Approximately 10 min
+          </div>
+        </div>
+
+        <div className="mt-8 flex flex-col justify-between gap-8 sm:flex-row sm:items-end">
+          <div className="max-w-lg">
+            <div className="mb-3 flex items-center gap-2 text-sm text-emerald-200">
+              <BookOpen size={16} />
+              German · A1
+            </div>
+
+            <h2 className="text-2xl font-bold tracking-tight sm:text-3xl">
+              First steps in German
+            </h2>
+
+            <p className="mt-3 max-w-md text-sm leading-6 text-emerald-100/80">
+              Learn how to introduce yourself, greet people and use your first
+              everyday German expressions.
+            </p>
+
+            <Link
+              href="/courses"
+              className="mt-7 inline-flex items-center gap-2 rounded-xl bg-white px-5 py-3 text-sm font-bold text-[#173F32] transition hover:bg-emerald-50"
+            >
+              <Play size={16} fill="currentColor" />
+              Continue learning
+              <ArrowRight size={16} />
+            </Link>
+          </div>
+
+          <div className="w-full rounded-2xl border border-white/10 bg-white/[0.08] p-4 sm:w-52">
+            <div className="flex items-center justify-between text-xs">
+              <span className="text-emerald-100">Course progress</span>
+              <span className="font-bold">{progress}%</span>
+            </div>
+
+            <div className="mt-3 h-2 overflow-hidden rounded-full bg-white/15">
+              <div
+                className="h-full rounded-full bg-emerald-300"
+                style={{ width: `${progress}%` }}
+              />
+            </div>
+
+            <p className="mt-3 text-xs text-emerald-100/70">
+              Unit 1 · Getting started
+            </p>
+          </div>
+        </div>
+      </div>
+    </motion.section>
+  );
+}
