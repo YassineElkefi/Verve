@@ -1,26 +1,58 @@
+"use client";
+
 import {
   BookOpen,
   Flame,
   Target,
   Zap,
   ArrowUpRight,
-  CalendarDays,
   Trophy,
+  Clock3,
 } from "lucide-react";
 
 import { AppShell } from "@/components/layout/app-shell";
 import { DashboardWelcome } from "@/components/dashboard/dashboard-welcome";
 import { StatCard } from "@/components/dashboard/stat-card";
 import { LearningCard } from "@/components/dashboard/learning-card";
-import { WeeklyActivity } from "@/components/dashboard/weekly-activity";
+import { useLearningProgress } from "@/features/progress/hooks/use-learning-progress";
+import { germanA1Course } from "@/features/learning/data/german-a1";
 
 export default function DashboardPage() {
+  const { progress, isLoading } = useLearningProgress();
+
+  const totalLessons = germanA1Course.units.reduce(
+    (total, unit) => total + unit.lessons.length,
+    0,
+  );
+
+  const courseCompletions = progress.completedLessons.filter(
+    (lesson) => lesson.courseId === germanA1Course.id,
+  );
+
+  const completedCount = courseCompletions.length;
+
+  const coursePercentage =
+    totalLessons > 0
+      ? Math.round((completedCount / totalLessons) * 100)
+      : 0;
+
+  const streak = calculateLearningStreak(
+    progress.completedLessons.map((lesson) => lesson.completedAt),
+  );
+
+  const recentLessons = [...progress.completedLessons]
+    .sort(
+      (a, b) =>
+        new Date(b.completedAt).getTime() -
+        new Date(a.completedAt).getTime(),
+    )
+    .slice(0, 3);
+
   return (
     <AppShell>
       <div className="mx-auto max-w-[1250px] space-y-8">
         <DashboardWelcome />
 
-        {/* Learning statistics */}
         <section>
           <div className="mb-4 flex items-center justify-between">
             <h2 className="text-sm font-bold">Your overview</h2>
@@ -30,8 +62,8 @@ export default function DashboardPage() {
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
             <StatCard
               label="Total experience"
-              value="240 XP"
-              description="+40 XP this week"
+              value={isLoading ? "—" : `${progress.totalXp} XP`}
+              description="Earned through completed lessons"
               icon={Zap}
               iconColor="#D99B25"
               iconBackground="#F5B94220"
@@ -39,25 +71,29 @@ export default function DashboardPage() {
 
             <StatCard
               label="Learning streak"
-              value="5 days"
-              description="You're building a habit!"
+              value={isLoading ? "—" : `${streak} days`}
+              description={
+                streak > 0
+                  ? "Keep your learning momentum!"
+                  : "Complete a lesson to start your streak"
+              }
               icon={Flame}
               iconColor="#E87942"
               iconBackground="#E8794220"
             />
 
             <StatCard
-              label="Words learned"
-              value="32"
-              description="Keep expanding your vocabulary"
+              label="Lessons completed"
+              value={isLoading ? "—" : String(completedCount)}
+              description={`${totalLessons} lessons in German A1`}
               icon={BookOpen}
               iconColor="#398CE5"
               iconBackground="#398CE520"
             />
 
             <StatCard
-              label="Learning progress"
-              value="18%"
+              label="Course progress"
+              value={isLoading ? "—" : `${coursePercentage}%`}
               description="German A1 course"
               icon={Target}
               iconColor="#10B981"
@@ -66,19 +102,77 @@ export default function DashboardPage() {
           </div>
         </section>
 
-        {/* Continue learning */}
         <LearningCard />
 
-        {/* Activity and learning goals */}
         <section className="grid grid-cols-1 gap-5 xl:grid-cols-[1.6fr_1fr]">
-          <WeeklyActivity />
+          <div className="verve-card p-5 sm:p-6">
+            <div className="flex items-center justify-between">
+              <div>
+                <h3 className="font-bold">Recent learning</h3>
+                <p className="mt-1 text-xs text-muted">
+                  Your latest completed lessons.
+                </p>
+              </div>
+
+              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary/10 text-primary">
+                <Clock3 size={20} />
+              </div>
+            </div>
+
+            {isLoading ? (
+              <p className="mt-6 text-sm text-muted">
+                Loading your learning activity...
+              </p>
+            ) : recentLessons.length > 0 ? (
+              <div className="mt-5 divide-y divide-border">
+                {recentLessons.map((lesson) => (
+                  <div
+                    key={`${lesson.courseId}-${lesson.lessonId}`}
+                    className="flex items-center gap-3 py-4 first:pt-0 last:pb-0"
+                  >
+                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
+                      <BookOpen size={18} />
+                    </div>
+
+                    <div className="min-w-0 flex-1">
+                      <p className="truncate text-sm font-semibold">
+                        {formatLessonTitle(lesson.lessonId)}
+                      </p>
+                      <p className="mt-1 text-xs text-muted">
+                        {formatCompletionDate(lesson.completedAt)}
+                      </p>
+                    </div>
+
+                    <div className="text-right">
+                      <p className="text-sm font-bold text-primary">
+                        +{lesson.xpEarned} XP
+                      </p>
+                      <p className="mt-1 text-xs text-muted">
+                        {lesson.score}/{lesson.totalQuestions} correct
+                      </p>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <div className="py-10 text-center">
+                <BookOpen size={28} className="mx-auto text-muted" />
+                <p className="mt-3 text-sm font-semibold">
+                  Your journey starts here
+                </p>
+                <p className="mt-1 text-xs text-muted">
+                  Complete your first lesson to see your activity.
+                </p>
+              </div>
+            )}
+          </div>
 
           <div className="verve-card p-5 sm:p-6">
             <div className="flex items-center justify-between">
               <div>
-                <h3 className="font-bold">Your weekly goals</h3>
+                <h3 className="font-bold">Your course progress</h3>
                 <p className="mt-1 text-xs text-muted">
-                  Small steps, big progress.
+                  German A1 · Beginner
                 </p>
               </div>
 
@@ -87,40 +181,45 @@ export default function DashboardPage() {
               </div>
             </div>
 
-            <div className="mt-7 space-y-6">
-              <GoalItem
-                label="Learning time"
-                current="2h 30m"
-                target="3h"
-                percentage={83}
-              />
+            <div className="mt-7">
+              <div className="flex items-end justify-between">
+                <span className="text-3xl font-bold">
+                  {isLoading ? "—" : `${coursePercentage}%`}
+                </span>
+                <span className="text-xs text-muted">
+                  {completedCount} / {totalLessons} lessons
+                </span>
+              </div>
 
-              <GoalItem
-                label="New vocabulary"
-                current="32 words"
-                target="40 words"
-                percentage={80}
-              />
+              <div className="mt-3 h-2 overflow-hidden rounded-full bg-background">
+                <div
+                  className="h-full rounded-full bg-primary transition-all duration-500"
+                  style={{ width: `${coursePercentage}%` }}
+                />
+              </div>
 
-              <GoalItem
-                label="Lessons completed"
-                current="4 lessons"
-                target="5 lessons"
-                percentage={80}
-              />
+              <p className="mt-4 text-xs leading-5 text-muted">
+                {completedCount === 0
+                  ? "Start your first lesson and begin building your German skills."
+                  : completedCount === totalLessons
+                    ? "Congratulations! You've completed this course."
+                    : "Every lesson brings you one step closer to your goal."}
+              </p>
             </div>
 
             <div className="mt-7 flex items-center gap-3 rounded-xl bg-primary/5 p-4">
-              <CalendarDays size={19} className="shrink-0 text-primary" />
+              <Trophy size={19} className="shrink-0 text-primary" />
               <p className="text-xs leading-5 text-muted">
-                You're making great progress. Just a little more to reach your
-                weekly goals!
+                You've earned{" "}
+                <strong className="text-foreground">
+                  {progress.totalXp} XP
+                </strong>{" "}
+                so far. Keep learning!
               </p>
             </div>
           </div>
         </section>
 
-        {/* Achievements */}
         <section className="verve-card flex flex-col justify-between gap-5 p-5 sm:flex-row sm:items-center sm:p-6">
           <div className="flex items-center gap-4">
             <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-accent/15 text-accent">
@@ -135,8 +234,12 @@ export default function DashboardPage() {
             </div>
           </div>
 
-          <button className="flex items-center gap-2 text-sm font-semibold text-primary transition hover:gap-3">
-            Explore achievements
+          <button
+            type="button"
+            disabled
+            className="flex cursor-not-allowed items-center gap-2 text-sm font-semibold text-muted"
+          >
+            Coming soon
             <ArrowUpRight size={17} />
           </button>
         </section>
@@ -149,41 +252,69 @@ export default function DashboardPage() {
   );
 }
 
-function GoalItem({
-  label,
-  current,
-  target,
-  percentage,
-}: {
-  label: string;
-  current: string;
-  target: string;
-  percentage: number;
-}) {
-  return (
-    <div>
-      <div className="mb-2 flex items-center justify-between gap-2">
-        <span className="text-sm font-medium">{label}</span>
-        <span className="text-xs text-muted">
-          <span className="font-semibold text-foreground">{current}</span>
-          {" / "}
-          {target}
-        </span>
-      </div>
+function calculateLearningStreak(completionDates: string[]): number {
+  if (completionDates.length === 0) return 0;
 
-      <div
-        className="h-2 overflow-hidden rounded-full bg-background"
-        role="progressbar"
-        aria-label={label}
-        aria-valuenow={percentage}
-        aria-valuemin={0}
-        aria-valuemax={100}
-      >
-        <div
-          className="h-full rounded-full bg-primary transition-all duration-500"
-          style={{ width: `${percentage}%` }}
-        />
-      </div>
-    </div>
+  const completedDays = new Set(
+    completionDates.map((date) => {
+      const parsed = new Date(date);
+
+      return [
+        parsed.getFullYear(),
+        parsed.getMonth(),
+        parsed.getDate(),
+      ].join("-");
+    }),
   );
+
+  const today = new Date();
+  const cursor = new Date(
+    today.getFullYear(),
+    today.getMonth(),
+    today.getDate(),
+  );
+
+  const todayKey = [
+    cursor.getFullYear(),
+    cursor.getMonth(),
+    cursor.getDate(),
+  ].join("-");
+
+  // A streak remains active if the last lesson was completed yesterday.
+  if (!completedDays.has(todayKey)) {
+    cursor.setDate(cursor.getDate() - 1);
+  }
+
+  let streak = 0;
+
+  while (true) {
+    const key = [
+      cursor.getFullYear(),
+      cursor.getMonth(),
+      cursor.getDate(),
+    ].join("-");
+
+    if (!completedDays.has(key)) break;
+
+    streak++;
+    cursor.setDate(cursor.getDate() - 1);
+  }
+
+  return streak;
+}
+
+function formatLessonTitle(lessonId: string): string {
+  if (lessonId === "lesson-1") {
+    return "Hallo! Greetings and introductions";
+  }
+
+  return lessonId.replaceAll("-", " ");
+}
+
+function formatCompletionDate(date: string): string {
+  return new Date(date).toLocaleDateString("en", {
+    month: "short",
+    day: "numeric",
+    year: "numeric",
+  });
 }

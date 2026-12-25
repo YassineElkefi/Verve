@@ -1,3 +1,5 @@
+"use client";
+
 import Link from "next/link";
 import {
   ArrowRight,
@@ -11,11 +13,29 @@ import {
 
 import { AppShell } from "@/components/layout/app-shell";
 import { germanA1Course } from "@/features/learning/data/german-a1";
+import { useLearningProgress } from "@/features/progress/hooks/use-learning-progress";
 
 export default function CoursesPage() {
+  const { progress, isLoading, isLessonCompleted } =
+    useLearningProgress();
+
   const totalLessons = germanA1Course.units.reduce(
     (total, unit) => total + unit.lessons.length,
     0,
+  );
+
+  const completedLessons = progress.completedLessons.filter(
+    (lesson) => lesson.courseId === germanA1Course.id,
+  ).length;
+
+  const courseProgress =
+    totalLessons > 0
+      ? Math.round((completedLessons / totalLessons) * 100)
+      : 0;
+
+  const firstLessonCompleted = isLessonCompleted(
+    germanA1Course.id,
+    "lesson-1",
   );
 
   return (
@@ -69,7 +89,7 @@ export default function CoursesPage() {
 
                 <span className="flex items-center gap-2">
                   <GraduationCap size={15} />
-                  4 units
+                  {germanA1Course.units.length} units
                 </span>
 
                 <span className="flex items-center gap-2">
@@ -83,16 +103,42 @@ export default function CoursesPage() {
                 className="mt-8 inline-flex items-center gap-2 rounded-xl bg-white px-5 py-3 text-sm font-bold text-[#173F32] transition hover:bg-emerald-50"
               >
                 <Play size={16} fill="currentColor" />
-                Start learning
+                {firstLessonCompleted ? "Review first lesson" : "Start learning"}
                 <ArrowRight size={16} />
               </Link>
+
+              <div className="mt-7 max-w-md">
+                <div className="flex items-center justify-between text-xs text-emerald-100">
+                  <span>Overall course progress</span>
+                  <span className="font-bold">
+                    {isLoading ? "—" : `${courseProgress}%`}
+                  </span>
+                </div>
+
+                <div className="mt-2 h-2 overflow-hidden rounded-full bg-white/15">
+                  <div
+                    className="h-full rounded-full bg-emerald-300 transition-all duration-500"
+                    style={{
+                      width: `${isLoading ? 0 : courseProgress}%`,
+                    }}
+                  />
+                </div>
+              </div>
             </div>
           </div>
 
           <div className="grid grid-cols-2 divide-x divide-border sm:grid-cols-4">
             <CourseMetric label="Course level" value="A1 Beginner" />
-            <CourseMetric label="Units" value="4" />
-            <CourseMetric label="Lessons" value={String(totalLessons)} />
+            <CourseMetric
+              label="Units"
+              value={String(germanA1Course.units.length)}
+            />
+            <CourseMetric
+              label="Lessons completed"
+              value={
+                isLoading ? "—" : `${completedLessons}/${totalLessons}`
+              }
+            />
             <CourseMetric label="Learning mode" value="Self-paced" />
           </div>
         </section>
@@ -106,85 +152,114 @@ export default function CoursesPage() {
           </div>
 
           <div className="space-y-4">
-            {germanA1Course.units.map((unit, index) => (
-              <section
-                key={unit.id}
-                className="verve-card overflow-hidden"
-              >
-                <div className="flex flex-col gap-4 p-5 sm:flex-row sm:items-center sm:p-6">
-                  <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-primary/10 text-primary">
-                    <span className="text-base font-bold">
-                      {String(index + 1).padStart(2, "0")}
-                    </span>
+            {germanA1Course.units.map((unit, index) => {
+              const unitCompleted = unit.lessons.filter((lesson) =>
+                isLessonCompleted(germanA1Course.id, lesson.id),
+              ).length;
+
+              return (
+                <section
+                  key={unit.id}
+                  className="verve-card overflow-hidden"
+                >
+                  <div className="flex flex-col gap-4 p-5 sm:flex-row sm:items-center sm:p-6">
+                    <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-primary/10 text-primary">
+                      <span className="text-base font-bold">
+                        {String(index + 1).padStart(2, "0")}
+                      </span>
+                    </div>
+
+                    <div className="min-w-0 flex-1">
+                      <p className="text-[10px] font-bold tracking-widest text-primary">
+                        UNIT {index + 1}
+                      </p>
+
+                      <h3 className="mt-1 font-bold">{unit.title}</h3>
+
+                      <p className="mt-1 text-xs text-muted">
+                        {unit.description}
+                      </p>
+                    </div>
+
+                    <div className="flex items-center gap-2 text-xs text-muted">
+                      {unitCompleted === unit.lessons.length &&
+                      unit.lessons.length > 0 ? (
+                        <CheckCircle2 size={15} className="text-primary" />
+                      ) : (
+                        <BookOpen size={15} />
+                      )}
+                      {isLoading
+                        ? `${unit.lessons.length} lessons`
+                        : `${unitCompleted}/${unit.lessons.length} completed`}
+                    </div>
                   </div>
 
-                  <div className="min-w-0 flex-1">
-                    <p className="text-[10px] font-bold tracking-widest text-primary">
-                      UNIT {index + 1}
-                    </p>
+                  <div className="border-t border-border">
+                    {unit.lessons.map((lesson) => {
+                      const isCompleted = isLessonCompleted(
+                        germanA1Course.id,
+                        lesson.id,
+                      );
 
-                    <h3 className="mt-1 font-bold">{unit.title}</h3>
+                      const isFirstLesson = lesson.id === "lesson-1";
 
-                    <p className="mt-1 text-xs text-muted">
-                      {unit.description}
-                    </p>
-                  </div>
+                      const LessonIcon =
+                        isCompleted
+                          ? CheckCircle2
+                          : lesson.type === "review"
+                            ? Sparkles
+                            : BookOpen;
 
-                  <div className="flex items-center gap-2 text-xs text-muted">
-                    <BookOpen size={15} />
-                    {unit.lessons.length} lessons
-                  </div>
-                </div>
-
-                <div className="border-t border-border">
-                  {unit.lessons.map((lesson, lessonIndex) => {
-                    const isFirstLesson = lesson.id === "lesson-1";
-                    const LessonIcon =
-                      lesson.type === "review" ? Sparkles : BookOpen;
-
-                    return (
-                      <div
-                        key={lesson.id}
-                        className="flex items-center gap-3 border-b border-border px-5 py-4 last:border-b-0 sm:px-6"
-                      >
-                        <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-background text-muted">
-                          <LessonIcon size={17} />
-                        </div>
-
-                        <div className="min-w-0 flex-1">
-                          <p className="truncate text-sm font-semibold">
-                            {lesson.title}
-                          </p>
-
-                          <p className="mt-1 truncate text-xs text-muted">
-                            {lesson.description}
-                          </p>
-                        </div>
-
-                        <div className="hidden items-center gap-1.5 text-xs text-muted sm:flex">
-                          <Clock3 size={13} />
-                          {lesson.duration} min
-                        </div>
-
-                        {isFirstLesson ? (
-                          <Link
-                            href="/learn/german-a1/lesson-1"
-                            className="flex shrink-0 items-center gap-1.5 rounded-lg bg-primary/10 px-3 py-2 text-xs font-bold text-primary transition hover:bg-primary/20"
+                      return (
+                        <div
+                          key={lesson.id}
+                          className="flex items-center gap-3 border-b border-border px-5 py-4 last:border-b-0 sm:px-6"
+                        >
+                          <div
+                            className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl ${
+                              isCompleted
+                                ? "bg-primary/10 text-primary"
+                                : "bg-background text-muted"
+                            }`}
                           >
-                            Start
-                            <ArrowRight size={14} />
-                          </Link>
-                        ) : (
-                          <span className="shrink-0 rounded-lg bg-background px-3 py-2 text-[10px] font-semibold text-muted">
-                            Available soon
-                          </span>
-                        )}
-                      </div>
-                    );
-                  })}
-                </div>
-              </section>
-            ))}
+                            <LessonIcon size={17} />
+                          </div>
+
+                          <div className="min-w-0 flex-1">
+                            <p className="truncate text-sm font-semibold">
+                              {lesson.title}
+                            </p>
+
+                            <p className="mt-1 truncate text-xs text-muted">
+                              {lesson.description}
+                            </p>
+                          </div>
+
+                          <div className="hidden items-center gap-1.5 text-xs text-muted sm:flex">
+                            <Clock3 size={13} />
+                            {lesson.duration} min
+                          </div>
+
+                          {isFirstLesson ? (
+                            <Link
+                              href="/learn/german-a1/lesson-1"
+                              className="flex shrink-0 items-center gap-1.5 rounded-lg bg-primary/10 px-3 py-2 text-xs font-bold text-primary transition hover:bg-primary/20"
+                            >
+                              {isCompleted ? "Review" : "Start"}
+                              <ArrowRight size={14} />
+                            </Link>
+                          ) : (
+                            <span className="shrink-0 rounded-lg bg-background px-3 py-2 text-[10px] font-semibold text-muted">
+                              Available soon
+                            </span>
+                          )}
+                        </div>
+                      );
+                    })}
+                  </div>
+                </section>
+              );
+            })}
           </div>
         </section>
 
@@ -194,7 +269,9 @@ export default function CoursesPage() {
             A little progress every day adds up.
           </p>
           <p className="mt-1 text-xs text-muted">
-            Your German learning journey starts with the first lesson.
+            {completedLessons > 0
+              ? `You've completed ${completedLessons} lesson${completedLessons === 1 ? "" : "s"}. Keep it up!`
+              : "Your German learning journey starts with the first lesson."}
           </p>
         </div>
       </div>

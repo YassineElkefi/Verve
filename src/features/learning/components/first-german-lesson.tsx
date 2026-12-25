@@ -14,6 +14,7 @@ import {
   Sparkles,
   X,
 } from "lucide-react";
+import { useLearningProgress } from "@/features/progress/hooks/use-learning-progress";
 
 const vocabulary = [
   {
@@ -100,6 +101,7 @@ export function FirstGermanLesson() {
   const [selectedAnswer, setSelectedAnswer] = useState<number | null>(null);
   const [checked, setChecked] = useState(false);
   const [answers, setAnswers] = useState<boolean[]>([]);
+  const { completeLesson } = useLearningProgress();
 
   const currentQuestion = questions[questionIndex];
   const isCorrect = selectedAnswer === currentQuestion.correct;
@@ -131,6 +133,14 @@ export function FirstGermanLesson() {
       setSelectedAnswer(null);
       setChecked(false);
     } else {
+      const score = answers.filter(Boolean).length;
+      completeLesson({
+        courseId: "german-a1",
+        lessonId: "lesson-1",
+        score,
+        totalQuestions: answers.length,
+        xpEarned: score * 10,
+      });
       setStage("complete");
     }
   }

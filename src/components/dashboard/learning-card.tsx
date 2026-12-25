@@ -4,8 +4,30 @@ import Link from "next/link";
 import { ArrowRight, BookOpen, Clock3, Play } from "lucide-react";
 import { motion } from "framer-motion";
 
+import { useLearningProgress } from "@/features/progress/hooks/use-learning-progress";
+import { germanA1Course } from "@/features/learning/data/german-a1";
+
 export function LearningCard() {
-  const progress = 18;
+  const { progress, isLoading, isLessonCompleted } = useLearningProgress();
+
+  const totalLessons = germanA1Course.units.reduce(
+    (total, unit) => total + unit.lessons.length,
+    0,
+  );
+
+  const completedLessons = progress.completedLessons.filter(
+    (lesson) => lesson.courseId === germanA1Course.id,
+  ).length;
+
+  const courseProgress =
+    totalLessons > 0
+      ? Math.round((completedLessons / totalLessons) * 100)
+      : 0;
+
+  const firstLessonCompleted = isLessonCompleted(
+    germanA1Course.id,
+    "lesson-1",
+  );
 
   return (
     <motion.section
@@ -41,16 +63,17 @@ export function LearningCard() {
             </h2>
 
             <p className="mt-3 max-w-md text-sm leading-6 text-emerald-100/80">
-              Learn how to introduce yourself, greet people and use your first
-              everyday German expressions.
+              {firstLessonCompleted
+                ? "You've completed your first German lesson. Review it whenever you want to practise."
+                : "Learn how to introduce yourself, greet people and use your first everyday German expressions."}
             </p>
 
             <Link
-              href="/courses"
+              href="/learn/german-a1/lesson-1"
               className="mt-7 inline-flex items-center gap-2 rounded-xl bg-white px-5 py-3 text-sm font-bold text-[#173F32] transition hover:bg-emerald-50"
             >
               <Play size={16} fill="currentColor" />
-              Continue learning
+              {firstLessonCompleted ? "Review lesson" : "Start learning"}
               <ArrowRight size={16} />
             </Link>
           </div>
@@ -58,18 +81,24 @@ export function LearningCard() {
           <div className="w-full rounded-2xl border border-white/10 bg-white/[0.08] p-4 sm:w-52">
             <div className="flex items-center justify-between text-xs">
               <span className="text-emerald-100">Course progress</span>
-              <span className="font-bold">{progress}%</span>
+              <span className="font-bold">
+                {isLoading ? "—" : `${courseProgress}%`}
+              </span>
             </div>
 
             <div className="mt-3 h-2 overflow-hidden rounded-full bg-white/15">
               <div
-                className="h-full rounded-full bg-emerald-300"
-                style={{ width: `${progress}%` }}
+                className="h-full rounded-full bg-emerald-300 transition-all duration-500"
+                style={{
+                  width: `${isLoading ? 0 : courseProgress}%`,
+                }}
               />
             </div>
 
             <p className="mt-3 text-xs text-emerald-100/70">
-              Unit 1 · Getting started
+              {isLoading
+                ? "Loading progress..."
+                : `${completedLessons} of ${totalLessons} lessons completed`}
             </p>
           </div>
         </div>
