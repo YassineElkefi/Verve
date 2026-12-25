@@ -2,13 +2,17 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 
+import { useLearningProgress } from "@/features/progress/hooks/use-learning-progress";
+
 import { germanA1Vocabulary } from "../data/german-a1-vocabulary";
 import { reviewRepository } from "../lib/review-repository";
 import type {
   ReviewRating,
+  VocabularyMastery,
   VocabularyReview,
   VocabularyReviewMap,
 } from "../types/review";
+
 
 function calculateNextReview(
   current: VocabularyReview | undefined,
@@ -82,23 +86,38 @@ function calculateNextReview(
 export function useVocabularyReview() {
   const [reviews, setReviews] = useState<VocabularyReviewMap>({});
   const [now, setNow] = useState<number | null>(null);
-  const [isLoading, setIsLoading] = useState(true);
+  const [isReviewLoading, setIsReviewLoading] = useState(true);
+
+  const { progress, isLoading: isProgressLoading } =
+    useLearningProgress();
 
   useEffect(() => {
     setNow(Date.now());
     setReviews(reviewRepository.getReviews());
-    setIsLoading(false);
+    setIsReviewLoading(false);
   }, []);
+
+  const unlockedVocabulary = useMemo(() => {
+    const completedLessonIds = new Set(
+      progress.completedLessons.map(
+        (completion) => `${completion.courseId}:${completion.lessonId}`
+      )
+    );
+
+    return germanA1Vocabulary.filter((item) =>
+      completedLessonIds.has(`${item.courseId}:${item.lessonId}`)
+    );
+  }, [progress.completedLessons]);
 
   const dueVocabulary = useMemo(() => {
     if (now === null) return [];
 
-    return germanA1Vocabulary.filter((item) => {
+    return unlockedVocabulary.filter((item) => {
       const review = reviews[item.id];
 
       return !review || new Date(review.dueAt).getTime() <= now;
     });
-  }, [reviews, now]);
+  }, [reviews, unlockedVocabulary, now]);
 
   const reviewVocabulary = useCallback(
     (vocabularyId: string, rating: ReviewRating) => {
@@ -131,13 +150,52 @@ export function useVocabularyReview() {
     [reviews]
   );
 
+  const getMasteryStatus = useCallback(
+    (vocabularyId: string): VocabularyMastery => {
+      const review = reviews[vocabularyId];
+
+      if (!review) {
+        return "new";
+      }
+
+      if (review.repetitions >= 3 && review.intervalDays >= 7) {
+        return "mastered";
+      }
+
+      return "learning";
+    },
+    [reviews]
+  );
+
+  const masteryStats = useMemo(() => {
+    const stats = {
+      new: 0,
+      learning: 0,
+      mastered: 0,
+    };
+
+    unlockedVocabulary.forEach((item) => {
+      stats[getMasteryStatus(item.id)] += 1;
+    });
+
+    return stats;
+  }, [unlockedVocabulary, getMasteryStatus]);
+
+  const reviewedVocabulary = useMemo(
+    () => unlockedVocabulary.filter((item) => reviews[item.id]).length,
+    [unlockedVocabulary, reviews]
+  );
+
   return {
     reviews,
+    unlockedVocabulary,
     dueVocabulary,
-    isLoading: isLoading || now === null,
+    isLoading: isReviewLoading || isProgressLoading || now === null,
     reviewVocabulary,
     getReview,
-    totalVocabulary: germanA1Vocabulary.length,
-    reviewedVocabulary: Object.keys(reviews).length,
+    getMasteryStatus,
+    masteryStats,
+    totalVocabulary: unlockedVocabulary.length,
+    reviewedVocabulary,
   };
 }
