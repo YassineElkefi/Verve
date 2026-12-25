@@ -15,51 +15,14 @@ import {
   X,
 } from "lucide-react";
 import { useLearningProgress } from "@/features/progress/hooks/use-learning-progress";
+import { germanA1Vocabulary } from "@/features/vocabulary/data/german-a1-vocabulary";
 
-const vocabulary = [
-  {
-    german: "Hallo",
-    english: "Hello",
-    pronunciation: "HAH-loh",
-    example: "Hallo! Wie geht es dir?",
-    exampleTranslation: "Hello! How are you?",
-  },
-  {
-    german: "Guten Morgen",
-    english: "Good morning",
-    pronunciation: "GOO-ten MOR-gen",
-    example: "Guten Morgen, Anna!",
-    exampleTranslation: "Good morning, Anna!",
-  },
-  {
-    german: "Guten Tag",
-    english: "Good day / Hello",
-    pronunciation: "GOO-ten TAHK",
-    example: "Guten Tag! Wie geht es Ihnen?",
-    exampleTranslation: "Hello! How are you? (formal)",
-  },
-  {
-    german: "Guten Abend",
-    english: "Good evening",
-    pronunciation: "GOO-ten AH-bent",
-    example: "Guten Abend!",
-    exampleTranslation: "Good evening!",
-  },
-  {
-    german: "Tschüss",
-    english: "Bye",
-    pronunciation: "CHUESS",
-    example: "Tschüss! Bis morgen!",
-    exampleTranslation: "Bye! See you tomorrow!",
-  },
-  {
-    german: "Auf Wiedersehen",
-    english: "Goodbye (formal)",
-    pronunciation: "owf VEE-der-zay-en",
-    example: "Auf Wiedersehen, Herr Müller.",
-    exampleTranslation: "Goodbye, Mr. Müller.",
-  },
-];
+const vocabulary = germanA1Vocabulary.filter(
+  (item) =>
+    item.courseId === "german-a1" &&
+    item.lessonId === "lesson-1"
+);
+
 
 const questions = [
   {
@@ -558,7 +521,7 @@ export function FirstGermanLesson() {
               </div>
 
               <div className="rounded-2xl bg-background p-5">
-                <p className="text-2xl font-bold">6</p>
+                <p className="text-2xl font-bold">{vocabulary.length}</p>
                 <p className="mt-1 text-xs text-muted">Expressions learned</p>
               </div>
             </div>
