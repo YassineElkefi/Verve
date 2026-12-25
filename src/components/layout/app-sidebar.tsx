@@ -1,0 +1,144 @@
+"use client";
+
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import {
+  BookOpen,
+  ChartNoAxesCombined,
+  GraduationCap,
+  House,
+  Languages,
+  Settings2,
+  Sparkles,
+  Trophy,
+  X,
+} from "lucide-react";
+import { motion } from "framer-motion";
+
+const navigation = [
+  {
+    label: "OVERVIEW",
+    items: [
+      { label: "Dashboard", href: "/dashboard", icon: House },
+      { label: "My courses", href: "/courses", icon: GraduationCap },
+    ],
+  },
+  {
+    label: "LEARNING",
+    items: [
+      { label: "Vocabulary", href: "/vocabulary", icon: BookOpen },
+      { label: "Revision", href: "/revision", icon: Languages },
+      { label: "My progress", href: "/progress", icon: ChartNoAxesCombined },
+    ],
+  },
+];
+
+interface AppSidebarProps {
+  mobileOpen: boolean;
+  onClose: () => void;
+}
+
+export function AppSidebar({ mobileOpen, onClose }: AppSidebarProps) {
+  const pathname = usePathname();
+
+  return (
+    <>
+      {mobileOpen && (
+        <button
+          aria-label="Close navigation"
+          onClick={onClose}
+          className="fixed inset-0 z-40 bg-black/40 backdrop-blur-sm lg:hidden"
+        />
+      )}
+
+      <aside
+        className={`fixed inset-y-0 left-0 z-50 flex w-[260px] flex-col border-r border-border bg-surface transition-transform duration-300 lg:translate-x-0 ${
+          mobileOpen ? "translate-x-0" : "-translate-x-full"
+        }`}
+      >
+        <div className="flex h-[76px] items-center justify-between border-b border-border px-6">
+          <Link href="/dashboard" className="flex items-center gap-2.5">
+            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-primary text-white">
+              <Sparkles size={20} />
+            </div>
+            <span className="text-[23px] font-extrabold tracking-tight">
+              verve<span className="text-primary">.</span>
+            </span>
+          </Link>
+
+          <button
+            onClick={onClose}
+            aria-label="Close navigation"
+            className="rounded-lg p-2 text-muted hover:bg-background lg:hidden"
+          >
+            <X size={20} />
+          </button>
+        </div>
+
+        <div className="flex-1 overflow-y-auto px-4 py-7">
+          {navigation.map((group, index) => (
+            <motion.div
+              key={group.label}
+              initial={{ opacity: 0, y: 8 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: index * 0.08 }}
+              className="mb-8"
+            >
+              <p className="mb-3 px-3 text-[10px] font-bold tracking-[0.13em] text-muted/70">
+                {group.label}
+              </p>
+
+              <div className="space-y-1">
+                {group.items.map((item) => {
+                  const Icon = item.icon;
+                  const active = pathname === item.href;
+
+                  return (
+                    <Link
+                      key={item.href}
+                      href={item.href}
+                      onClick={onClose}
+                      className={`group flex items-center gap-3 rounded-xl px-3 py-3 text-[13px] font-semibold transition-all ${
+                        active
+                          ? "bg-primary/10 text-primary"
+                          : "text-muted hover:bg-background hover:text-foreground"
+                      }`}
+                    >
+                      <Icon size={19} strokeWidth={active ? 2.4 : 1.8} />
+                      {item.label}
+
+                      {active && (
+                        <span className="ml-auto h-1.5 w-1.5 rounded-full bg-primary" />
+                      )}
+                    </Link>
+                  );
+                })}
+              </div>
+            </motion.div>
+          ))}
+        </div>
+
+        <div className="border-t border-border p-4">
+          <div className="rounded-2xl bg-background p-4">
+            <div className="mb-3 flex items-center gap-2">
+              <Trophy size={17} className="text-accent" />
+              <span className="text-xs font-bold">Keep growing!</span>
+            </div>
+            <p className="text-xs leading-5 text-muted">
+              Every lesson brings you closer to fluency. Keep your momentum
+              going!
+            </p>
+          </div>
+
+          <Link
+            href="/settings"
+            className="mt-3 flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-medium text-muted transition hover:bg-background hover:text-foreground"
+          >
+            <Settings2 size={19} />
+            Settings
+          </Link>
+        </div>
+      </aside>
+    </>
+  );
+}
