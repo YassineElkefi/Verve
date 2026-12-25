@@ -1,3 +1,4 @@
+
 "use client";
 
 import {
@@ -8,17 +9,27 @@ import {
   ArrowUpRight,
   Trophy,
   Clock3,
+  Languages,
+  Brain,
 } from "lucide-react";
+import Link from "next/link";
 
 import { AppShell } from "@/components/layout/app-shell";
 import { DashboardWelcome } from "@/components/dashboard/dashboard-welcome";
 import { StatCard } from "@/components/dashboard/stat-card";
 import { LearningCard } from "@/components/dashboard/learning-card";
 import { useLearningProgress } from "@/features/progress/hooks/use-learning-progress";
+import { useVocabularyReview } from "@/features/vocabulary/hooks/use-vocabulary-review";
 import { germanA1Course } from "@/features/learning/data/german-a1";
 
 export default function DashboardPage() {
   const { progress, isLoading } = useLearningProgress();
+
+  const {
+    masteryStats,
+    totalVocabulary,
+    isLoading: isVocabularyLoading,
+  } = useVocabularyReview();
 
   const totalLessons = germanA1Course.units.reduce(
     (total, unit) => total + unit.lessons.length,
@@ -47,6 +58,11 @@ export default function DashboardPage() {
         new Date(a.completedAt).getTime(),
     )
     .slice(0, 3);
+
+  const masteredPercentage =
+    totalVocabulary > 0
+      ? Math.round((masteryStats.mastered / totalVocabulary) * 100)
+      : 0;
 
   return (
     <AppShell>
@@ -103,6 +119,88 @@ export default function DashboardPage() {
         </section>
 
         <LearningCard />
+
+        {/* Vocabulary mastery */}
+        <section className="verve-card space-y-6 p-5 sm:p-6">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <div className="flex items-center gap-2">
+                <Languages size={19} className="text-primary" />
+                <h2 className="font-bold">Your vocabulary</h2>
+              </div>
+              <p className="mt-1 text-xs text-muted">
+                Track how well you're remembering German vocabulary.
+              </p>
+            </div>
+
+            <Link
+              href="/vocabulary"
+              className="flex items-center gap-1 text-sm font-semibold text-primary transition-opacity hover:opacity-75"
+            >
+              View vocabulary
+              <ArrowUpRight size={16} />
+            </Link>
+          </div>
+
+          {isVocabularyLoading ? (
+            <p className="text-sm text-muted">
+              Loading vocabulary statistics...
+            </p>
+          ) : (
+            <>
+              <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+                <VocabularyStat
+                  label="Unlocked"
+                  value={totalVocabulary}
+                  description="Available expressions"
+                />
+
+                <VocabularyStat
+                  label="New"
+                  value={masteryStats.new}
+                  description="Not reviewed yet"
+                />
+
+                <VocabularyStat
+                  label="Learning"
+                  value={masteryStats.learning}
+                  description="Still practicing"
+                />
+
+                <VocabularyStat
+                  label="Mastered"
+                  value={masteryStats.mastered}
+                  description="Strong recall"
+                />
+              </div>
+
+              <div>
+                <div className="mb-2 flex items-center justify-between gap-3">
+                  <div className="flex items-center gap-2 text-sm font-semibold">
+                    <Brain size={17} className="text-primary" />
+                    Vocabulary mastery
+                  </div>
+
+                  <span className="text-sm font-bold">
+                    {masteredPercentage}%
+                  </span>
+                </div>
+
+                <div className="h-2.5 overflow-hidden rounded-full bg-background">
+                  <div
+                    className="h-full rounded-full bg-primary transition-all duration-500"
+                    style={{ width: `${masteredPercentage}%` }}
+                  />
+                </div>
+
+                <p className="mt-2 text-xs text-muted">
+                  {masteryStats.mastered} of {totalVocabulary} unlocked
+                  expressions mastered.
+                </p>
+              </div>
+            </>
+          )}
+        </section>
 
         <section className="grid grid-cols-1 gap-5 xl:grid-cols-[1.6fr_1fr]">
           <div className="verve-card p-5 sm:p-6">
@@ -252,6 +350,24 @@ export default function DashboardPage() {
   );
 }
 
+function VocabularyStat({
+  label,
+  value,
+  description,
+}: {
+  label: string;
+  value: number;
+  description: string;
+}) {
+  return (
+    <div className="rounded-xl border border-border bg-background p-4">
+      <p className="text-xs text-muted">{label}</p>
+      <p className="mt-2 text-2xl font-bold">{value}</p>
+      <p className="mt-1 text-xs text-muted">{description}</p>
+    </div>
+  );
+}
+
 function calculateLearningStreak(completionDates: string[]): number {
   if (completionDates.length === 0) return 0;
 
@@ -280,7 +396,6 @@ function calculateLearningStreak(completionDates: string[]): number {
     cursor.getDate(),
   ].join("-");
 
-  // A streak remains active if the last lesson was completed yesterday.
   if (!completedDays.has(todayKey)) {
     cursor.setDate(cursor.getDate() - 1);
   }

@@ -35,6 +35,7 @@ export default function RootLayout({
     <html
       lang="en"
       className={`${geistSans.variable} ${geistMono.variable}`}
+      data-scroll-behavior="smooth"
     >
       <body suppressHydrationWarning>
         <ThemeProvider>{children}</ThemeProvider>

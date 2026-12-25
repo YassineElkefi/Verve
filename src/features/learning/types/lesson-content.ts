@@ -1,0 +1,29 @@
+
+import type { VocabularyItem } from "@/features/vocabulary/types/vocabulary";
+
+export interface LessonExplanation {
+  title: string;
+  subtitle: string;
+  description: string;
+  example: string;
+}
+
+export interface LessonQuestion {
+  prompt: string;
+  options: string[];
+  correct: number;
+  explanation: string;
+}
+
+export interface LessonContent {
+  id: string;
+  courseId: string;
+  title: string;
+  unitTitle: string;
+  introduction: string;
+  vocabulary: VocabularyItem[];
+  explanations: LessonExplanation[];
+  questions: LessonQuestion[];
+  completionMessage: string;
+  reminder: string;
+}

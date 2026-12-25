@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useState } from "react";
@@ -8,82 +9,56 @@ import {
   ArrowRight,
   Check,
   CheckCircle2,
-  ChevronRight,
   Lightbulb,
   RotateCcw,
   Sparkles,
   X,
 } from "lucide-react";
+
 import { useLearningProgress } from "@/features/progress/hooks/use-learning-progress";
-import { germanA1Vocabulary } from "@/features/vocabulary/data/german-a1-vocabulary";
-
-const vocabulary = germanA1Vocabulary.filter(
-  (item) =>
-    item.courseId === "german-a1" &&
-    item.lessonId === "lesson-1"
-);
-
-
-const questions = [
-  {
-    prompt: 'What does "Guten Morgen" mean?',
-    options: ["Good evening", "Good morning", "Goodbye", "Good night"],
-    correct: 1,
-    explanation:
-      '"Guten Morgen" is used to greet someone in the morning. Remember: Morgen means morning.',
-  },
-  {
-    prompt: 'Which expression means "Goodbye" in a formal situation?',
-    options: ["Hallo", "Tschüss", "Auf Wiedersehen", "Guten Tag"],
-    correct: 2,
-    explanation:
-      '"Auf Wiedersehen" is the formal way to say goodbye. "Tschüss" is more casual.',
-  },
-  {
-    prompt: "You meet a friend. What is the most natural greeting?",
-    options: ["Auf Wiedersehen", "Hallo", "Guten Abend", "Danke"],
-    correct: 1,
-    explanation:
-      '"Hallo" is a friendly, everyday greeting. It works in most casual situations.',
-  },
-  {
-    prompt: 'Complete the expression: "Guten ____" (Good evening)',
-    options: ["Morgen", "Tag", "Abend", "Nacht"],
-    correct: 2,
-    explanation:
-      '"Guten Abend" means good evening. "Gute Nacht" means good night, usually when someone is going to sleep.',
-  },
-];
+import type { LessonContent } from "@/features/learning/types/lesson-content";
 
 type Stage = "learn" | "understand" | "practice" | "complete";
 
-export function FirstGermanLesson() {
+interface LessonPlayerProps {
+  lesson: LessonContent;
+}
+
+const stages: Stage[] = ["learn", "understand", "practice", "complete"];
+
+const stageLabels: Record<Stage, string> = {
+  learn: "Learn",
+  understand: "Understand",
+  practice: "Practice",
+  complete: "Complete",
+};
+
+export function LessonPlayer({ lesson }: LessonPlayerProps) {
   const [stage, setStage] = useState<Stage>("learn");
   const [vocabularyIndex, setVocabularyIndex] = useState(0);
   const [questionIndex, setQuestionIndex] = useState(0);
   const [selectedAnswer, setSelectedAnswer] = useState<number | null>(null);
   const [checked, setChecked] = useState(false);
   const [answers, setAnswers] = useState<boolean[]>([]);
+
   const { completeLesson } = useLearningProgress();
 
+  const vocabulary = lesson.vocabulary;
+  const questions = lesson.questions;
+
+  const currentVocabulary = vocabulary[vocabularyIndex];
   const currentQuestion = questions[questionIndex];
-  const isCorrect = selectedAnswer === currentQuestion.correct;
 
-  const stages: Stage[] = ["learn", "understand", "practice", "complete"];
-
-  const stageLabels = {
-    learn: "Learn",
-    understand: "Understand",
-    practice: "Practice",
-    complete: "Complete",
-  };
+  const isCorrect = selectedAnswer === currentQuestion?.correct;
 
   const progress = ((stages.indexOf(stage) + 1) / stages.length) * 100;
+  const correctAnswers = answers.filter(Boolean).length;
 
   function checkAnswer() {
-    if (selectedAnswer === null || checked) return;
+    if (selectedAnswer === null || checked || !currentQuestion) return;
 
     setChecked(true);
+
     setAnswers((previous) => [
       ...previous.slice(0, questionIndex),
       selectedAnswer === currentQuestion.correct,
@@ -95,29 +70,55 @@ export function FirstGermanLesson() {
       setQuestionIndex((previous) => previous + 1);
       setSelectedAnswer(null);
       setChecked(false);
-    } else {
-      const score = answers.filter(Boolean).length;
-      completeLesson({
-        courseId: "german-a1",
-        lessonId: "lesson-1",
-        score,
-        totalQuestions: answers.length,
-        xpEarned: score * 10,
-      });
-      setStage("complete");
+      return;
     }
+
+    const score = answers.filter(Boolean).length;
+
+    completeLesson({
+      courseId: lesson.courseId,
+      lessonId: lesson.id,
+      score,
+      totalQuestions: questions.length,
+      xpEarned: score * 10,
+    });
+
+    setStage("complete");
   }
 
-  function restartLesson() {
-    setStage("learn");
-    setVocabularyIndex(0);
+  function restartPractice() {
     setQuestionIndex(0);
     setSelectedAnswer(null);
     setChecked(false);
     setAnswers([]);
   }
 
-  const correctAnswers = answers.filter(Boolean).length;
+  function restartLesson() {
+    setStage("learn");
+    setVocabularyIndex(0);
+    restartPractice();
+  }
+
+  if (!currentVocabulary || !currentQuestion) {
+    return (
+      <div className="mx-auto max-w-[900px]">
+        <div className="verve-card p-8 text-center">
+          <h1 className="text-xl font-bold">Lesson content unavailable</h1>
+          <p className="mt-2 text-sm text-muted">
+            This lesson needs at least one vocabulary item and one practice
+            question.
+          </p>
+          <Link
+            href="/courses"
+            className="mt-6 inline-flex items-center gap-2 rounded-xl bg-primary px-5 py-3 text-sm font-bold text-white"
+          >
+            Back to courses
+            <ArrowRight size={17} />
+          </Link>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="mx-auto max-w-[900px]">
@@ -133,23 +134,17 @@ export function FirstGermanLesson() {
           </Link>
 
           <span className="rounded-full bg-primary/10 px-3 py-1.5 text-xs font-bold text-primary">
-            GERMAN A1
+            {lesson.courseId.toUpperCase()}
           </span>
         </div>
 
-        <div className="flex items-center justify-between gap-3">
-          <div>
-            <p className="text-xs font-semibold text-primary">
-              UNIT 1 · FIRST STEPS
-            </p>
-            <h1 className="mt-1 text-xl font-bold sm:text-2xl">
-              Hallo! Greetings and introductions
-            </h1>
-          </div>
-
-          <span className="hidden text-xs font-medium text-muted sm:block">
-            Lesson 1 of 20
-          </span>
+        <div>
+          <p className="text-xs font-semibold text-primary">
+            {lesson.unitTitle.toUpperCase()}
+          </p>
+          <h1 className="mt-1 text-xl font-bold sm:text-2xl">
+            {lesson.title}
+          </h1>
         </div>
 
         <div className="mt-6">
@@ -192,6 +187,7 @@ export function FirstGermanLesson() {
       </div>
 
       <AnimatePresence mode="wait">
+        {/* LEARN */}
         {stage === "learn" && (
           <motion.section
             key="learn"
@@ -207,12 +203,11 @@ export function FirstGermanLesson() {
                 </span>
 
                 <h2 className="mt-2 text-xl font-bold">
-                  Let's learn how to greet people!
+                  Let's learn some new words!
                 </h2>
 
                 <p className="mt-2 text-sm leading-6 text-muted">
-                  German greetings change depending on the time of day and
-                  whether you're speaking formally or informally.
+                  {lesson.introduction}
                 </p>
               </div>
 
@@ -222,23 +217,23 @@ export function FirstGermanLesson() {
                 </p>
 
                 <h3 className="mt-5 text-3xl font-extrabold tracking-tight sm:text-4xl">
-                  {vocabulary[vocabularyIndex].german}
+                  {currentVocabulary.german}
                 </h3>
 
                 <p className="mt-3 text-lg font-semibold text-primary">
-                  {vocabulary[vocabularyIndex].english}
+                  {currentVocabulary.english}
                 </p>
 
                 <div className="mx-auto mt-5 w-fit rounded-full border border-border px-4 py-2 text-xs text-muted">
-                  Pronunciation: {vocabulary[vocabularyIndex].pronunciation}
+                  Pronunciation: {currentVocabulary.pronunciation}
                 </div>
 
                 <div className="mt-7 border-t border-border pt-5">
                   <p className="text-sm font-medium">
-                    {vocabulary[vocabularyIndex].example}
+                    {currentVocabulary.example}
                   </p>
                   <p className="mt-1 text-xs text-muted">
-                    {vocabulary[vocabularyIndex].exampleTranslation}
+                    {currentVocabulary.exampleTranslation}
                   </p>
                 </div>
               </div>
@@ -276,6 +271,7 @@ export function FirstGermanLesson() {
           </motion.section>
         )}
 
+        {/* UNDERSTAND */}
         {stage === "understand" && (
           <motion.section
             key="understand"
@@ -290,49 +286,35 @@ export function FirstGermanLesson() {
               </span>
 
               <h2 className="mt-2 text-xl font-bold">
-                When should you use each greeting?
+                Let's understand what you've learned.
               </h2>
 
               <p className="mt-2 text-sm leading-6 text-muted">
-                There are different ways to greet someone in German. Here's
-                when to use them.
+                Review the explanations and examples below.
               </p>
 
               <div className="mt-7 space-y-4">
-                <Explanation
-                  title="Hallo"
-                  subtitle="Informal · Any time"
-                  description="A friendly and common greeting. Use it with friends, family and people you know."
-                  example="Hallo, Anna!"
-                />
+                {lesson.explanations.map((explanation, index) => (
+                  <div
+                    key={`${explanation.title}-${index}`}
+                    className="rounded-xl border border-border p-4"
+                  >
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <h3 className="font-bold">{explanation.title}</h3>
+                      <span className="rounded-full bg-background px-3 py-1 text-[10px] font-semibold text-muted">
+                        {explanation.subtitle}
+                      </span>
+                    </div>
 
-                <Explanation
-                  title="Guten Morgen"
-                  subtitle="Morning"
-                  description="Used in the morning, generally until around midday."
-                  example="Guten Morgen, Herr Müller."
-                />
+                    <p className="mt-2 text-sm leading-6 text-muted">
+                      {explanation.description}
+                    </p>
 
-                <Explanation
-                  title="Guten Tag"
-                  subtitle="Formal · During the day"
-                  description="A polite daytime greeting. Especially useful when meeting someone you don't know."
-                  example="Guten Tag!"
-                />
-
-                <Explanation
-                  title="Guten Abend"
-                  subtitle="Evening"
-                  description="Used to greet someone in the evening."
-                  example="Guten Abend, Frau Schmidt."
-                />
-
-                <Explanation
-                  title="Tschüss / Auf Wiedersehen"
-                  subtitle="Goodbye"
-                  description="Tschüss is informal. Auf Wiedersehen is more formal."
-                  example="Tschüss! Bis bald!"
-                />
+                    <p className="mt-3 rounded-lg bg-background px-3 py-2 text-sm font-medium">
+                      {explanation.example}
+                    </p>
+                  </div>
+                ))}
               </div>
 
               <div className="mt-7 rounded-2xl border border-amber-500/20 bg-amber-500/5 p-4">
@@ -342,9 +324,7 @@ export function FirstGermanLesson() {
                 </div>
 
                 <p className="mt-2 text-sm leading-6 text-muted">
-                  In German, formal greetings often use titles and surnames.
-                  For example, "Guten Tag, Herr Müller." With friends, simply
-                  saying "Hallo!" is perfectly natural.
+                  {lesson.reminder}
                 </p>
               </div>
 
@@ -359,6 +339,7 @@ export function FirstGermanLesson() {
           </motion.section>
         )}
 
+        {/* PRACTICE */}
         {stage === "practice" && (
           <motion.section
             key="practice"
@@ -394,7 +375,8 @@ export function FirstGermanLesson() {
             <div className="mt-7 space-y-3">
               {currentQuestion.options.map((option, index) => {
                 const selected = selectedAnswer === index;
-                const correct = checked && index === currentQuestion.correct;
+                const correct =
+                  checked && index === currentQuestion.correct;
                 const incorrect = checked && selected && !isCorrect;
 
                 return (
@@ -453,12 +435,7 @@ export function FirstGermanLesson() {
 
             <div className="mt-7 flex flex-col-reverse gap-3 sm:flex-row sm:justify-between">
               <button
-                onClick={() => {
-                  setSelectedAnswer(null);
-                  setChecked(false);
-                  setQuestionIndex(0);
-                  setAnswers([]);
-                }}
+                onClick={restartPractice}
                 className="flex items-center justify-center gap-2 rounded-xl border border-border px-4 py-3 text-sm font-semibold text-muted transition hover:bg-background"
               >
                 <RotateCcw size={15} />
@@ -488,6 +465,7 @@ export function FirstGermanLesson() {
           </motion.section>
         )}
 
+        {/* COMPLETE */}
         {stage === "complete" && (
           <motion.section
             key="complete"
@@ -508,8 +486,7 @@ export function FirstGermanLesson() {
             </h2>
 
             <p className="mx-auto mt-3 max-w-md text-sm leading-6 text-muted">
-              Excellent work! You've taken your first steps into German. You
-              now know several everyday greetings and when to use them.
+              {lesson.completionMessage}
             </p>
 
             <div className="mx-auto mt-8 grid max-w-sm grid-cols-2 gap-3">
@@ -552,35 +529,6 @@ export function FirstGermanLesson() {
           Take your time. Learning is about understanding, not rushing.
         </p>
       </div>
-    </div>
-  );
-}
-
-function Explanation({
-  title,
-  subtitle,
-  description,
-  example,
-}: {
-  title: string;
-  subtitle: string;
-  description: string;
-  example: string;
-}) {
-  return (
-    <div className="rounded-xl border border-border p-4">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <h3 className="font-bold">{title}</h3>
-        <span className="rounded-full bg-background px-3 py-1 text-[10px] font-semibold text-muted">
-          {subtitle}
-        </span>
-      </div>
-
-      <p className="mt-2 text-sm leading-6 text-muted">{description}</p>
-
-      <p className="mt-3 rounded-lg bg-background px-3 py-2 text-sm font-medium">
-        {example}
-      </p>
     </div>
   );
 }

@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useMemo, useState } from "react";
@@ -10,6 +11,7 @@ import {
 
 import { AppShell } from "@/components/layout/app-shell";
 import { germanA1Vocabulary } from "@/features/vocabulary/data/german-a1-vocabulary";
+import { useVocabularyReview } from "@/features/vocabulary/hooks/use-vocabulary-review";
 
 export default function VocabularyPage() {
   const [search, setSearch] = useState("");
@@ -25,6 +27,16 @@ export default function VocabularyPage() {
     { id: "travel", label: "Travel" },
     { id: "daily-life", label: "Daily life" },
   ];
+
+  const {
+    unlockedVocabulary,
+    getMasteryStatus,
+    masteryStats,
+  } = useVocabularyReview();
+
+  const unlockedIds = new Set(
+    unlockedVocabulary.map((item) => item.id)
+  );
 
   const filteredVocabulary = useMemo(() => {
     const query = search.trim().toLowerCase();
@@ -58,6 +70,30 @@ export default function VocabularyPage() {
           <p className="mt-2 text-muted-foreground">
             Explore the German words and expressions you've learned.
           </p>
+        </div>
+
+        {/* Vocabulary mastery statistics */}
+        <div className="grid grid-cols-3 gap-3">
+          <div className="rounded-2xl border border-border bg-card p-4">
+            <p className="text-xs text-muted-foreground">New</p>
+            <p className="mt-2 text-2xl font-bold">
+              {masteryStats.new}
+            </p>
+          </div>
+
+          <div className="rounded-2xl border border-border bg-card p-4">
+            <p className="text-xs text-muted-foreground">Learning</p>
+            <p className="mt-2 text-2xl font-bold">
+              {masteryStats.learning}
+            </p>
+          </div>
+
+          <div className="rounded-2xl border border-border bg-card p-4">
+            <p className="text-xs text-muted-foreground">Mastered</p>
+            <p className="mt-2 text-2xl font-bold">
+              {masteryStats.mastered}
+            </p>
+          </div>
         </div>
 
         <div className="grid gap-4 sm:grid-cols-2">
@@ -137,46 +173,72 @@ export default function VocabularyPage() {
 
           {filteredVocabulary.length > 0 ? (
             <div className="grid gap-4 md:grid-cols-2">
-              {filteredVocabulary.map((item) => (
-                <div
-                  key={item.id}
-                  className="rounded-2xl border border-border bg-card p-5 transition hover:border-emerald-500/40"
-                >
-                  <div className="flex items-start justify-between gap-4">
-                    <div>
-                      <h3 className="text-xl font-semibold">
-                        {item.german}
-                      </h3>
-                      <p className="mt-1 text-muted-foreground">
-                        {item.english}
-                      </p>
+              {filteredVocabulary.map((item) => {
+                const isUnlocked = unlockedIds.has(item.id);
+
+                const mastery = isUnlocked
+                  ? getMasteryStatus(item.id)
+                  : null;
+
+                return (
+                  <div
+                    key={item.id}
+                    className="rounded-2xl border border-border bg-card p-5 transition hover:border-emerald-500/40"
+                  >
+                    <div className="flex items-start justify-between gap-4">
+                      <div>
+                        <h3 className="text-xl font-semibold">
+                          {item.german}
+                        </h3>
+                        <p className="mt-1 text-muted-foreground">
+                          {item.english}
+                        </p>
+                      </div>
+
+                      <div className="flex flex-col items-end gap-2">
+                        <button
+                          type="button"
+                          disabled
+                          title="Audio pronunciation coming soon"
+                          className="rounded-xl border border-border p-2 text-muted-foreground opacity-50"
+                        >
+                          <Volume2 size={18} />
+                        </button>
+
+                        <span
+                          className={`whitespace-nowrap rounded-full px-2.5 py-1 text-xs font-medium ${
+                            mastery === "mastered"
+                              ? "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400"
+                              : mastery === "learning"
+                                ? "bg-blue-500/10 text-blue-600 dark:text-blue-400"
+                                : mastery === "new"
+                                  ? "bg-secondary text-muted-foreground"
+                                  : "bg-secondary text-muted-foreground"
+                          }`}
+                        >
+                          {mastery
+                            ? mastery.charAt(0).toUpperCase() + mastery.slice(1)
+                            : "Locked"}
+                        </span>
+                      </div>
                     </div>
 
-                    <button
-                      type="button"
-                      disabled
-                      title="Audio pronunciation coming soon"
-                      className="rounded-xl border border-border p-2 text-muted-foreground opacity-50"
-                    >
-                      <Volume2 size={18} />
-                    </button>
-                  </div>
-
-                  <p className="mt-4 text-sm text-muted-foreground">
-                    Pronunciation:{" "}
-                    <span className="font-medium text-foreground">
-                      {item.pronunciation}
-                    </span>
-                  </p>
-
-                  <div className="mt-4 rounded-xl bg-muted/50 p-4">
-                    <p className="font-medium">{item.example}</p>
-                    <p className="mt-1 text-sm text-muted-foreground">
-                      {item.exampleTranslation}
+                    <p className="mt-4 text-sm text-muted-foreground">
+                      Pronunciation:{" "}
+                      <span className="font-medium text-foreground">
+                        {item.pronunciation}
+                      </span>
                     </p>
+
+                    <div className="mt-4 rounded-xl bg-muted/50 p-4">
+                      <p className="font-medium">{item.example}</p>
+                      <p className="mt-1 text-sm text-muted-foreground">
+                        {item.exampleTranslation}
+                      </p>
+                    </div>
                   </div>
-                </div>
-              ))}
+                );
+              })}
             </div>
           ) : (
             <div className="rounded-2xl border border-dashed border-border py-16 text-center">

@@ -1,3 +1,4 @@
+
 "use client";
 
 import Link from "next/link";
@@ -10,14 +11,30 @@ import {
   GraduationCap,
   Trophy,
   Zap,
+  Languages,
+  Brain,
 } from "lucide-react";
 
 import { AppShell } from "@/components/layout/app-shell";
 import { germanA1Course } from "@/features/learning/data/german-a1";
 import { useLearningProgress } from "@/features/progress/hooks/use-learning-progress";
+import { useVocabularyReview } from "@/features/vocabulary/hooks/use-vocabulary-review";
 
 export default function ProgressPage() {
   const { progress, isLoading } = useLearningProgress();
+
+  const {
+    totalVocabulary,
+    masteryStats,
+    isLoading: isVocabularyLoading,
+  } = useVocabularyReview();
+
+  const isPageLoading = isLoading || isVocabularyLoading;
+
+  const vocabularyMasteryPercentage =
+    totalVocabulary > 0
+      ? Math.round((masteryStats.mastered / totalVocabulary) * 100)
+      : 0;
 
   const totalLessons = germanA1Course.units.reduce(
     (total, unit) => total + unit.lessons.length,
@@ -219,6 +236,103 @@ export default function ProgressPage() {
           </div>
         </section>
 
+        <section className="verve-card p-5 sm:p-7">
+          <div className="flex flex-wrap items-start justify-between gap-4">
+            <div>
+              <div className="flex items-center gap-2 text-xs font-semibold text-primary">
+                <Brain size={16} />
+                VOCABULARY MASTERY
+              </div>
+
+              <h2 className="mt-3 text-lg font-bold">
+                Build your vocabulary
+              </h2>
+
+              <p className="mt-1 text-sm text-muted">
+                Track the words you've unlocked and how well you remember them.
+              </p>
+            </div>
+
+            <Link
+              href="/vocabulary"
+              className="inline-flex items-center gap-2 rounded-lg bg-primary/10 px-3 py-2 text-xs font-bold text-primary transition hover:bg-primary/20"
+            >
+              View vocabulary
+              <ArrowRight size={14} />
+            </Link>
+          </div>
+
+          <div className="mt-7">
+            <div className="flex items-end justify-between gap-3">
+              <div>
+                <p className="text-3xl font-bold">
+                  {isPageLoading ? "—" : `${vocabularyMasteryPercentage}%`}
+                </p>
+                <p className="mt-1 text-xs text-muted">
+                  Vocabulary mastered
+                </p>
+              </div>
+
+              <p className="text-xs text-muted">
+                {isPageLoading
+                  ? "Loading..."
+                  : `${masteryStats.mastered} of ${totalVocabulary} words mastered`}
+              </p>
+            </div>
+
+            <div className="mt-4 h-3 overflow-hidden rounded-full bg-background">
+              <div
+                className="h-full rounded-full bg-primary transition-all duration-500"
+                style={{
+                  width: `${isPageLoading ? 0 : vocabularyMasteryPercentage}%`,
+                }}
+              />
+            </div>
+          </div>
+
+          <div className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-3">
+            <VocabularyStat
+              label="New"
+              value={masteryStats.new}
+              description="Not reviewed yet"
+              icon={Languages}
+              color="text-blue-500"
+              background="bg-blue-500/10"
+              loading={isPageLoading}
+            />
+
+            <VocabularyStat
+              label="Learning"
+              value={masteryStats.learning}
+              description="Still being practiced"
+              icon={Brain}
+              color="text-amber-500"
+              background="bg-amber-500/10"
+              loading={isPageLoading}
+            />
+
+            <VocabularyStat
+              label="Mastered"
+              value={masteryStats.mastered}
+              description="Strong recall"
+              icon={CheckCircle2}
+              color="text-emerald-500"
+              background="bg-emerald-500/10"
+              loading={isPageLoading}
+            />
+          </div>
+
+          <div className="mt-5 flex items-center justify-between rounded-xl bg-background px-4 py-3">
+            <span className="text-xs font-medium text-muted">
+              Total vocabulary unlocked
+            </span>
+
+            <span className="text-sm font-bold">
+              {isPageLoading ? "—" : totalVocabulary}
+            </span>
+          </div>
+        </section>
+
         <section className="verve-card p-5 sm:p-6">
           <div className="flex items-center gap-3">
             <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary/10 text-primary">
@@ -335,6 +449,42 @@ function ProgressStat({
       <p className="mt-5 text-xs font-medium text-muted">{label}</p>
 
       <p className="mt-1 text-2xl font-bold tracking-tight">{value}</p>
+
+      <p className="mt-1 text-[11px] text-muted">{description}</p>
+    </div>
+  );
+}
+
+function VocabularyStat({
+  label,
+  value,
+  description,
+  icon: Icon,
+  color,
+  background,
+  loading,
+}: {
+  label: string;
+  value: number;
+  description: string;
+  icon: React.ElementType;
+  color: string;
+  background: string;
+  loading: boolean;
+}) {
+  return (
+    <div className="rounded-xl bg-background p-4">
+      <div
+        className={`flex h-9 w-9 items-center justify-center rounded-lg ${background} ${color}`}
+      >
+        <Icon size={18} />
+      </div>
+
+      <p className="mt-4 text-xs font-medium text-muted">{label}</p>
+
+      <p className="mt-1 text-2xl font-bold">
+        {loading ? "—" : value}
+      </p>
 
       <p className="mt-1 text-[11px] text-muted">{description}</p>
     </div>
