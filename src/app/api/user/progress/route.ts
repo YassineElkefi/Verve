@@ -6,8 +6,7 @@ import type {
   LearningProgress,
   LessonCompletion,
 } from "@/features/progress/types/progress";
-import { germanA1Course } from "@/features/learning/data/german-a1";
-import { germanA1Lessons } from "@/features/learning/data/lessons";
+import { getRegisteredCourse } from "@/features/learning/data/course-registry";
 import { getAuthenticatedUser } from "@/lib/server/auth";
 import { readJsonObject, serverError } from "@/lib/server/api";
 import { getDatabase } from "@/lib/server/mongodb";
@@ -75,11 +74,13 @@ export async function POST(request: Request) {
     }
 
     const details = input as CompleteLessonInput;
-    const lessons = germanA1Course.units.flatMap((unit) => unit.lessons);
+    const course = getRegisteredCourse(details.courseId);
+    const lessons =
+      course?.curriculum.units.flatMap((unit) => unit.lessons) ?? [];
     const lessonIndex = lessons.findIndex(({ id }) => id === details.lessonId);
-    const lessonContent = germanA1Lessons[details.lessonId];
+    const lessonContent = course?.lessonContent[details.lessonId];
     if (
-      details.courseId !== germanA1Course.id ||
+      !course ||
       lessonIndex < 0 ||
       !lessonContent ||
       details.totalQuestions !== lessonContent.questions.length
@@ -102,7 +103,7 @@ export async function POST(request: Request) {
           "lesson_completions",
         )
         .find(
-          { userId, courseId: germanA1Course.id },
+          { userId, courseId: details.courseId },
           { projection: { _id: 0, lessonId: 1 } },
         )
         .toArray();

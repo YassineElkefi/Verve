@@ -26,6 +26,8 @@ Verve includes a dashboard, courses, vocabulary, revision, progress, achievement
 
 Achievements unlock automatically from lesson completions, vocabulary unlocked and mastered, review activity, learning streaks, and XP. Account preferences, progress, vocabulary reviews, and achievements are stored in MongoDB. Appearance theme remains a browser-only preference.
 
+The course catalog previews German A2–C2 and beginner Spanish, French, Italian, and English. German placement testing estimates a CEFR starting level from grammar, vocabulary, reading, and everyday-use questions; results are saved to the learner account. Registered lessons use a shared course registry and route, while the German conversation lab supports typed replies and browser speech recognition.
+
 ## Backend setup
 
 1. Use Node.js 20.19 or newer, start a MongoDB deployment, and copy `.env.example` to `.env.local`.

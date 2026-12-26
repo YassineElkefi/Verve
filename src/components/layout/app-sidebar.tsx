@@ -9,6 +9,8 @@ import {
   GraduationCap,
   House,
   Languages,
+  MessageCircle,
+  ClipboardCheck,
   Settings2,
   Trophy,
   X,
@@ -28,6 +30,8 @@ const navigation = [
     items: [
       { label: "Vocabulary", href: "/vocabulary", icon: BookOpen },
       { label: "Revision", href: "/revision", icon: Languages },
+      { label: "Conversations", href: "/conversations", icon: MessageCircle },
+      { label: "Placement test", href: "/placement-test", icon: ClipboardCheck },
       { label: "My progress", href: "/progress", icon: ChartNoAxesCombined },
       { label: "Achievements", href: "/achievements", icon: Award },
     ],
@@ -124,7 +128,10 @@ export function AppSidebar({
               <div className="space-y-1">
                 {group.items.map((item) => {
                   const Icon = item.icon;
-                  const active = pathname === item.href;
+                  const active =
+                    pathname === item.href ||
+                    pathname.startsWith(`${item.href}/`) ||
+                    (item.href === "/courses" && pathname.startsWith("/learn/"));
 
                   return (
                     <motion.div

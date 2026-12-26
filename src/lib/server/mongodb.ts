@@ -55,6 +55,10 @@ async function ensureIndexes(database: Db): Promise<void> {
         { userId: 1, achievementId: 1 },
         { unique: true },
       ),
+      database.collection("placement_results").createIndex(
+        { userId: 1, language: 1 },
+        { unique: true },
+      ),
     ])
       .then(() => undefined)
       .catch((error: unknown) => {

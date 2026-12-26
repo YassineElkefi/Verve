@@ -16,31 +16,13 @@ import {
 
 import { AppShell } from "@/components/layout/app-shell";
 import { germanA1Course } from "@/features/learning/data/german-a1";
+import { courseCatalog } from "@/features/learning/data/course-catalog";
+import {
+  getRegisteredLesson,
+  registeredCourses,
+} from "@/features/learning/data/course-registry";
 import { useLearningProgress } from "@/features/progress/hooks/use-learning-progress";
 import { getCourseProgress } from "@/features/progress/lib/progress-metrics";
-
-const implementedLessons = new Set([
-  "lesson-1",
-  "lesson-2",
-  "lesson-3",
-  "lesson-4",
-  "lesson-5",
-  "lesson-6",
-  "lesson-7",
-  "lesson-8",
-  "lesson-9",
-  "lesson-10",
-  "lesson-11",
-  "lesson-12",
-  "lesson-13",
-  "lesson-14",
-  "lesson-15",
-  "lesson-16",
-  "lesson-17",
-  "lesson-18",
-  "lesson-19",
-  "lesson-20",
-]);
 
 export default function CoursesPage() {
   const shouldReduceMotion = useReducedMotion();
@@ -60,7 +42,7 @@ export default function CoursesPage() {
   const courseProgress = courseProgressMetric.percentage;
 
   const nextAvailableLesson = allLessons.find((lesson, index) => {
-    if (!implementedLessons.has(lesson.id)) return false;
+    if (!getRegisteredLesson(germanA1Course.id, lesson.id)) return false;
     if (isLessonCompleted(germanA1Course.id, lesson.id)) return false;
 
     return allLessons
@@ -76,13 +58,11 @@ export default function CoursesPage() {
 
   const featuredLesson = nextAvailableLesson ?? latestCompletedLesson;
   const featuredLessonHref = featuredLesson
-    ? `/learn/german-a1/${featuredLesson.id}`
-    : "/learn/german-a1/lesson-1";
+    ? `/learn/${germanA1Course.id}/${featuredLesson.id}`
+    : `/learn/${germanA1Course.id}/lesson-1`;
 
   const featuredLessonLabel = nextAvailableLesson
-    ? isLessonCompleted(germanA1Course.id, nextAvailableLesson.id)
-      ? "Continue learning"
-      : "Continue learning"
+    ? "Continue learning"
     : latestCompletedLesson
       ? "Review latest lesson"
       : "Start learning";
@@ -166,14 +146,20 @@ export default function CoursesPage() {
                 </span>
               </div>
 
-              <Link
-                href={featuredLessonHref}
-                className="mt-8 inline-flex items-center gap-2 rounded-xl bg-white px-5 py-3 text-sm font-bold text-[#173F32] transition hover:bg-emerald-50"
-              >
-                <Play size={16} fill="currentColor" />
-                {featuredLessonLabel}
-                <ArrowRight size={16} />
-              </Link>
+              {isLoading ? (
+                <span className="mt-8 inline-flex items-center gap-2 rounded-xl bg-white/20 px-5 py-3 text-sm font-bold text-white">
+                  Loading your next lesson...
+                </span>
+              ) : (
+                <Link
+                  href={featuredLessonHref}
+                  className="mt-8 inline-flex items-center gap-2 rounded-xl bg-white px-5 py-3 text-sm font-bold text-[#173F32] transition hover:bg-emerald-50"
+                >
+                  <Play size={16} fill="currentColor" />
+                  {featuredLessonLabel}
+                  <ArrowRight size={16} />
+                </Link>
+              )}
 
               <div className="mt-7 max-w-md">
                 <div className="flex items-center justify-between text-xs text-emerald-100">
@@ -215,6 +201,93 @@ export default function CoursesPage() {
               }
             />
             <CourseMetric label="Learning mode" value="Self-paced" />
+          </div>
+        </section>
+
+        <section className="space-y-5">
+          <div className="flex flex-wrap items-end justify-between gap-3">
+            <div>
+              <h2 className="text-lg font-bold">Explore more courses</h2>
+              <p className="mt-1 text-sm text-muted">
+                Move from A1 to C2 or begin another language.
+              </p>
+            </div>
+            <Link
+              href="/placement-test"
+              className="inline-flex items-center gap-2 rounded-lg border border-primary/20 px-3 py-2 text-xs font-bold text-primary transition hover:bg-primary/5"
+            >
+              Find my level
+              <ArrowRight size={14} />
+            </Link>
+          </div>
+
+          <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+            {courseCatalog.map((course) => {
+              const registeredCourse = registeredCourses[course.id];
+              const registeredLessons =
+                registeredCourse?.curriculum.units.flatMap((unit) => unit.lessons) ?? [];
+              const isCourseActive = Boolean(registeredCourse);
+              const courseHref = registeredLessons[0]
+                ? `/learn/${course.id}/${registeredLessons[0].id}`
+                : "/courses";
+
+              return (
+              <motion.article
+                key={course.id}
+                id={course.id}
+                whileHover={shouldReduceMotion ? undefined : { y: -3 }}
+                className="verve-card overflow-hidden"
+              >
+                <div
+                  className="h-1.5"
+                  style={{ backgroundColor: course.accent }}
+                />
+                <div className="p-5">
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="text-3xl" aria-label={course.language}>
+                      {course.flag}
+                    </div>
+                    <div className="flex items-center gap-2">
+                      {isCourseActive && (
+                        <span className="rounded-full bg-primary/10 px-2 py-1 text-[10px] font-bold text-primary">
+                          ACTIVE
+                        </span>
+                      )}
+                      <span className="rounded-full bg-background px-2 py-1 text-[10px] font-bold">
+                        CEFR {course.level}
+                      </span>
+                    </div>
+                  </div>
+                  <p className="mt-5 text-[10px] font-bold tracking-widest text-muted">
+                    {course.language.toUpperCase()}
+                  </p>
+                  <h3 className="mt-1 font-bold">{course.title}</h3>
+                  <p className="mt-2 min-h-10 text-xs leading-5 text-muted">
+                    {course.description}
+                  </p>
+                  <div className="mt-5 flex items-center justify-between">
+                    <span className="text-xs text-muted">
+                      {registeredCourse ? registeredLessons.length : course.lessonCount} lessons
+                    </span>
+                    {isCourseActive ? (
+                      <Link
+                        href={courseHref}
+                        className="inline-flex items-center gap-1.5 rounded-lg bg-primary px-3 py-2 text-xs font-bold text-white"
+                      >
+                        Continue
+                        <ArrowRight size={13} />
+                      </Link>
+                    ) : (
+                      <span className="inline-flex items-center gap-1.5 rounded-lg bg-background px-3 py-2 text-[10px] font-bold text-muted">
+                        <Lock size={12} />
+                        Coming soon
+                      </span>
+                    )}
+                  </div>
+                </div>
+              </motion.article>
+              );
+            })}
           </div>
         </section>
 
@@ -283,8 +356,8 @@ export default function CoursesPage() {
                         lesson.id,
                       );
 
-                      const isImplemented = implementedLessons.has(
-                        lesson.id,
+                      const isImplemented = Boolean(
+                        getRegisteredLesson(germanA1Course.id, lesson.id),
                       );
 
                       const globalIndex = allLessons.findIndex(
@@ -356,7 +429,7 @@ export default function CoursesPage() {
                             </span>
                           ) : isCompleted ? (
                             <Link
-                              href={`/learn/german-a1/${lesson.id}`}
+                              href={`/learn/${germanA1Course.id}/${lesson.id}`}
                               className="flex shrink-0 items-center gap-1.5 rounded-lg bg-primary/10 px-3 py-2 text-xs font-bold text-primary transition hover:bg-primary/20"
                             >
                               Review
@@ -364,7 +437,7 @@ export default function CoursesPage() {
                             </Link>
                           ) : isAvailable ? (
                             <Link
-                              href={`/learn/german-a1/${lesson.id}`}
+                              href={`/learn/${germanA1Course.id}/${lesson.id}`}
                               className="flex shrink-0 items-center gap-1.5 rounded-lg bg-primary px-3 py-2 text-xs font-bold text-white transition hover:bg-primary/90"
                             >
                               Start

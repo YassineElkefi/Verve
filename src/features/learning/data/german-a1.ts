@@ -1,18 +1,4 @@
-export interface Lesson {
-  id: string;
-  title: string;
-  description: string;
-  duration: number;
-  type: "lesson" | "practice" | "review";
-  status: "available" | "locked";
-}
-
-export interface CourseUnit {
-  id: string;
-  title: string;
-  description: string;
-  lessons: Lesson[];
-}
+import type { CourseCurriculum } from "@/features/learning/types/course";
 
 export const germanA1Course = {
   id: "german-a1",
@@ -211,5 +197,5 @@ export const germanA1Course = {
         },
       ],
     },
-  ] satisfies CourseUnit[],
-};
+  ],
+} satisfies CourseCurriculum;

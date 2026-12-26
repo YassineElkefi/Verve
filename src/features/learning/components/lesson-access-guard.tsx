@@ -5,23 +5,23 @@ import type { ReactNode } from "react";
 import Link from "next/link";
 import { ArrowLeft, LockKeyhole } from "lucide-react";
 
-import { germanA1Course } from "@/features/learning/data/german-a1";
+import { getCurriculumLessons } from "@/features/learning/data/course-registry";
 import { useLearningProgress } from "@/features/progress/hooks/use-learning-progress";
 
 interface LessonAccessGuardProps {
+  courseId: string;
   lessonId: string;
   children: ReactNode;
 }
 
 export function LessonAccessGuard({
+  courseId,
   lessonId,
   children,
 }: LessonAccessGuardProps) {
   const { isLoading, isLessonCompleted } = useLearningProgress();
 
-  const allLessons = germanA1Course.units.flatMap(
-    (unit) => unit.lessons,
-  );
+  const allLessons = getCurriculumLessons(courseId);
 
   const lessonIndex = allLessons.findIndex(
     (lesson) => lesson.id === lessonId,
@@ -30,7 +30,7 @@ export function LessonAccessGuard({
   const prerequisitesCompleted =
     lessonIndex >= 0 &&
     allLessons.slice(0, lessonIndex).every((lesson) =>
-      isLessonCompleted(germanA1Course.id, lesson.id),
+      isLessonCompleted(courseId, lesson.id),
     );
 
   if (isLoading) {
