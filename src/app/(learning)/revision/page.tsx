@@ -58,12 +58,14 @@ function RevisionContent() {
     reviewVocabulary,
     totalVocabulary,
     reviewedVocabulary,
+    reviewedToday,
   } = useVocabularyReview();
   const { speak, stop, isSupported, isSpeaking } =
     useGermanSpeech();
 
   const [showAnswer, setShowAnswer] = useState(false);
   const [sessionReviewed, setSessionReviewed] = useState(0);
+  const [sessionTotal, setSessionTotal] = useState<number | null>(null);
 
   const currentCard = dueVocabulary[0];
 
@@ -71,6 +73,9 @@ function RevisionContent() {
     if (!currentCard) return;
 
     stop();
+    setSessionTotal((currentTotal) =>
+      currentTotal ?? dueVocabulary.length,
+    );
     reviewVocabulary(currentCard.id, rating);
     setSessionReviewed((count) => count + 1);
     setShowAnswer(false);
@@ -122,7 +127,7 @@ function RevisionContent() {
             </div>
             <div>
               <p className="text-xs text-muted">Words reviewed today</p>
-              <p className="mt-0.5 text-xl font-extrabold">{sessionReviewed}</p>
+              <p className="mt-0.5 text-xl font-extrabold">{reviewedToday}</p>
             </div>
           </div>
         </div>
@@ -168,10 +173,8 @@ function RevisionContent() {
               initial={shouldReduceMotion ? false : { width: 0 }}
               animate={{
                 width: `${
-                  totalVocabulary > 0
-                    ? (sessionReviewed /
-                        (sessionReviewed + dueVocabulary.length)) *
-                      100
+                  sessionTotal
+                    ? Math.min(100, (sessionReviewed / sessionTotal) * 100)
                     : 0
                 }%`,
               }}
