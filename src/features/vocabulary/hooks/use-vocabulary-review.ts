@@ -9,6 +9,7 @@ import {
 } from "react";
 
 import { useLearningProgress } from "@/features/progress/hooks/use-learning-progress";
+import { localProgressRepository } from "@/features/progress/lib/local-progress-repository";
 
 import { germanA1Vocabulary } from "../data/german-a1-vocabulary";
 import { reviewRepository } from "../lib/review-repository";
@@ -95,6 +96,11 @@ export function useVocabularyReview() {
       clientTime = currentNow;
       setReviews(updatedReviews);
       setReviewedToday(reviewRepository.recordReview(currentNow));
+      localProgressRepository.recordActivity({
+        type: "vocabulary_reviewed",
+        vocabularyId,
+        occurredAt: new Date(currentNow).toISOString(),
+      });
     },
     []
   );

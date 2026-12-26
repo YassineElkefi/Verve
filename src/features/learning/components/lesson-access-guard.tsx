@@ -51,7 +51,7 @@ export function LessonAccessGuard({
         </h1>
 
         <p className="mt-2 text-sm text-muted">
-          We couldn't find this lesson in the course curriculum.
+          We couldn&apos;t find this lesson in the course curriculum.
         </p>
 
         <Link

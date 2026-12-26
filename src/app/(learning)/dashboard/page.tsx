@@ -22,6 +22,13 @@ import { LearningCard } from "@/components/dashboard/learning-card";
 import { useLearningProgress } from "@/features/progress/hooks/use-learning-progress";
 import { useVocabularyReview } from "@/features/vocabulary/hooks/use-vocabulary-review";
 import { germanA1Course } from "@/features/learning/data/german-a1";
+import { germanA1Vocabulary } from "@/features/vocabulary/data/german-a1-vocabulary";
+import type { LearningActivity } from "@/features/progress/types/progress";
+import {
+  calculateLearningStreak,
+  getCourseProgress,
+  getRecentActivities,
+} from "@/features/progress/lib/progress-metrics";
 
 export default function DashboardPage() {
   const shouldReduceMotion = useReducedMotion();
@@ -38,28 +45,21 @@ export default function DashboardPage() {
     0,
   );
 
-  const courseCompletions = progress.completedLessons.filter(
-    (lesson) => lesson.courseId === germanA1Course.id,
+  const courseProgress = getCourseProgress(
+    progress.completedLessons,
+    germanA1Course.id,
+    totalLessons,
   );
+  const completedCount = courseProgress.completedCount;
+  const coursePercentage = courseProgress.percentage;
 
-  const completedCount = courseCompletions.length;
+  const streak = isLoading
+    ? 0
+    : calculateLearningStreak(
+        progress.activities.map((activity) => activity.occurredAt),
+      );
 
-  const coursePercentage =
-    totalLessons > 0
-      ? Math.round((completedCount / totalLessons) * 100)
-      : 0;
-
-  const streak = calculateLearningStreak(
-    progress.completedLessons.map((lesson) => lesson.completedAt),
-  );
-
-  const recentLessons = [...progress.completedLessons]
-    .sort(
-      (a, b) =>
-        new Date(b.completedAt).getTime() -
-        new Date(a.completedAt).getTime(),
-    )
-    .slice(0, 3);
+  const recentActivities = getRecentActivities(progress.activities, 3);
 
   const masteredPercentage =
     totalVocabulary > 0
@@ -224,7 +224,7 @@ export default function DashboardPage() {
               <div>
                 <h3 className="font-bold">Recent learning</h3>
                 <p className="mt-1 text-xs text-muted">
-                  Your latest completed lessons.
+                  Your latest lessons and vocabulary reviews.
                 </p>
               </div>
 
@@ -237,11 +237,11 @@ export default function DashboardPage() {
               <p className="mt-6 text-sm text-muted">
                 Loading your learning activity...
               </p>
-            ) : recentLessons.length > 0 ? (
+            ) : recentActivities.length > 0 ? (
               <div className="mt-5 divide-y divide-border">
-                {recentLessons.map((lesson, index) => (
+                {recentActivities.map((activity, index) => (
                   <motion.div
-                    key={`${lesson.courseId}-${lesson.lessonId}`}
+                    key={activity.id}
                     initial={shouldReduceMotion ? false : { opacity: 0, x: -8 }}
                     animate={{ opacity: 1, x: 0 }}
                     transition={{
@@ -256,21 +256,27 @@ export default function DashboardPage() {
 
                     <div className="min-w-0 flex-1">
                       <p className="truncate text-sm font-semibold">
-                        {formatLessonTitle(lesson.courseId, lesson.lessonId)}
+                        {formatActivityTitle(activity)}
                       </p>
                       <p className="mt-1 text-xs text-muted">
-                        {formatCompletionDate(lesson.completedAt)}
+                        {formatCompletionDate(activity.occurredAt)}
                       </p>
                     </div>
 
-                    <div className="text-right">
-                      <p className="text-sm font-bold text-primary">
-                        +{lesson.xpEarned} XP
-                      </p>
-                      <p className="mt-1 text-xs text-muted">
-                        {lesson.score}/{lesson.totalQuestions} correct
-                      </p>
-                    </div>
+                    {activity.type === "lesson_completed" ? (
+                      <div className="text-right">
+                        <p className="text-sm font-bold text-primary">
+                          +{activity.xpEarned} XP
+                        </p>
+                        <p className="mt-1 text-xs text-muted">
+                          {activity.score}/{activity.totalQuestions} correct
+                        </p>
+                      </div>
+                    ) : (
+                      <span className="text-xs font-medium text-muted">
+                        Vocabulary review
+                      </span>
+                    )}
                   </motion.div>
                 ))}
               </div>
@@ -401,56 +407,6 @@ function VocabularyStat({
   );
 }
 
-function calculateLearningStreak(completionDates: string[]): number {
-  if (completionDates.length === 0) return 0;
-
-  const completedDays = new Set(
-    completionDates.map((date) => {
-      const parsed = new Date(date);
-
-      return [
-        parsed.getFullYear(),
-        parsed.getMonth(),
-        parsed.getDate(),
-      ].join("-");
-    }),
-  );
-
-  const today = new Date();
-  const cursor = new Date(
-    today.getFullYear(),
-    today.getMonth(),
-    today.getDate(),
-  );
-
-  const todayKey = [
-    cursor.getFullYear(),
-    cursor.getMonth(),
-    cursor.getDate(),
-  ].join("-");
-
-  if (!completedDays.has(todayKey)) {
-    cursor.setDate(cursor.getDate() - 1);
-  }
-
-  let streak = 0;
-
-  while (true) {
-    const key = [
-      cursor.getFullYear(),
-      cursor.getMonth(),
-      cursor.getDate(),
-    ].join("-");
-
-    if (!completedDays.has(key)) break;
-
-    streak++;
-    cursor.setDate(cursor.getDate() - 1);
-  }
-
-  return streak;
-}
-
 function formatLessonTitle(
   courseId: string,
   lessonId: string,
@@ -466,6 +422,18 @@ function formatLessonTitle(
   }
 
   return lessonId.replaceAll("-", " ");
+}
+
+function formatActivityTitle(activity: LearningActivity): string {
+  if (activity.type === "lesson_completed") {
+    return formatLessonTitle(activity.courseId, activity.lessonId);
+  }
+
+  const vocabulary = germanA1Vocabulary.find(
+    (item) => item.id === activity.vocabularyId,
+  );
+
+  return vocabulary ? `Reviewed ${vocabulary.german}` : "Reviewed vocabulary";
 }
 
 function formatCompletionDate(date: string): string {

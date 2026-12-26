@@ -17,6 +17,7 @@ import {
 import { AppShell } from "@/components/layout/app-shell";
 import { germanA1Course } from "@/features/learning/data/german-a1";
 import { useLearningProgress } from "@/features/progress/hooks/use-learning-progress";
+import { getCourseProgress } from "@/features/progress/lib/progress-metrics";
 
 const implementedLessons = new Set([
   "lesson-1",
@@ -50,14 +51,13 @@ export default function CoursesPage() {
 
   const totalLessons = allLessons.length;
 
-  const completedLessons = progress.completedLessons.filter(
-    (lesson) => lesson.courseId === germanA1Course.id,
-  ).length;
-
-  const courseProgress =
-    totalLessons > 0
-      ? Math.round((completedLessons / totalLessons) * 100)
-      : 0;
+  const courseProgressMetric = getCourseProgress(
+    progress.completedLessons,
+    germanA1Course.id,
+    totalLessons,
+  );
+  const completedLessons = courseProgressMetric.completedCount;
+  const courseProgress = courseProgressMetric.percentage;
 
   const nextAvailableLesson = allLessons.find((lesson, index) => {
     if (!implementedLessons.has(lesson.id)) return false;

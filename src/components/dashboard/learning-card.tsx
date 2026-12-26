@@ -6,6 +6,7 @@ import { motion, useReducedMotion } from "framer-motion";
 
 import { useLearningProgress } from "@/features/progress/hooks/use-learning-progress";
 import { germanA1Course } from "@/features/learning/data/german-a1";
+import { getCourseProgress } from "@/features/progress/lib/progress-metrics";
 
 export function LearningCard() {
   const shouldReduceMotion = useReducedMotion();
@@ -16,14 +17,13 @@ export function LearningCard() {
     0,
   );
 
-  const completedLessons = progress.completedLessons.filter(
-    (lesson) => lesson.courseId === germanA1Course.id,
-  ).length;
-
-  const courseProgress =
-    totalLessons > 0
-      ? Math.round((completedLessons / totalLessons) * 100)
-      : 0;
+  const courseProgressMetric = getCourseProgress(
+    progress.completedLessons,
+    germanA1Course.id,
+    totalLessons,
+  );
+  const completedLessons = courseProgressMetric.completedCount;
+  const courseProgress = courseProgressMetric.percentage;
 
   const firstLessonCompleted = isLessonCompleted(
     germanA1Course.id,
