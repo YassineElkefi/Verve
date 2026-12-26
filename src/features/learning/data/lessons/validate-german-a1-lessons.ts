@@ -68,6 +68,11 @@ export function validateGermanA1Lessons(
           `${curriculumLesson.id} question ${questionIndex + 1} has an invalid correct answer index`,
         );
       }
+      if (question.audioText !== undefined && !question.audioText.trim()) {
+        errors.push(
+          `${curriculumLesson.id} question ${questionIndex + 1} has empty listening audio`,
+        );
+      }
     });
 
     for (const item of content.vocabulary) {

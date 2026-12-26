@@ -13,6 +13,7 @@ export interface LessonQuestion {
   options: string[];
   correct: number;
   explanation: string;
+  audioText?: string;
 }
 
 export interface LessonContent {

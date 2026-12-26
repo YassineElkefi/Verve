@@ -52,6 +52,7 @@ export function LessonPlayer({ lesson }: LessonPlayerProps) {
 
   const currentVocabulary = vocabulary[vocabularyIndex];
   const currentQuestion = questions[questionIndex];
+  const listeningText = currentQuestion?.audioText;
 
   const isCorrect = selectedAnswer === currentQuestion?.correct;
 
@@ -408,8 +409,45 @@ export function LessonPlayer({ lesson }: LessonPlayerProps) {
               </h2>
 
               <p className="mt-2 text-sm text-muted">
-                Choose the correct answer.
+                {listeningText
+                  ? "Listen carefully, then choose the correct answer."
+                  : "Choose the correct answer."}
               </p>
+
+              {listeningText && (
+                <div className="mt-5 flex flex-col items-center rounded-2xl border border-primary/20 bg-primary/5 p-5 text-center">
+                  <span className="text-xs font-bold tracking-wider text-primary">
+                    LISTENING PRACTICE
+                  </span>
+                  <button
+                    type="button"
+                    disabled={!isSupported}
+                    onClick={() => speak(listeningText)}
+                    aria-label={
+                      isSpeaking
+                        ? "Replay the German audio"
+                        : "Listen to the German audio"
+                    }
+                    title={
+                      isSupported
+                        ? "Play the German audio"
+                        : "Audio playback is unavailable in this browser"
+                    }
+                    className="mt-3 flex items-center gap-2 rounded-xl bg-primary px-5 py-3 text-sm font-bold text-white transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40"
+                  >
+                    <Volume2
+                      size={18}
+                      className={isSpeaking ? "animate-pulse" : ""}
+                    />
+                    {isSpeaking ? "Replay audio" : "Play audio"}
+                  </button>
+                  {!isSupported && (
+                    <p className="mt-2 text-xs text-muted">
+                      Audio playback is unavailable in this browser.
+                    </p>
+                  )}
+                </div>
+              )}
             </div>
 
             <div className="mt-7 space-y-3">
