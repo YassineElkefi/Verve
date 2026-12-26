@@ -13,6 +13,7 @@ import {
   Brain,
 } from "lucide-react";
 import Link from "next/link";
+import { motion, useReducedMotion } from "framer-motion";
 
 import { AppShell } from "@/components/layout/app-shell";
 import { DashboardWelcome } from "@/components/dashboard/dashboard-welcome";
@@ -23,6 +24,7 @@ import { useVocabularyReview } from "@/features/vocabulary/hooks/use-vocabulary-
 import { germanA1Course } from "@/features/learning/data/german-a1";
 
 export default function DashboardPage() {
+  const shouldReduceMotion = useReducedMotion();
   const { progress, isLoading } = useLearningProgress();
 
   const {
@@ -69,7 +71,11 @@ export default function DashboardPage() {
       <div className="mx-auto max-w-[1250px] space-y-8">
         <DashboardWelcome />
 
-        <section>
+        <motion.section
+          initial={shouldReduceMotion ? false : { opacity: 0, y: 10 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: shouldReduceMotion ? 0 : 0.35 }}
+        >
           <div className="mb-4 flex items-center justify-between">
             <h2 className="text-sm font-bold">Your overview</h2>
             <span className="text-xs text-muted">All time</span>
@@ -116,12 +122,17 @@ export default function DashboardPage() {
               iconBackground="#10B98120"
             />
           </div>
-        </section>
+        </motion.section>
 
         <LearningCard />
 
         {/* Vocabulary mastery */}
-        <section className="verve-card space-y-6 p-5 sm:p-6">
+        <motion.section
+          initial={shouldReduceMotion ? false : { opacity: 0, y: 12 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: shouldReduceMotion ? 0 : 0.35 }}
+          className="verve-card space-y-6 p-5 sm:p-6"
+        >
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
               <div className="flex items-center gap-2">
@@ -129,7 +140,7 @@ export default function DashboardPage() {
                 <h2 className="font-bold">Your vocabulary</h2>
               </div>
               <p className="mt-1 text-xs text-muted">
-                Track how well you're remembering German vocabulary.
+                Track how well you&apos;re remembering German vocabulary.
               </p>
             </div>
 
@@ -200,9 +211,14 @@ export default function DashboardPage() {
               </div>
             </>
           )}
-        </section>
+        </motion.section>
 
-        <section className="grid grid-cols-1 gap-5 xl:grid-cols-[1.6fr_1fr]">
+        <motion.section
+          initial={shouldReduceMotion ? false : { opacity: 0, y: 12 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: shouldReduceMotion ? 0 : 0.35 }}
+          className="grid grid-cols-1 gap-5 xl:grid-cols-[1.6fr_1fr]"
+        >
           <div className="verve-card p-5 sm:p-6">
             <div className="flex items-center justify-between">
               <div>
@@ -223,9 +239,15 @@ export default function DashboardPage() {
               </p>
             ) : recentLessons.length > 0 ? (
               <div className="mt-5 divide-y divide-border">
-                {recentLessons.map((lesson) => (
-                  <div
+                {recentLessons.map((lesson, index) => (
+                  <motion.div
                     key={`${lesson.courseId}-${lesson.lessonId}`}
+                    initial={shouldReduceMotion ? false : { opacity: 0, x: -8 }}
+                    animate={{ opacity: 1, x: 0 }}
+                    transition={{
+                      duration: shouldReduceMotion ? 0 : 0.25,
+                      delay: shouldReduceMotion ? 0 : index * 0.05,
+                    }}
                     className="flex items-center gap-3 py-4 first:pt-0 last:pb-0"
                   >
                     <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
@@ -249,7 +271,7 @@ export default function DashboardPage() {
                         {lesson.score}/{lesson.totalQuestions} correct
                       </p>
                     </div>
-                  </div>
+                  </motion.div>
                 ))}
               </div>
             ) : (
@@ -308,7 +330,7 @@ export default function DashboardPage() {
             <div className="mt-7 flex items-center gap-3 rounded-xl bg-primary/5 p-4">
               <Trophy size={19} className="shrink-0 text-primary" />
               <p className="text-xs leading-5 text-muted">
-                You've earned{" "}
+                You&apos;ve earned{" "}
                 <strong className="text-foreground">
                   {progress.totalXp} XP
                 </strong>{" "}
@@ -316,9 +338,15 @@ export default function DashboardPage() {
               </p>
             </div>
           </div>
-        </section>
+        </motion.section>
 
-        <section className="verve-card flex flex-col justify-between gap-5 p-5 sm:flex-row sm:items-center sm:p-6">
+        <motion.section
+          initial={shouldReduceMotion ? false : { opacity: 0, y: 12 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: shouldReduceMotion ? 0 : 0.35 }}
+          whileHover={shouldReduceMotion ? undefined : { y: -2 }}
+          className="verve-card flex flex-col justify-between gap-5 p-5 sm:flex-row sm:items-center sm:p-6"
+        >
           <div className="flex items-center gap-4">
             <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-accent/15 text-accent">
               <Trophy size={24} />
@@ -340,7 +368,7 @@ export default function DashboardPage() {
             Coming soon
             <ArrowUpRight size={17} />
           </button>
-        </section>
+        </motion.section>
 
         <p className="pb-4 text-center text-xs text-muted">
           Keep going. Fluency is built one day at a time.
@@ -359,12 +387,17 @@ function VocabularyStat({
   value: number;
   description: string;
 }) {
+  const shouldReduceMotion = useReducedMotion();
+
   return (
-    <div className="rounded-xl border border-border bg-background p-4">
+    <motion.div
+      whileHover={shouldReduceMotion ? undefined : { y: -3 }}
+      className="rounded-xl border border-border bg-background p-4"
+    >
       <p className="text-xs text-muted">{label}</p>
       <p className="mt-2 text-2xl font-bold">{value}</p>
       <p className="mt-1 text-xs text-muted">{description}</p>
-    </div>
+    </motion.div>
   );
 }
 

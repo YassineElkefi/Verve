@@ -1,6 +1,8 @@
 "use client";
 
+import { motion, useReducedMotion } from "framer-motion";
 import { Menu, Moon, Sun, Bell, ChevronDown } from "lucide-react";
+import { usePathname } from "next/navigation";
 import { useTheme } from "@/providers/theme-provider";
 
 interface AppHeaderProps {
@@ -9,6 +11,17 @@ interface AppHeaderProps {
 
 export function AppHeader({ onMenuClick }: AppHeaderProps) {
   const { theme, toggleTheme } = useTheme();
+  const pathname = usePathname();
+  const shouldReduceMotion = useReducedMotion();
+  const pageTitle = pathname.startsWith("/learn/")
+    ? "Lesson room"
+    : {
+        "/dashboard": "Dashboard",
+        "/courses": "My courses",
+        "/vocabulary": "Vocabulary",
+        "/revision": "Revision",
+        "/progress": "My progress",
+      }[pathname] ?? "Your learning space";
 
   return (
     <header className="sticky top-0 z-30 flex h-[76px] items-center justify-between border-b border-border bg-surface/90 px-5 backdrop-blur-xl sm:px-8">
@@ -22,31 +35,39 @@ export function AppHeader({ onMenuClick }: AppHeaderProps) {
         </button>
 
         <div>
-          <p className="text-xs font-medium text-muted">Your learning space</p>
-          <h2 className="text-sm font-bold sm:text-base">Dashboard</h2>
+          <p className="text-xs font-medium text-muted">YOUR LEARNING SPACE</p>
+          <h2 className="text-sm font-bold sm:text-base">{pageTitle}</h2>
         </div>
       </div>
 
       <div className="flex items-center gap-2 sm:gap-4">
-        <button
+        <motion.button
           onClick={toggleTheme}
           aria-label="Toggle theme"
+          whileHover={shouldReduceMotion ? undefined : { rotate: 12, scale: 1.05 }}
+          whileTap={shouldReduceMotion ? undefined : { scale: 0.92 }}
           className="flex h-10 w-10 items-center justify-center rounded-xl border border-border text-muted transition hover:bg-background hover:text-foreground"
         >
           {theme === "light" ? <Moon size={18} /> : <Sun size={18} />}
-        </button>
+        </motion.button>
 
-        <button
+        <motion.button
           aria-label="Notifications"
+          whileHover={shouldReduceMotion ? undefined : { y: -2 }}
+          whileTap={shouldReduceMotion ? undefined : { scale: 0.92 }}
           className="relative flex h-10 w-10 items-center justify-center rounded-xl border border-border text-muted transition hover:bg-background hover:text-foreground"
         >
           <Bell size={18} />
           <span className="absolute right-2 top-2 h-2 w-2 rounded-full border-2 border-surface bg-primary" />
-        </button>
+        </motion.button>
 
         <div className="hidden h-8 w-px bg-border sm:block" />
 
-        <button className="flex items-center gap-2 rounded-xl p-1.5 transition hover:bg-background">
+        <motion.button
+          whileHover={shouldReduceMotion ? undefined : { scale: 1.02 }}
+          whileTap={shouldReduceMotion ? undefined : { scale: 0.98 }}
+          className="flex items-center gap-2 rounded-xl p-1.5 transition hover:bg-background"
+        >
           <div className="flex h-9 w-9 items-center justify-center rounded-full bg-primary/10 text-sm font-bold text-primary">
             Y
           </div>
@@ -55,7 +76,7 @@ export function AppHeader({ onMenuClick }: AppHeaderProps) {
             <p className="text-[10px] text-muted">German beginner</p>
           </div>
           <ChevronDown size={15} className="hidden text-muted sm:block" />
-        </button>
+        </motion.button>
       </div>
     </header>
   );

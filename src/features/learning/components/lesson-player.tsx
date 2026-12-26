@@ -3,7 +3,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
 import {
   ArrowLeft,
   ArrowRight,
@@ -36,6 +36,7 @@ const stageLabels: Record<Stage, string> = {
 };
 
 export function LessonPlayer({ lesson }: LessonPlayerProps) {
+  const shouldReduceMotion = useReducedMotion();
   const [stage, setStage] = useState<Stage>("learn");
   const [vocabularyIndex, setVocabularyIndex] = useState(0);
   const [questionIndex, setQuestionIndex] = useState(0);
@@ -158,8 +159,11 @@ export function LessonPlayer({ lesson }: LessonPlayerProps) {
                 const completed = stages.indexOf(stage) > index;
 
                 return (
-                  <span
+                  <motion.span
                     key={item}
+                    animate={
+                      shouldReduceMotion || !active ? undefined : { scale: 1.04 }
+                    }
                     className={`rounded-full px-3 py-1.5 text-[10px] font-bold transition ${
                       active
                         ? "bg-primary text-white"
@@ -169,7 +173,7 @@ export function LessonPlayer({ lesson }: LessonPlayerProps) {
                     }`}
                   >
                     {stageLabels[item]}
-                  </span>
+                  </motion.span>
                 );
               })}
             </div>
@@ -183,7 +187,7 @@ export function LessonPlayer({ lesson }: LessonPlayerProps) {
             <motion.div
               className="h-full rounded-full bg-primary"
               animate={{ width: `${progress}%` }}
-              transition={{ duration: 0.3 }}
+              transition={{ duration: shouldReduceMotion ? 0 : 0.3 }}
             />
           </div>
         </div>
@@ -194,9 +198,10 @@ export function LessonPlayer({ lesson }: LessonPlayerProps) {
         {stage === "learn" && (
           <motion.section
             key="learn"
-            initial={{ opacity: 0, y: 12 }}
+            initial={shouldReduceMotion ? false : { opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -8 }}
+            exit={shouldReduceMotion ? undefined : { opacity: 0, y: -8 }}
+            transition={{ duration: shouldReduceMotion ? 0 : 0.25 }}
             className="space-y-6"
           >
             <div className="verve-card p-6 sm:p-8">
@@ -206,7 +211,7 @@ export function LessonPlayer({ lesson }: LessonPlayerProps) {
                 </span>
 
                 <h2 className="mt-2 text-xl font-bold">
-                  Let's learn some new words!
+                  Let&apos;s learn some new words!
                 </h2>
 
                 <p className="mt-2 text-sm leading-6 text-muted">
@@ -308,9 +313,10 @@ export function LessonPlayer({ lesson }: LessonPlayerProps) {
         {stage === "understand" && (
           <motion.section
             key="understand"
-            initial={{ opacity: 0, y: 12 }}
+            initial={shouldReduceMotion ? false : { opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -8 }}
+            exit={shouldReduceMotion ? undefined : { opacity: 0, y: -8 }}
+            transition={{ duration: shouldReduceMotion ? 0 : 0.25 }}
             className="space-y-5"
           >
             <div className="verve-card p-6 sm:p-8">
@@ -319,7 +325,7 @@ export function LessonPlayer({ lesson }: LessonPlayerProps) {
               </span>
 
               <h2 className="mt-2 text-xl font-bold">
-                Let's understand what you've learned.
+                Let&apos;s understand what you&apos;ve learned.
               </h2>
 
               <p className="mt-2 text-sm leading-6 text-muted">
@@ -376,9 +382,10 @@ export function LessonPlayer({ lesson }: LessonPlayerProps) {
         {stage === "practice" && (
           <motion.section
             key="practice"
-            initial={{ opacity: 0, y: 12 }}
+            initial={shouldReduceMotion ? false : { opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -8 }}
+            exit={shouldReduceMotion ? undefined : { opacity: 0, y: -8 }}
+            transition={{ duration: shouldReduceMotion ? 0 : 0.25 }}
             className="verve-card p-6 sm:p-8"
           >
             <div className="flex items-center justify-between">
@@ -413,10 +420,16 @@ export function LessonPlayer({ lesson }: LessonPlayerProps) {
                 const incorrect = checked && selected && !isCorrect;
 
                 return (
-                  <button
+                  <motion.button
                     key={option}
                     disabled={checked}
                     onClick={() => setSelectedAnswer(index)}
+                    whileHover={
+                      shouldReduceMotion || checked ? undefined : { x: 3 }
+                    }
+                    whileTap={
+                      shouldReduceMotion || checked ? undefined : { scale: 0.99 }
+                    }
                     className={`flex w-full items-center gap-3 rounded-xl border p-4 text-left text-sm font-semibold transition ${
                       correct
                         ? "border-emerald-500 bg-emerald-500/10 text-emerald-600"
@@ -435,13 +448,15 @@ export function LessonPlayer({ lesson }: LessonPlayerProps) {
 
                     {correct && <Check size={18} />}
                     {incorrect && <X size={18} />}
-                  </button>
+                  </motion.button>
                 );
               })}
             </div>
 
             {checked && (
-              <div
+              <motion.div
+                initial={shouldReduceMotion ? false : { opacity: 0, y: 8 }}
+                animate={{ opacity: 1, y: 0 }}
                 className={`mt-6 rounded-xl p-4 ${
                   isCorrect ? "bg-emerald-500/10" : "bg-amber-500/10"
                 }`}
@@ -455,7 +470,7 @@ export function LessonPlayer({ lesson }: LessonPlayerProps) {
                   ) : (
                     <>
                       <Lightbulb size={18} className="text-amber-500" />
-                      Not quite! Let's learn from it.
+                      Not quite! Let&apos;s learn from it.
                     </>
                   )}
                 </div>
@@ -463,7 +478,7 @@ export function LessonPlayer({ lesson }: LessonPlayerProps) {
                 <p className="mt-2 text-sm leading-6 text-muted">
                   {currentQuestion.explanation}
                 </p>
-              </div>
+              </motion.div>
             )}
 
             <div className="mt-7 flex flex-col-reverse gap-3 sm:flex-row sm:justify-between">
@@ -502,13 +517,37 @@ export function LessonPlayer({ lesson }: LessonPlayerProps) {
         {stage === "complete" && (
           <motion.section
             key="complete"
-            initial={{ opacity: 0, y: 12 }}
+            initial={shouldReduceMotion ? false : { opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: shouldReduceMotion ? 0 : 0.3 }}
             className="verve-card px-6 py-12 text-center sm:px-12"
           >
-            <div className="mx-auto flex h-20 w-20 items-center justify-center rounded-3xl bg-primary/10 text-primary">
+            <motion.div
+              initial={shouldReduceMotion ? false : { scale: 0.7, rotate: -12 }}
+              animate={{ scale: 1, rotate: 0 }}
+              transition={{
+                type: "spring",
+                stiffness: 220,
+                damping: 16,
+              }}
+              className="relative mx-auto flex h-20 w-20 items-center justify-center rounded-3xl bg-gradient-to-br from-primary/20 to-accent/20 text-primary"
+            >
               <CheckCircle2 size={40} />
-            </div>
+              {!shouldReduceMotion && (
+                <motion.span
+                  aria-hidden="true"
+                  animate={{ rotate: [0, 12, -8, 0], scale: [1, 1.08, 1] }}
+                  transition={{
+                    duration: 2.4,
+                    repeat: Infinity,
+                    ease: "easeInOut",
+                  }}
+                  className="absolute -right-3 -top-3 text-accent"
+                >
+                  <Sparkles size={23} />
+                </motion.span>
+              )}
+            </motion.div>
 
             <p className="mt-7 text-xs font-bold tracking-widest text-primary">
               LESSON COMPLETED
@@ -522,18 +561,34 @@ export function LessonPlayer({ lesson }: LessonPlayerProps) {
               {lesson.completionMessage}
             </p>
 
-            <div className="mx-auto mt-8 grid max-w-sm grid-cols-2 gap-3">
-              <div className="rounded-2xl bg-background p-5">
+            <div className="mx-auto mt-8 grid max-w-lg grid-cols-1 gap-3 sm:grid-cols-3">
+              <motion.div
+                whileHover={shouldReduceMotion ? undefined : { y: -3 }}
+                className="rounded-2xl bg-background p-5"
+              >
                 <p className="text-2xl font-bold text-primary">
                   {correctAnswers}/{questions.length}
                 </p>
                 <p className="mt-1 text-xs text-muted">Correct answers</p>
-              </div>
+              </motion.div>
 
-              <div className="rounded-2xl bg-background p-5">
+              <motion.div
+                whileHover={shouldReduceMotion ? undefined : { y: -3 }}
+                className="rounded-2xl bg-background p-5"
+              >
                 <p className="text-2xl font-bold">{vocabulary.length}</p>
                 <p className="mt-1 text-xs text-muted">Expressions learned</p>
-              </div>
+              </motion.div>
+
+              <motion.div
+                whileHover={shouldReduceMotion ? undefined : { y: -3 }}
+                className="rounded-2xl border border-amber-500/15 bg-amber-500/5 p-5"
+              >
+                <p className="text-2xl font-extrabold text-amber-600 dark:text-amber-300">
+                  +{correctAnswers * 10} XP
+                </p>
+                <p className="mt-1 text-xs text-muted">You earned it!</p>
+              </motion.div>
             </div>
 
             <div className="mx-auto mt-8 flex max-w-sm flex-col gap-3">

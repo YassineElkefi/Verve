@@ -2,12 +2,13 @@
 
 import Link from "next/link";
 import { ArrowRight, BookOpen, Clock3, Play } from "lucide-react";
-import { motion } from "framer-motion";
+import { motion, useReducedMotion } from "framer-motion";
 
 import { useLearningProgress } from "@/features/progress/hooks/use-learning-progress";
 import { germanA1Course } from "@/features/learning/data/german-a1";
 
 export function LearningCard() {
+  const shouldReduceMotion = useReducedMotion();
   const { progress, isLoading, isLessonCompleted } = useLearningProgress();
 
   const totalLessons = germanA1Course.units.reduce(
@@ -31,9 +32,9 @@ export function LearningCard() {
 
   return (
     <motion.section
-      initial={{ opacity: 0, y: 12 }}
+      initial={shouldReduceMotion ? false : { opacity: 0, y: 12 }}
       animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.4 }}
+      transition={{ duration: shouldReduceMotion ? 0 : 0.4 }}
       className="relative overflow-hidden rounded-3xl bg-[#173F32] p-6 text-white sm:p-8"
     >
       <div className="pointer-events-none absolute -right-16 -top-20 h-64 w-64 rounded-full border-[35px] border-white/[0.05]" />
@@ -87,11 +88,11 @@ export function LearningCard() {
             </div>
 
             <div className="mt-3 h-2 overflow-hidden rounded-full bg-white/15">
-              <div
-                className="h-full rounded-full bg-emerald-300 transition-all duration-500"
-                style={{
-                  width: `${isLoading ? 0 : courseProgress}%`,
-                }}
+              <motion.div
+                initial={shouldReduceMotion ? false : { width: 0 }}
+                animate={{ width: `${isLoading ? 0 : courseProgress}%` }}
+                transition={{ duration: shouldReduceMotion ? 0 : 0.65 }}
+                className="h-full rounded-full bg-emerald-300"
               />
             </div>
 

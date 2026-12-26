@@ -2,11 +2,16 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { motion, useReducedMotion } from "framer-motion";
 import {
+  Brain,
   BookOpen,
-  Search,
-  Volume2,
   Languages,
+  Search,
+  Sparkles,
+  Sprout,
+  Trophy,
+  Volume2,
 } from "lucide-react";
 
 import { AppShell } from "@/components/layout/app-shell";
@@ -14,34 +19,37 @@ import { germanA1Vocabulary } from "@/features/vocabulary/data/german-a1-vocabul
 import { useVocabularyReview } from "@/features/vocabulary/hooks/use-vocabulary-review";
 import { useGermanSpeech } from "@/features/learning/hooks/use-german-speech";
 
+const categories = [
+  { id: "all", label: "All words" },
+  { id: "greetings", label: "Greetings" },
+  { id: "introductions", label: "Introductions" },
+  { id: "languages", label: "Languages" },
+  { id: "nationality", label: "Nationality" },
+  { id: "pronouns", label: "Pronouns" },
+  { id: "numbers", label: "Numbers" },
+  { id: "family", label: "Family" },
+  { id: "food", label: "Food" },
+  { id: "travel", label: "Travel" },
+  { id: "daily-life", label: "Daily life" },
+  { id: "alphabet", label: "Alphabet" },
+];
+
 export default function VocabularyPage() {
   const [search, setSearch] = useState("");
   const [selectedCategory, setSelectedCategory] = useState("all");
+  const shouldReduceMotion = useReducedMotion();
   const { speak, isSupported, isSpeaking } = useGermanSpeech();
-
-  const categories = [
-    { id: "all", label: "All words" },
-    { id: "greetings", label: "Greetings" },
-    { id: "introductions", label: "Introductions" },
-    { id: "languages", label: "Languages" },
-    { id: "nationality", label: "Nationality" },
-    { id: "pronouns", label: "Pronouns" },
-    { id: "numbers", label: "Numbers" },
-    { id: "family", label: "Family" },
-    { id: "food", label: "Food" },
-    { id: "travel", label: "Travel" },
-    { id: "daily-life", label: "Daily life" },
-    { id: "alphabet", label: "Alphabet" },
-  ];
 
   const {
     unlockedVocabulary,
     getMasteryStatus,
     masteryStats,
+    isLoading,
   } = useVocabularyReview();
 
-  const unlockedIds = new Set(
-    unlockedVocabulary.map((item) => item.id)
+  const unlockedIds = useMemo(
+    () => new Set(unlockedVocabulary.map((item) => item.id)),
+    [unlockedVocabulary]
   );
 
   const filteredVocabulary = useMemo(() => {
@@ -61,117 +69,212 @@ export default function VocabularyPage() {
     });
   }, [search, selectedCategory]);
 
+  const unlockedProgress = germanA1Vocabulary.length
+    ? Math.round(
+        (unlockedVocabulary.length / germanA1Vocabulary.length) * 100
+      )
+    : 0;
+  const categoryCount = new Set(
+    germanA1Vocabulary.map((item) => item.category)
+  ).size;
+
   return (
     <AppShell>
       <div className="mx-auto max-w-6xl space-y-8">
-        <div>
-          <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400">
-            <BookOpen size={24} />
-          </div>
+        <motion.section
+          initial={shouldReduceMotion ? false : { opacity: 0, y: 14 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: shouldReduceMotion ? 0 : 0.4 }}
+          className="relative isolate overflow-hidden rounded-[2rem] bg-[#173F32] p-6 text-white shadow-lg shadow-emerald-950/10 sm:p-9"
+        >
+          <div className="pointer-events-none absolute -right-16 -top-20 -z-10 h-64 w-64 rounded-full border-[35px] border-white/[0.05]" />
+          <div className="pointer-events-none absolute -bottom-40 right-1/3 -z-10 h-64 w-64 rounded-full border-[35px] border-white/[0.04]" />
+          <motion.div
+            aria-hidden="true"
+            animate={shouldReduceMotion ? undefined : { rotate: 360 }}
+            transition={{ duration: 36, repeat: Infinity, ease: "linear" }}
+            className="pointer-events-none absolute right-8 top-8 hidden text-amber-300/80 sm:block"
+          >
+            <Sparkles size={28} />
+          </motion.div>
 
-          <h1 className="text-3xl font-bold tracking-tight">
-            Your vocabulary
-          </h1>
-
-          <p className="mt-2 text-muted-foreground">
-            Explore the German words and expressions you've learned.
-          </p>
-        </div>
-
-        {/* Vocabulary mastery statistics */}
-        <div className="grid grid-cols-3 gap-3">
-          <div className="rounded-2xl border border-border bg-card p-4">
-            <p className="text-xs text-muted-foreground">New</p>
-            <p className="mt-2 text-2xl font-bold">
-              {masteryStats.new}
-            </p>
-          </div>
-
-          <div className="rounded-2xl border border-border bg-card p-4">
-            <p className="text-xs text-muted-foreground">Learning</p>
-            <p className="mt-2 text-2xl font-bold">
-              {masteryStats.learning}
-            </p>
-          </div>
-
-          <div className="rounded-2xl border border-border bg-card p-4">
-            <p className="text-xs text-muted-foreground">Mastered</p>
-            <p className="mt-2 text-2xl font-bold">
-              {masteryStats.mastered}
-            </p>
-          </div>
-        </div>
-
-        <div className="grid gap-4 sm:grid-cols-2">
-          <div className="rounded-2xl border border-border bg-card p-5">
-            <div className="flex items-center gap-3">
-              <div className="rounded-xl bg-emerald-500/10 p-3 text-emerald-600 dark:text-emerald-400">
-                <Languages size={20} />
+          <div className="relative grid gap-8 sm:grid-cols-[1fr_auto] sm:items-end">
+            <div className="max-w-xl">
+              <div className="mb-4 inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1.5 text-xs font-bold tracking-wide text-emerald-100">
+                <Sparkles size={14} />
+                YOUR WORD GARDEN
               </div>
-              <div>
-                <p className="text-sm text-muted-foreground">
-                  Available words
-                </p>
-                <p className="text-2xl font-bold">
-                  {germanA1Vocabulary.length}
-                </p>
+              <h1 className="text-3xl font-extrabold leading-tight tracking-tight sm:text-4xl">
+                Your German is
+                <br className="hidden sm:block" /> growing, one word at a time.
+              </h1>
+              <p className="mt-3 max-w-lg text-sm leading-6 text-emerald-100/80 sm:text-base">
+                Every new word is a little win. Explore your collection and
+                watch your language skills bloom.
+              </p>
+            </div>
+
+            <div className="w-full rounded-2xl border border-white/10 bg-white/[0.08] p-4 sm:w-64">
+              <div className="flex items-center justify-between gap-3">
+                <div className="flex items-center gap-2 text-sm font-semibold text-emerald-50">
+                  <Sprout size={18} className="text-emerald-300" />
+                  Words unlocked
+                </div>
+                <span className="text-sm font-bold text-amber-200">
+                  {isLoading ? "—" : `${unlockedProgress}%`}
+                </span>
               </div>
+              <div
+                className="mt-4 h-3 overflow-hidden rounded-full bg-white/15"
+                role="progressbar"
+                aria-label="Vocabulary unlocked"
+                aria-valuemin={0}
+                aria-valuemax={100}
+                aria-valuenow={isLoading ? 0 : unlockedProgress}
+              >
+                <motion.div
+                  initial={shouldReduceMotion ? false : { width: 0 }}
+                  animate={{ width: `${isLoading ? 0 : unlockedProgress}%` }}
+                  transition={{
+                    duration: shouldReduceMotion ? 0 : 0.8,
+                    delay: 0.2,
+                  }}
+                  className="h-full rounded-full bg-gradient-to-r from-emerald-300 to-lime-200"
+                />
+              </div>
+              <p className="mt-3 text-xs text-emerald-100/75">
+                {isLoading
+                  ? "Gathering your words..."
+                  : `${unlockedVocabulary.length} of ${germanA1Vocabulary.length} words in your collection`}
+              </p>
             </div>
           </div>
+        </motion.section>
 
-          <div className="rounded-2xl border border-border bg-card p-5">
-            <div className="flex items-center gap-3">
-              <div className="rounded-xl bg-blue-500/10 p-3 text-blue-600 dark:text-blue-400">
-                <BookOpen size={20} />
-              </div>
-              <div>
-                <p className="text-sm text-muted-foreground">
-                  Categories
-                </p>
-                <p className="text-2xl font-bold">
-                  {new Set(germanA1Vocabulary.map((item) => item.category)).size}
-                </p>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <div className="relative">
-          <Search
-            size={18}
-            className="absolute left-4 top-1/2 -translate-y-1/2 text-muted-foreground"
-          />
-          <input
-            type="search"
-            value={search}
-            onChange={(event) => setSearch(event.target.value)}
-            placeholder="Search German or English..."
-            className="w-full rounded-xl border border-border bg-card py-3 pl-11 pr-4 text-sm outline-none transition focus:border-emerald-500"
-          />
-        </div>
-
-        <div className="flex flex-wrap gap-2">
-          {categories.map((category) => (
-            <button
-              key={category.id}
-              onClick={() => setSelectedCategory(category.id)}
-              className={`rounded-full px-4 py-2 text-sm font-medium transition ${
-                selectedCategory === category.id
-                  ? "bg-emerald-600 text-white"
-                  : "border border-border bg-card text-muted-foreground hover:text-foreground"
-              }`}
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+          {[
+            {
+              label: "New",
+              count: masteryStats.new,
+              detail: "Ready to practise",
+              icon: Sparkles,
+              color:
+                "bg-amber-100 text-amber-700 dark:bg-amber-300/15 dark:text-amber-300",
+              hover: "hover:border-amber-400/60",
+            },
+            {
+              label: "Learning",
+              count: masteryStats.learning,
+              detail: "Getting stronger",
+              icon: Brain,
+              color:
+                "bg-sky-100 text-sky-700 dark:bg-sky-300/15 dark:text-sky-300",
+              hover: "hover:border-sky-400/60",
+            },
+            {
+              label: "Mastered",
+              count: masteryStats.mastered,
+              detail: "Look at you go!",
+              icon: Trophy,
+              color:
+                "bg-emerald-100 text-emerald-700 dark:bg-emerald-300/15 dark:text-emerald-300",
+              hover: "hover:border-emerald-400/60",
+            },
+          ].map(({ label, count, detail, icon: Icon, color, hover }, index) => (
+            <motion.div
+              key={label}
+              initial={shouldReduceMotion ? false : { opacity: 0, y: 12 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{
+                duration: shouldReduceMotion ? 0 : 0.35,
+                delay: shouldReduceMotion ? 0 : index * 0.08,
+              }}
+              whileHover={shouldReduceMotion ? undefined : { y: -3 }}
+              className={`rounded-2xl border border-border bg-surface p-4 transition-colors ${hover}`}
             >
-              {category.label}
-            </button>
+              <div className="flex items-center justify-between gap-3">
+                <div>
+                  <p className="text-sm font-semibold">{label}</p>
+                  <p className="mt-1 text-xs text-muted">{detail}</p>
+                </div>
+                <div className={`rounded-xl p-3 ${color}`}>
+                  <Icon size={20} />
+                </div>
+              </div>
+              <p className="mt-4 text-3xl font-extrabold tracking-tight">
+                {isLoading ? "—" : count}
+              </p>
+            </motion.div>
           ))}
         </div>
 
+        <section>
+          <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
+            <div>
+              <h2 className="text-xl font-bold tracking-tight">
+                Find your next word
+              </h2>
+              <p className="mt-1 text-sm text-muted">
+                Search your collection or pick a topic to explore.
+              </p>
+            </div>
+            <span className="inline-flex items-center gap-2 rounded-full bg-surface-elevated px-3 py-1.5 text-xs font-semibold text-muted">
+              <Languages size={15} />
+              {categoryCount} topics
+            </span>
+          </div>
+
+          <div className="relative">
+            <Search
+              size={18}
+              className="absolute left-4 top-1/2 -translate-y-1/2 text-muted"
+            />
+            <input
+              type="search"
+              value={search}
+              onChange={(event) => setSearch(event.target.value)}
+              placeholder="Search German or English..."
+              aria-label="Search German or English vocabulary"
+              className="w-full rounded-2xl border border-border bg-surface py-3.5 pl-11 pr-4 text-sm outline-none transition focus:border-primary focus:ring-4 focus:ring-primary/10"
+            />
+          </div>
+
+          <div className="mt-4 flex flex-wrap gap-2">
+            {categories.map((category) => {
+              const isSelected = selectedCategory === category.id;
+
+              return (
+                <motion.button
+                  key={category.id}
+                  type="button"
+                  onClick={() => setSelectedCategory(category.id)}
+                  whileHover={shouldReduceMotion ? undefined : { y: -2 }}
+                  whileTap={shouldReduceMotion ? undefined : { scale: 0.96 }}
+                  aria-pressed={isSelected}
+                  className={`rounded-full px-4 py-2 text-sm font-semibold transition-colors ${
+                    isSelected
+                      ? "bg-primary text-primary-foreground shadow-md shadow-primary/20"
+                      : "border border-border bg-surface text-muted hover:border-primary/40 hover:text-foreground"
+                  }`}
+                >
+                  {category.label}
+                </motion.button>
+              );
+            })}
+          </div>
+        </section>
+
         <div>
-          <div className="mb-4 flex items-center justify-between">
-            <h2 className="text-lg font-semibold">
-              Vocabulary
-            </h2>
-            <span className="text-sm text-muted-foreground">
+          <div className="mb-4 flex items-end justify-between gap-3">
+            <div>
+              <h2 className="text-xl font-bold tracking-tight">
+                Your collection
+              </h2>
+              <p className="mt-1 text-sm text-muted">
+                Keep showing up and these words will stick.
+              </p>
+            </div>
+            <span className="shrink-0 rounded-full bg-surface-elevated px-3 py-1.5 text-sm font-semibold text-muted">
               {filteredVocabulary.length}{" "}
               {filteredVocabulary.length === 1 ? "word" : "words"}
             </span>
@@ -179,7 +282,7 @@ export default function VocabularyPage() {
 
           {filteredVocabulary.length > 0 ? (
             <div className="grid gap-4 md:grid-cols-2">
-              {filteredVocabulary.map((item) => {
+              {filteredVocabulary.map((item, index) => {
                 const isUnlocked = unlockedIds.has(item.id);
 
                 const mastery = isUnlocked
@@ -187,25 +290,40 @@ export default function VocabularyPage() {
                   : null;
 
                 return (
-                  <div
+                  <motion.article
                     key={item.id}
-                    className="rounded-2xl border border-border bg-card p-5 transition hover:border-emerald-500/40"
+                    initial={shouldReduceMotion ? false : { opacity: 0, y: 12 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{
+                      duration: shouldReduceMotion ? 0 : 0.3,
+                      delay: shouldReduceMotion
+                        ? 0
+                        : Math.min(index * 0.025, 0.2),
+                    }}
+                    whileHover={shouldReduceMotion ? undefined : { y: -4 }}
+                    className="rounded-2xl border border-border bg-surface p-5 shadow-sm transition-colors hover:border-primary/40 hover:shadow-md"
                   >
                     <div className="flex items-start justify-between gap-4">
                       <div>
                         <h3 className="text-xl font-semibold">
                           {item.german}
                         </h3>
-                        <p className="mt-1 text-muted-foreground">
+                        <p className="mt-1 text-muted">
                           {item.english}
                         </p>
                       </div>
 
                       <div className="flex flex-col items-end gap-2">
-                        <button
+                        <motion.button
                           type="button"
                           disabled={!isUnlocked || !isSupported}
                           onClick={() => speak(item.german)}
+                          whileHover={
+                            shouldReduceMotion ? undefined : { scale: 1.08 }
+                          }
+                          whileTap={
+                            shouldReduceMotion ? undefined : { scale: 0.92 }
+                          }
                           aria-label={
                             isUnlocked
                               ? `Listen to ${item.german}`
@@ -218,13 +336,15 @@ export default function VocabularyPage() {
                                 ? "Listen in German"
                                 : "German audio is not supported by this browser"
                           }
-                          className="rounded-xl border border-border p-2 text-primary transition hover:bg-primary/10 disabled:cursor-not-allowed disabled:text-muted-foreground disabled:opacity-50"
+                          className="rounded-xl border border-border p-2 text-primary transition hover:bg-primary/10 disabled:cursor-not-allowed disabled:text-muted disabled:opacity-50"
                         >
                           <Volume2
                             size={18}
-                            className={isSpeaking && isUnlocked ? "animate-pulse" : ""}
+                            className={
+                              isSpeaking && isUnlocked ? "animate-pulse" : ""
+                            }
                           />
-                        </button>
+                        </motion.button>
 
                         <span
                           className={`whitespace-nowrap rounded-full px-2.5 py-1 text-xs font-medium ${
@@ -233,8 +353,8 @@ export default function VocabularyPage() {
                               : mastery === "learning"
                                 ? "bg-blue-500/10 text-blue-600 dark:text-blue-400"
                                 : mastery === "new"
-                                  ? "bg-secondary text-muted-foreground"
-                                  : "bg-secondary text-muted-foreground"
+                                  ? "bg-surface-elevated text-muted"
+                                  : "bg-surface-elevated text-muted"
                           }`}
                         >
                           {mastery
@@ -244,7 +364,7 @@ export default function VocabularyPage() {
                       </div>
                     </div>
 
-                    <p className="mt-4 text-sm text-muted-foreground">
+                    <p className="mt-4 text-sm text-muted">
                       Pronunciation:{" "}
                       <span className="font-medium text-foreground">
                         {item.pronunciation}
@@ -253,23 +373,32 @@ export default function VocabularyPage() {
 
                     <div className="mt-4 rounded-xl bg-muted/50 p-4">
                       <p className="font-medium">{item.example}</p>
-                      <p className="mt-1 text-sm text-muted-foreground">
+                      <p className="mt-1 text-sm text-muted">
                         {item.exampleTranslation}
                       </p>
                     </div>
-                  </div>
+                  </motion.article>
                 );
               })}
             </div>
           ) : (
-            <div className="rounded-2xl border border-dashed border-border py-16 text-center">
-              <BookOpen
-                size={32}
-                className="mx-auto text-muted-foreground"
-              />
-              <p className="mt-4 font-medium">No vocabulary found</p>
-              <p className="mt-1 text-sm text-muted-foreground">
-                Try another search or category.
+            <div className="rounded-3xl border border-dashed border-border bg-surface px-6 py-16 text-center">
+              <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-amber-100 text-amber-700 dark:bg-amber-300/15 dark:text-amber-300">
+                {search || selectedCategory !== "all" ? (
+                  <Search size={28} />
+                ) : (
+                  <BookOpen size={28} />
+                )}
+              </div>
+              <p className="mt-5 text-lg font-bold">
+                {search || selectedCategory !== "all"
+                  ? "No words on this path"
+                  : "Your first words are waiting"}
+              </p>
+              <p className="mx-auto mt-2 max-w-sm text-sm text-muted">
+                {search || selectedCategory !== "all"
+                  ? "Try a different search or topic and keep exploring."
+                  : "Finish a lesson to add new German words to your collection."}
               </p>
             </div>
           )}

@@ -1,24 +1,38 @@
+import { motion, useReducedMotion } from "framer-motion";
 import { Sparkles } from "lucide-react";
 
 export function DashboardWelcome() {
+  const shouldReduceMotion = useReducedMotion();
+
   return (
-    <section className="mb-8 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+    <motion.section
+      initial={shouldReduceMotion ? false : { opacity: 0, y: 12 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: shouldReduceMotion ? 0 : 0.35 }}
+      className="mb-8 flex flex-col justify-between gap-4 sm:flex-row sm:items-end"
+    >
       <div>
-        <div className="mb-3 inline-flex items-center gap-2 rounded-full bg-primary/10 px-3 py-1.5 text-xs font-semibold text-primary">
+        <motion.div
+          whileHover={shouldReduceMotion ? undefined : { scale: 1.03 }}
+          className="mb-3 inline-flex items-center gap-2 rounded-full bg-primary/10 px-3 py-1.5 text-xs font-semibold text-primary"
+        >
           <Sparkles size={14} />
-          YOUR LEARNING JOURNEY
-        </div>
+          YOUR NEXT LITTLE WIN
+        </motion.div>
 
         <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">
-          Good evening, learner!
+          Ready to grow your German?
         </h1>
 
         <p className="mt-2 text-sm text-muted">
-          Every little step counts. Ready to learn something new today?
+          Every lesson is a little win. Let&apos;s make today count!
         </p>
       </div>
 
-      <div className="flex w-fit items-center gap-3 rounded-2xl border border-border bg-surface px-4 py-3">
+      <motion.div
+        whileHover={shouldReduceMotion ? undefined : { y: -3, rotate: -1 }}
+        className="flex w-fit items-center gap-3 rounded-2xl border border-border bg-surface px-4 py-3 shadow-sm"
+      >
         <span className="text-3xl">🇩🇪</span>
         <div>
           <p className="text-sm font-bold">German</p>
@@ -27,7 +41,7 @@ export function DashboardWelcome() {
         <div className="ml-2 rounded-full bg-primary/10 px-2.5 py-1 text-[10px] font-bold text-primary">
           ACTIVE
         </div>
-      </div>
-    </section>
+      </motion.div>
+    </motion.section>
   );
 }

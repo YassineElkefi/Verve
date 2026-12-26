@@ -9,6 +9,7 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
+import { motion, useReducedMotion } from "framer-motion";
 
 const activityData = [
   { day: "Mon", minutes: 15 },
@@ -21,8 +22,15 @@ const activityData = [
 ];
 
 export function WeeklyActivity() {
+  const shouldReduceMotion = useReducedMotion();
+
   return (
-    <section className="verve-card p-5 sm:p-6">
+    <motion.section
+      initial={shouldReduceMotion ? false : { opacity: 0, y: 10 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: shouldReduceMotion ? 0 : 0.35 }}
+      className="verve-card p-5 sm:p-6"
+    >
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <h3 className="font-bold">Weekly activity</h3>
@@ -77,13 +85,14 @@ export function WeeklyActivity() {
 
             <Bar
               dataKey="minutes"
-              fill="#10B981"
+              fill="var(--primary)"
               radius={[6, 6, 0, 0]}
               maxBarSize={34}
+              isAnimationActive={!shouldReduceMotion}
             />
           </BarChart>
         </ResponsiveContainer>
       </div>
-    </section>
+    </motion.section>
   );
 }

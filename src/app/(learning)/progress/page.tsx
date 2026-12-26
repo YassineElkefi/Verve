@@ -2,6 +2,7 @@
 "use client";
 
 import Link from "next/link";
+import { motion, useReducedMotion } from "framer-motion";
 import {
   ArrowRight,
   BookOpen,
@@ -21,6 +22,7 @@ import { useLearningProgress } from "@/features/progress/hooks/use-learning-prog
 import { useVocabularyReview } from "@/features/vocabulary/hooks/use-vocabulary-review";
 
 export default function ProgressPage() {
+  const shouldReduceMotion = useReducedMotion();
   const { progress, isLoading } = useLearningProgress();
 
   const {
@@ -81,22 +83,35 @@ export default function ProgressPage() {
   return (
     <AppShell>
       <div className="mx-auto max-w-[1150px] space-y-8">
-        <div>
-          <div className="mb-3 flex items-center gap-2 text-xs font-semibold text-primary">
+        <motion.div
+          initial={shouldReduceMotion ? false : { opacity: 0, y: 10 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: shouldReduceMotion ? 0 : 0.3 }}
+        >
+          <div className="mb-3 inline-flex items-center gap-2 rounded-full bg-primary/10 px-3 py-1.5 text-xs font-bold text-primary">
             <GraduationCap size={16} />
             YOUR JOURNEY
           </div>
 
           <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">
-            Your progress
+            {completedCount > 0
+              ? "Look how far you've come!"
+              : "Every little step counts!"}
           </h1>
 
           <p className="mt-2 text-sm text-muted">
-            Every lesson completed is another step towards fluency.
+            {completedCount > 0
+              ? "Every lesson, word, and practice session is adding up."
+              : "Complete your first lesson and start building your streak."}
           </p>
-        </div>
+        </motion.div>
 
-        <section className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        <motion.section
+          initial={shouldReduceMotion ? false : { opacity: 0, y: 10 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: shouldReduceMotion ? 0 : 0.35 }}
+          className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4"
+        >
           <ProgressStat
             label="Total experience"
             value={isLoading ? "—" : `${progress.totalXp} XP`}
@@ -132,9 +147,14 @@ export default function ProgressPage() {
             color="text-primary"
             background="bg-primary/10"
           />
-        </section>
+        </motion.section>
 
-        <section className="verve-card p-5 sm:p-7">
+        <motion.section
+          initial={shouldReduceMotion ? false : { opacity: 0, y: 12 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: shouldReduceMotion ? 0 : 0.35 }}
+          className="verve-card p-5 sm:p-7"
+        >
           <div className="flex flex-wrap items-start justify-between gap-4">
             <div>
               <div className="flex items-center gap-2 text-xs font-semibold text-primary">
@@ -177,11 +197,11 @@ export default function ProgressPage() {
             </div>
 
             <div className="mt-4 h-3 overflow-hidden rounded-full bg-background">
-              <div
-                className="h-full rounded-full bg-primary transition-all duration-500"
-                style={{
-                  width: `${isLoading ? 0 : coursePercentage}%`,
-                }}
+              <motion.div
+                initial={shouldReduceMotion ? false : { width: 0 }}
+                animate={{ width: `${isLoading ? 0 : coursePercentage}%` }}
+                transition={{ duration: shouldReduceMotion ? 0 : 0.65 }}
+                className="h-full rounded-full bg-primary"
               />
             </div>
           </div>
@@ -200,8 +220,9 @@ export default function ProgressPage() {
                   : 0;
 
               return (
-                <div
+                <motion.div
                   key={unit.id}
+                  whileHover={shouldReduceMotion ? undefined : { y: -3 }}
                   className="rounded-xl bg-background p-3"
                 >
                   <p className="text-[10px] font-bold tracking-wide text-muted">
@@ -217,11 +238,11 @@ export default function ProgressPage() {
                   </p>
 
                   <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-border">
-                    <div
-                      className="h-full rounded-full bg-primary transition-all"
-                      style={{
-                        width: `${isLoading ? 0 : percentage}%`,
-                      }}
+                    <motion.div
+                      initial={shouldReduceMotion ? false : { width: 0 }}
+                      animate={{ width: `${isLoading ? 0 : percentage}%` }}
+                      transition={{ duration: shouldReduceMotion ? 0 : 0.5 }}
+                      className="h-full rounded-full bg-primary"
                     />
                   </div>
 
@@ -230,13 +251,18 @@ export default function ProgressPage() {
                       ? "Loading..."
                       : `${completed}/${unit.lessons.length} lessons`}
                   </p>
-                </div>
+                </motion.div>
               );
             })}
           </div>
-        </section>
+        </motion.section>
 
-        <section className="verve-card p-5 sm:p-7">
+        <motion.section
+          initial={shouldReduceMotion ? false : { opacity: 0, y: 12 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: shouldReduceMotion ? 0 : 0.35 }}
+          className="verve-card p-5 sm:p-7"
+        >
           <div className="flex flex-wrap items-start justify-between gap-4">
             <div>
               <div className="flex items-center gap-2 text-xs font-semibold text-primary">
@@ -249,7 +275,7 @@ export default function ProgressPage() {
               </h2>
 
               <p className="mt-1 text-sm text-muted">
-                Track the words you've unlocked and how well you remember them.
+                Track the words you&apos;ve unlocked and how well you remember them.
               </p>
             </div>
 
@@ -281,11 +307,13 @@ export default function ProgressPage() {
             </div>
 
             <div className="mt-4 h-3 overflow-hidden rounded-full bg-background">
-              <div
-                className="h-full rounded-full bg-primary transition-all duration-500"
-                style={{
+              <motion.div
+                initial={shouldReduceMotion ? false : { width: 0 }}
+                animate={{
                   width: `${isPageLoading ? 0 : vocabularyMasteryPercentage}%`,
                 }}
+                transition={{ duration: shouldReduceMotion ? 0 : 0.65 }}
+                className="h-full rounded-full bg-primary"
               />
             </div>
           </div>
@@ -331,9 +359,14 @@ export default function ProgressPage() {
               {isPageLoading ? "—" : totalVocabulary}
             </span>
           </div>
-        </section>
+        </motion.section>
 
-        <section className="verve-card p-5 sm:p-6">
+        <motion.section
+          initial={shouldReduceMotion ? false : { opacity: 0, y: 12 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: shouldReduceMotion ? 0 : 0.35 }}
+          className="verve-card p-5 sm:p-6"
+        >
           <div className="flex items-center gap-3">
             <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary/10 text-primary">
               <CalendarDays size={20} />
@@ -353,9 +386,15 @@ export default function ProgressPage() {
             </p>
           ) : recentLessons.length > 0 ? (
             <div className="mt-5 divide-y divide-border">
-              {recentLessons.map((lesson) => (
-                <div
+              {recentLessons.map((lesson, index) => (
+                <motion.div
                   key={`${lesson.courseId}-${lesson.lessonId}`}
+                  initial={shouldReduceMotion ? false : { opacity: 0, x: -8 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  transition={{
+                    duration: shouldReduceMotion ? 0 : 0.25,
+                    delay: shouldReduceMotion ? 0 : index * 0.04,
+                  }}
                   className="flex items-center gap-3 py-4 first:pt-0 last:pb-0"
                 >
                   <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
@@ -364,7 +403,7 @@ export default function ProgressPage() {
 
                   <div className="min-w-0 flex-1">
                     <p className="truncate text-sm font-semibold">
-                      {formatLessonTitle(lesson.lessonId)}
+                      {formatLessonTitle(lesson.courseId, lesson.lessonId)}
                     </p>
 
                     <p className="mt-1 text-xs text-muted">
@@ -381,7 +420,7 @@ export default function ProgressPage() {
                       {lesson.score}/{lesson.totalQuestions} correct
                     </p>
                   </div>
-                </div>
+                </motion.div>
               ))}
             </div>
           ) : (
@@ -405,10 +444,18 @@ export default function ProgressPage() {
               </Link>
             </div>
           )}
-        </section>
+        </motion.section>
 
-        <div className="rounded-2xl border border-dashed border-border p-5 text-center">
-          <Trophy size={23} className="mx-auto text-primary" />
+        <motion.div
+          whileHover={shouldReduceMotion ? undefined : { y: -2 }}
+          className="rounded-2xl border border-primary/15 bg-gradient-to-r from-primary/5 via-surface to-accent/10 p-5 text-center"
+        >
+          <motion.div
+            animate={shouldReduceMotion ? undefined : { y: [0, -3, 0] }}
+            transition={{ duration: 2.4, repeat: Infinity, ease: "easeInOut" }}
+          >
+            <Trophy size={23} className="mx-auto text-primary" />
+          </motion.div>
 
           <p className="mt-3 text-sm font-semibold">
             Keep building your skills.
@@ -417,7 +464,7 @@ export default function ProgressPage() {
           <p className="mt-1 text-xs text-muted">
             Consistency matters more than speed. Every completed lesson counts.
           </p>
-        </div>
+        </motion.div>
       </div>
     </AppShell>
   );
@@ -438,8 +485,13 @@ function ProgressStat({
   color: string;
   background: string;
 }) {
+  const shouldReduceMotion = useReducedMotion();
+
   return (
-    <div className="verve-card p-5">
+    <motion.div
+      whileHover={shouldReduceMotion ? undefined : { y: -4, scale: 1.01 }}
+      className="verve-card p-5"
+    >
       <div
         className={`flex h-10 w-10 items-center justify-center rounded-xl ${background} ${color}`}
       >
@@ -451,7 +503,7 @@ function ProgressStat({
       <p className="mt-1 text-2xl font-bold tracking-tight">{value}</p>
 
       <p className="mt-1 text-[11px] text-muted">{description}</p>
-    </div>
+    </motion.div>
   );
 }
 
@@ -472,8 +524,13 @@ function VocabularyStat({
   background: string;
   loading: boolean;
 }) {
+  const shouldReduceMotion = useReducedMotion();
+
   return (
-    <div className="rounded-xl bg-background p-4">
+    <motion.div
+      whileHover={shouldReduceMotion ? undefined : { y: -3 }}
+      className="rounded-xl bg-background p-4"
+    >
       <div
         className={`flex h-9 w-9 items-center justify-center rounded-lg ${background} ${color}`}
       >
@@ -487,7 +544,7 @@ function VocabularyStat({
       </p>
 
       <p className="mt-1 text-[11px] text-muted">{description}</p>
-    </div>
+    </motion.div>
   );
 }
 
@@ -537,9 +594,18 @@ function calculateLearningStreak(completionDates: string[]): number {
   return streak;
 }
 
-function formatLessonTitle(lessonId: string): string {
-  if (lessonId === "lesson-1") {
-    return "Hallo! Greetings and introductions";
+function formatLessonTitle(
+  courseId: string,
+  lessonId: string,
+): string {
+  if (courseId === germanA1Course.id) {
+    for (const unit of germanA1Course.units) {
+      const lesson = unit.lessons.find(
+        (item) => item.id === lessonId,
+      );
+
+      if (lesson) return lesson.title;
+    }
   }
 
   return lessonId.replaceAll("-", " ");

@@ -2,6 +2,7 @@
 "use client";
 
 import Link from "next/link";
+import { motion, useReducedMotion } from "framer-motion";
 import {
   ArrowRight,
   BookOpen,
@@ -41,6 +42,7 @@ const implementedLessons = new Set([
 ]);
 
 export default function CoursesPage() {
+  const shouldReduceMotion = useReducedMotion();
   const { progress, isLoading, isLessonCompleted } =
     useLearningProgress();
 
@@ -88,24 +90,43 @@ export default function CoursesPage() {
   return (
     <AppShell>
       <div className="mx-auto max-w-[1150px] space-y-8">
-        <div>
-          <div className="mb-3 flex items-center gap-2 text-xs font-semibold text-primary">
+        <motion.div
+          initial={shouldReduceMotion ? false : { opacity: 0, y: 10 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: shouldReduceMotion ? 0 : 0.3 }}
+        >
+          <div className="mb-3 inline-flex items-center gap-2 rounded-full bg-primary/10 px-3 py-1.5 text-xs font-bold text-primary">
             <GraduationCap size={16} />
             YOUR COURSES
           </div>
 
           <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">
-            My learning
+            {completedLessons === 0
+              ? "Your German adventure starts here"
+              : "Pick up where you left off"}
           </h1>
 
           <p className="mt-2 text-sm text-muted">
             Explore your learning path and continue building your skills.
           </p>
-        </div>
+        </motion.div>
 
         <section className="overflow-hidden rounded-3xl border border-border bg-surface">
-          <div className="relative overflow-hidden bg-[#173F32] p-6 text-white sm:p-9">
+          <motion.div
+            initial={shouldReduceMotion ? false : { opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: shouldReduceMotion ? 0 : 0.35 }}
+            className="relative overflow-hidden bg-[#173F32] p-6 text-white sm:p-9"
+          >
             <div className="pointer-events-none absolute -right-16 -top-24 h-72 w-72 rounded-full border-[40px] border-white/[0.05]" />
+            <motion.div
+              aria-hidden="true"
+              animate={shouldReduceMotion ? undefined : { rotate: 360 }}
+              transition={{ duration: 42, repeat: Infinity, ease: "linear" }}
+              className="pointer-events-none absolute right-10 top-8 hidden text-amber-300/80 sm:block"
+            >
+              <Sparkles size={25} />
+            </motion.div>
 
             <div className="relative z-10">
               <div className="flex flex-wrap items-center gap-3">
@@ -162,17 +183,24 @@ export default function CoursesPage() {
                   </span>
                 </div>
 
-                <div className="mt-2 h-2 overflow-hidden rounded-full bg-white/15">
-                  <div
-                    className="h-full rounded-full bg-emerald-300 transition-all duration-500"
-                    style={{
-                      width: `${isLoading ? 0 : courseProgress}%`,
-                    }}
+                <div
+                  className="mt-2 h-2 overflow-hidden rounded-full bg-white/15"
+                  role="progressbar"
+                  aria-label="German A1 course progress"
+                  aria-valuemin={0}
+                  aria-valuemax={100}
+                  aria-valuenow={isLoading ? 0 : courseProgress}
+                >
+                  <motion.div
+                    initial={shouldReduceMotion ? false : { width: 0 }}
+                    animate={{ width: `${isLoading ? 0 : courseProgress}%` }}
+                    transition={{ duration: shouldReduceMotion ? 0 : 0.7 }}
+                    className="h-full rounded-full bg-emerald-300"
                   />
                 </div>
               </div>
             </div>
-          </div>
+          </motion.div>
 
           <div className="grid grid-cols-2 divide-x divide-border sm:grid-cols-4">
             <CourseMetric label="Course level" value="A1 Beginner" />
@@ -205,8 +233,14 @@ export default function CoursesPage() {
               ).length;
 
               return (
-                <section
+                <motion.section
                   key={unit.id}
+                  initial={shouldReduceMotion ? false : { opacity: 0, y: 12 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{
+                    duration: shouldReduceMotion ? 0 : 0.3,
+                    delay: shouldReduceMotion ? 0 : index * 0.07,
+                  }}
                   className="verve-card overflow-hidden"
                 >
                   <div className="flex flex-col gap-4 p-5 sm:flex-row sm:items-center sm:p-6">
@@ -280,9 +314,14 @@ export default function CoursesPage() {
                             : BookOpen;
 
                       return (
-                        <div
+                        <motion.div
                           key={lesson.id}
-                          className="flex items-center gap-3 border-b border-border px-5 py-4 last:border-b-0 sm:px-6"
+                          whileHover={
+                            shouldReduceMotion || (!isAvailable && !isCompleted)
+                              ? undefined
+                              : { x: 3 }
+                          }
+                          className="flex items-center gap-3 border-b border-border px-5 py-4 transition-colors hover:bg-primary/[0.035] last:border-b-0 sm:px-6"
                         >
                           <div
                             className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl ${
@@ -341,18 +380,26 @@ export default function CoursesPage() {
                               Available soon
                             </span>
                           )}
-                        </div>
+                        </motion.div>
                       );
                     })}
                   </div>
-                </section>
+                </motion.section>
               );
             })}
           </div>
         </section>
 
-        <div className="rounded-2xl border border-dashed border-border p-5 text-center">
-          <CheckCircle2 size={22} className="mx-auto text-primary" />
+        <motion.div
+          whileHover={shouldReduceMotion ? undefined : { y: -2 }}
+          className="rounded-2xl border border-primary/15 bg-gradient-to-r from-primary/5 via-surface to-accent/10 p-5 text-center"
+        >
+          <motion.div
+            animate={shouldReduceMotion ? undefined : { y: [0, -3, 0] }}
+            transition={{ duration: 2.4, repeat: Infinity, ease: "easeInOut" }}
+          >
+            <CheckCircle2 size={22} className="mx-auto text-primary" />
+          </motion.div>
 
           <p className="mt-3 text-sm font-semibold">
             A little progress every day adds up.
@@ -363,7 +410,7 @@ export default function CoursesPage() {
               ? `You've completed ${completedLessons} lesson${completedLessons === 1 ? "" : "s"}. Keep it up!`
               : "Your German learning journey starts with the first lesson."}
           </p>
-        </div>
+        </motion.div>
       </div>
     </AppShell>
   );
@@ -376,10 +423,15 @@ function CourseMetric({
   label: string;
   value: string;
 }) {
+  const shouldReduceMotion = useReducedMotion();
+
   return (
-    <div className="px-4 py-5 text-center">
+    <motion.div
+      whileHover={shouldReduceMotion ? undefined : { y: -2 }}
+      className="px-4 py-5 text-center"
+    >
       <p className="text-sm font-bold">{value}</p>
       <p className="mt-1 text-[11px] text-muted">{label}</p>
-    </div>
+    </motion.div>
   );
 }

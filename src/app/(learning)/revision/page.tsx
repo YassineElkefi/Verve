@@ -11,7 +11,7 @@ import {
   Sparkles,
   Volume2,
 } from "lucide-react";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
 
 import { AppShell } from "@/components/layout/app-shell";
 import { useVocabularyReview } from "@/features/vocabulary/hooks/use-vocabulary-review";
@@ -51,6 +51,7 @@ const ratings: {
 ];
 
 function RevisionContent() {
+  const shouldReduceMotion = useReducedMotion();
   const {
     dueVocabulary,
     isLoading,
@@ -85,7 +86,11 @@ function RevisionContent() {
 
   return (
     <div className="mx-auto max-w-3xl space-y-8">
-      <div>
+      <motion.div
+        initial={shouldReduceMotion ? false : { opacity: 0, y: 10 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: shouldReduceMotion ? 0 : 0.3 }}
+      >
         <div className="mb-3 flex items-center gap-2 text-sm text-muted">
           <Link
             href="/dashboard"
@@ -99,54 +104,69 @@ function RevisionContent() {
 
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
-            <h1 className="text-3xl font-bold tracking-tight">
-              Vocabulary revision
+            <div className="mb-3 inline-flex items-center gap-2 rounded-full bg-amber-500/10 px-3 py-1.5 text-xs font-bold text-amber-600 dark:text-amber-300">
+              <Sparkles size={14} />
+              YOUR DAILY BRAIN BOOST
+            </div>
+            <h1 className="text-3xl font-extrabold tracking-tight">
+              Review &amp; shine
             </h1>
             <p className="mt-2 text-muted">
-              Remember what you've learned, one word at a time.
+              A few quick reviews make your new words stick.
             </p>
           </div>
 
-          <div className="rounded-xl border border-border bg-card px-4 py-3">
-            <p className="text-xs text-muted">Cards reviewed this session</p>
-            <p className="mt-1 text-xl font-bold">{sessionReviewed}</p>
+          <div className="flex items-center gap-3 rounded-2xl border border-amber-500/15 bg-gradient-to-r from-amber-500/10 to-primary/5 px-4 py-3">
+            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-amber-500/15 text-amber-600 dark:text-amber-300">
+              <Sparkles size={19} />
+            </div>
+            <div>
+              <p className="text-xs text-muted">Words reviewed today</p>
+              <p className="mt-0.5 text-xl font-extrabold">{sessionReviewed}</p>
+            </div>
           </div>
         </div>
-      </div>
+      </motion.div>
 
       <div className="grid grid-cols-2 gap-3">
-        <div className="rounded-2xl border border-border bg-card p-4">
+        <motion.div
+          whileHover={shouldReduceMotion ? undefined : { y: -3 }}
+          className="rounded-2xl border border-border bg-surface p-4"
+        >
           <div className="flex items-center gap-2 text-sm text-muted">
             <BookOpen size={16} />
             Total vocabulary
           </div>
           <p className="mt-2 text-2xl font-bold">{totalVocabulary}</p>
-        </div>
+        </motion.div>
 
-        <div className="rounded-2xl border border-border bg-card p-4">
+        <motion.div
+          whileHover={shouldReduceMotion ? undefined : { y: -3 }}
+          className="rounded-2xl border border-border bg-surface p-4"
+        >
           <div className="flex items-center gap-2 text-sm text-muted">
             <Clock size={16} />
             Due for revision
           </div>
           <p className="mt-2 text-2xl font-bold">{dueVocabulary.length}</p>
-        </div>
+        </motion.div>
       </div>
 
       {currentCard ? (
         <>
           <div className="flex items-center justify-between text-sm">
             <span className="font-medium">
-              {dueVocabulary.length} cards remaining
+              {dueVocabulary.length} {dueVocabulary.length === 1 ? "word" : "words"} to go
             </span>
             <span className="text-muted">
               {reviewedVocabulary} previously reviewed
             </span>
           </div>
 
-          <div className="h-2 overflow-hidden rounded-full bg-secondary">
-            <div
-              className="h-full rounded-full bg-primary transition-all"
-              style={{
+          <div className="h-3 overflow-hidden rounded-full bg-border">
+            <motion.div
+              initial={shouldReduceMotion ? false : { width: 0 }}
+              animate={{
                 width: `${
                   totalVocabulary > 0
                     ? (sessionReviewed /
@@ -155,17 +175,19 @@ function RevisionContent() {
                     : 0
                 }%`,
               }}
+              transition={{ duration: shouldReduceMotion ? 0 : 0.45 }}
+              className="h-full rounded-full bg-gradient-to-r from-primary to-emerald-300"
             />
           </div>
 
           <AnimatePresence mode="wait">
             <motion.div
               key={currentCard.id}
-              initial={{ opacity: 0, y: 12 }}
+              initial={shouldReduceMotion ? false : { opacity: 0, y: 12 }}
               animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -12 }}
-              transition={{ duration: 0.2 }}
-              className="rounded-3xl border border-border bg-card p-6 shadow-sm sm:p-10"
+              exit={shouldReduceMotion ? undefined : { opacity: 0, y: -12 }}
+              transition={{ duration: shouldReduceMotion ? 0 : 0.2 }}
+              className="rounded-3xl border border-border bg-surface p-6 shadow-sm sm:p-10"
             >
               <div className="mb-10 flex items-center justify-between">
                 <span className="rounded-full bg-primary/10 px-3 py-1 text-xs font-semibold text-primary">
@@ -189,10 +211,12 @@ function RevisionContent() {
                   <p className="text-sm text-muted">
                     {currentCard.pronunciation}
                   </p>
-                  <button
+                  <motion.button
                     type="button"
                     disabled={!isSupported}
                     onClick={() => speak(currentCard.german)}
+                    whileHover={shouldReduceMotion ? undefined : { scale: 1.08 }}
+                    whileTap={shouldReduceMotion ? undefined : { scale: 0.92 }}
                     aria-label={`Listen to ${currentCard.german}`}
                     title={
                       isSupported
@@ -205,12 +229,12 @@ function RevisionContent() {
                       size={17}
                       className={isSpeaking ? "animate-pulse" : ""}
                     />
-                  </button>
+                  </motion.button>
                 </div>
 
                 {showAnswer && (
                   <motion.div
-                    initial={{ opacity: 0, y: 8 }}
+                    initial={shouldReduceMotion ? false : { opacity: 0, y: 8 }}
                     animate={{ opacity: 1, y: 0 }}
                     className="mt-8 border-t border-border pt-6"
                   >
@@ -230,13 +254,15 @@ function RevisionContent() {
               </div>
 
               {!showAnswer ? (
-                <button
+                <motion.button
                   onClick={() => setShowAnswer(true)}
+                  whileHover={shouldReduceMotion ? undefined : { scale: 1.015 }}
+                  whileTap={shouldReduceMotion ? undefined : { scale: 0.985 }}
                   className="mt-8 flex w-full items-center justify-center gap-2 rounded-xl bg-primary px-5 py-4 font-semibold text-primary-foreground transition-opacity hover:opacity-90"
                 >
                   Show answer
                   <ArrowRight size={18} />
-                </button>
+                </motion.button>
               ) : (
                 <div className="mt-8 space-y-3">
                   <p className="mb-4 text-center text-sm font-medium">
@@ -245,16 +271,22 @@ function RevisionContent() {
 
                   <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
                     {ratings.map((rating) => (
-                      <button
+                      <motion.button
                         key={rating.value}
                         onClick={() => handleRating(rating.value)}
+                        whileHover={
+                          shouldReduceMotion ? undefined : { y: -3, scale: 1.02 }
+                        }
+                        whileTap={
+                          shouldReduceMotion ? undefined : { scale: 0.97 }
+                        }
                         className={`rounded-xl border bg-background p-3 text-left transition-colors ${rating.className}`}
                       >
                         <p className="font-semibold">{rating.label}</p>
                         <p className="mt-1 text-xs text-muted">
                           {rating.description}
                         </p>
-                      </button>
+                      </motion.button>
                     ))}
                   </div>
                 </div>
@@ -263,18 +295,29 @@ function RevisionContent() {
           </AnimatePresence>
         </>
       ) : (
-        <div className="rounded-3xl border border-border bg-card px-6 py-14 text-center">
-          <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-primary/10 text-primary">
+        <motion.div
+          initial={shouldReduceMotion ? false : { opacity: 0, y: 10 }}
+          animate={{ opacity: 1, y: 0 }}
+          className="rounded-3xl border border-border bg-surface px-6 py-14 text-center"
+        >
+          <motion.div
+            animate={shouldReduceMotion ? undefined : { y: [0, -5, 0] }}
+            transition={{ duration: 2.2, repeat: Infinity, ease: "easeInOut" }}
+            className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-primary/10 text-primary"
+          >
             <Check size={30} />
-          </div>
+          </motion.div>
 
           <h2 className="mt-6 text-2xl font-bold">
-            You're all caught up!
+            {totalVocabulary > 0
+              ? "You're all caught up!"
+              : "Your first review is waiting!"}
           </h2>
 
           <p className="mx-auto mt-3 max-w-md text-muted">
-            You've reviewed every vocabulary item currently due. New cards
-            will appear here as you continue learning.
+            {totalVocabulary > 0
+              ? "You've reviewed every vocabulary item currently due. New cards will appear here as you continue learning."
+              : "Finish your first lesson to unlock vocabulary cards for review."}
           </p>
 
           <div className="mt-8 flex flex-wrap justify-center gap-3">
@@ -282,22 +325,22 @@ function RevisionContent() {
               href="/courses"
               className="inline-flex items-center gap-2 rounded-xl bg-primary px-5 py-3 font-semibold text-primary-foreground transition-opacity hover:opacity-90"
             >
-              Continue learning
+              {totalVocabulary > 0 ? "Continue learning" : "Start learning"}
               <ArrowRight size={18} />
             </Link>
 
             <button
               onClick={() => window.location.reload()}
-              className="inline-flex items-center gap-2 rounded-xl border border-border px-5 py-3 font-medium transition-colors hover:bg-secondary"
+              className="inline-flex items-center gap-2 rounded-xl border border-border px-5 py-3 font-medium transition-colors hover:bg-surface-elevated"
             >
               <RotateCcw size={16} />
               Refresh
             </button>
           </div>
-        </div>
+        </motion.div>
       )}
 
-      <div className="rounded-2xl border border-border bg-card p-5">
+      <div className="rounded-2xl border border-border bg-surface p-5">
         <div className="flex items-start gap-3">
           <Sparkles className="mt-0.5 shrink-0 text-primary" size={20} />
           <div>

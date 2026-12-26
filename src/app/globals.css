@@ -76,6 +76,19 @@ body {
     color 180ms ease;
 }
 
+.page-canvas {
+  min-height: calc(100vh - 76px);
+  background-image:
+    radial-gradient(ellipse at 92% 0%, rgba(16, 185, 129, 0.055), transparent 34rem),
+    radial-gradient(ellipse at 0% 45%, rgba(245, 185, 66, 0.035), transparent 30rem);
+}
+
+.dark .page-canvas {
+  background-image:
+    radial-gradient(ellipse at 92% 0%, rgba(52, 211, 153, 0.07), transparent 34rem),
+    radial-gradient(ellipse at 0% 45%, rgba(245, 196, 94, 0.045), transparent 30rem);
+}
+
 button,
 input,
 textarea,

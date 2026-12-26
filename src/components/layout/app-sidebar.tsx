@@ -13,7 +13,7 @@ import {
   Trophy,
   X,
 } from "lucide-react";
-import { motion } from "framer-motion";
+import { motion, useReducedMotion } from "framer-motion";
 
 const navigation = [
   {
@@ -40,6 +40,7 @@ interface AppSidebarProps {
 
 export function AppSidebar({ mobileOpen, onClose }: AppSidebarProps) {
   const pathname = usePathname();
+  const shouldReduceMotion = useReducedMotion();
 
   return (
     <>
@@ -79,9 +80,12 @@ export function AppSidebar({ mobileOpen, onClose }: AppSidebarProps) {
           {navigation.map((group, index) => (
             <motion.div
               key={group.label}
-              initial={{ opacity: 0, y: 8 }}
+              initial={shouldReduceMotion ? false : { opacity: 0, y: 8 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: index * 0.08 }}
+              transition={{
+                duration: shouldReduceMotion ? 0 : 0.25,
+                delay: shouldReduceMotion ? 0 : index * 0.08,
+              }}
               className="mb-8"
             >
               <p className="mb-3 px-3 text-[10px] font-bold tracking-[0.13em] text-muted/70">
@@ -94,23 +98,43 @@ export function AppSidebar({ mobileOpen, onClose }: AppSidebarProps) {
                   const active = pathname === item.href;
 
                   return (
-                    <Link
+                    <motion.div
                       key={item.href}
-                      href={item.href}
-                      onClick={onClose}
-                      className={`group flex items-center gap-3 rounded-xl px-3 py-3 text-[13px] font-semibold transition-all ${
-                        active
-                          ? "bg-primary/10 text-primary"
-                          : "text-muted hover:bg-background hover:text-foreground"
-                      }`}
+                      whileHover={
+                        shouldReduceMotion || active ? undefined : { x: 3 }
+                      }
+                      whileTap={
+                        shouldReduceMotion ? undefined : { scale: 0.98 }
+                      }
                     >
-                      <Icon size={19} strokeWidth={active ? 2.4 : 1.8} />
-                      {item.label}
+                      <Link
+                        href={item.href}
+                        onClick={onClose}
+                        aria-current={active ? "page" : undefined}
+                        className={`group flex items-center gap-3 rounded-xl px-3 py-3 text-[13px] font-semibold transition-all ${
+                          active
+                            ? "bg-primary/10 text-primary"
+                            : "text-muted hover:bg-background hover:text-foreground"
+                        }`}
+                      >
+                        <Icon size={19} strokeWidth={active ? 2.4 : 1.8} />
+                        {item.label}
 
-                      {active && (
-                        <span className="ml-auto h-1.5 w-1.5 rounded-full bg-primary" />
-                      )}
-                    </Link>
+                        {active && (
+                          <motion.span
+                            layoutId={
+                              shouldReduceMotion ? undefined : "active-nav-dot"
+                            }
+                            transition={{
+                              type: "spring",
+                              stiffness: 500,
+                              damping: 35,
+                            }}
+                            className="ml-auto h-2 w-2 rounded-full bg-primary"
+                          />
+                        )}
+                      </Link>
+                    </motion.div>
                   );
                 })}
               </div>
@@ -119,14 +143,14 @@ export function AppSidebar({ mobileOpen, onClose }: AppSidebarProps) {
         </div>
 
         <div className="border-t border-border p-4">
-          <div className="rounded-2xl bg-background p-4">
+          <div className="rounded-2xl border border-primary/10 bg-gradient-to-br from-primary/10 via-background to-accent/10 p-4">
             <div className="mb-3 flex items-center gap-2">
               <Trophy size={17} className="text-accent" />
-              <span className="text-xs font-bold">Keep growing!</span>
+              <span className="text-xs font-bold">Tiny wins add up!</span>
             </div>
             <p className="text-xs leading-5 text-muted">
-              Every lesson brings you closer to fluency. Keep your momentum
-              going!
+              Every word you learn is a step closer to fluency. Keep your
+              streak alive!
             </p>
           </div>
 
