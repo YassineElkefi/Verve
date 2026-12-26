@@ -138,5 +138,6 @@ export function useVocabularyReview() {
     totalVocabulary: unlockedVocabulary.length,
     reviewedVocabulary,
     reviewedToday,
+    currentTime: now,
   };
 }

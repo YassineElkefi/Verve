@@ -20,6 +20,9 @@ import { DashboardWelcome } from "@/components/dashboard/dashboard-welcome";
 import { StatCard } from "@/components/dashboard/stat-card";
 import { LearningCard } from "@/components/dashboard/learning-card";
 import { useLearningProgress } from "@/features/progress/hooks/use-learning-progress";
+import { useAchievements } from "@/features/gamification/hooks/use-achievements";
+import { useUserPreferences } from "@/features/settings/hooks/use-user-preferences";
+import { getWeeklyLessonCount } from "@/features/progress/lib/weekly-progress";
 import { useVocabularyReview } from "@/features/vocabulary/hooks/use-vocabulary-review";
 import { germanA1Course } from "@/features/learning/data/german-a1";
 import { germanA1Vocabulary } from "@/features/vocabulary/data/german-a1-vocabulary";
@@ -33,11 +36,14 @@ import {
 export default function DashboardPage() {
   const shouldReduceMotion = useReducedMotion();
   const { progress, isLoading } = useLearningProgress();
+  const { preferences } = useUserPreferences();
+  const { achievements } = useAchievements();
 
   const {
     masteryStats,
     totalVocabulary,
     isLoading: isVocabularyLoading,
+    currentTime,
   } = useVocabularyReview();
 
   const totalLessons = germanA1Course.units.reduce(
@@ -60,6 +66,13 @@ export default function DashboardPage() {
       );
 
   const recentActivities = getRecentActivities(progress.activities, 3);
+  const weeklyLessons = getWeeklyLessonCount(
+    progress.completedLessons,
+    new Date(currentTime),
+  );
+  const unlockedAchievements = achievements.filter(
+    (achievement) => achievement.unlockedAt,
+  ).length;
 
   const masteredPercentage =
     totalVocabulary > 0
@@ -121,6 +134,58 @@ export default function DashboardPage() {
               iconColor="#10B981"
               iconBackground="#10B98120"
             />
+          </div>
+        </motion.section>
+
+        <motion.section
+          initial={shouldReduceMotion ? false : { opacity: 0, y: 10 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: shouldReduceMotion ? 0 : 0.3 }}
+          className="verve-card flex flex-col gap-4 p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6"
+          aria-labelledby="weekly-goal-heading"
+        >
+          <div>
+            <div className="flex flex-wrap items-center gap-2">
+              <h2 id="weekly-goal-heading" className="font-bold">
+                Your weekly goal
+              </h2>
+              <span className="rounded-full bg-primary/10 px-2.5 py-1 text-[10px] font-bold capitalize text-primary">
+                Focus: {preferences.learningFocus}
+              </span>
+            </div>
+            <p className="mt-1 text-xs text-muted">
+              {isLoading
+                ? "Loading your progress..."
+                : `${weeklyLessons} of ${preferences.weeklyLessonGoal} lessons completed this week`}
+            </p>
+          </div>
+          <div className="w-full sm:max-w-xs">
+            <div
+              className="h-3 overflow-hidden rounded-full bg-background"
+              role="progressbar"
+              aria-label="Weekly lesson goal"
+              aria-valuemin={0}
+              aria-valuemax={preferences.weeklyLessonGoal}
+              aria-valuenow={
+                isLoading
+                  ? 0
+                  : Math.min(weeklyLessons, preferences.weeklyLessonGoal)
+              }
+            >
+              <div
+                className="h-full rounded-full bg-primary transition-[width] duration-500"
+                style={{
+                  width: `${
+                    isLoading
+                      ? 0
+                      : Math.min(
+                          100,
+                          (weeklyLessons / preferences.weeklyLessonGoal) * 100,
+                        )
+                  }%`,
+                }}
+              />
+            </div>
           </div>
         </motion.section>
 
@@ -289,6 +354,13 @@ export default function DashboardPage() {
                 <p className="mt-1 text-xs text-muted">
                   Complete your first lesson to see your activity.
                 </p>
+                <Link
+                  href="/learn/german-a1/lesson-1"
+                  className="mt-4 inline-flex min-h-11 items-center gap-2 rounded-xl bg-primary px-4 py-2.5 text-xs font-bold text-primary-foreground transition hover:opacity-90"
+                >
+                  Start your first lesson
+                  <ArrowUpRight size={15} aria-hidden="true" />
+                </Link>
               </div>
             )}
           </div>
@@ -361,19 +433,18 @@ export default function DashboardPage() {
             <div>
               <h3 className="font-bold">Your achievements</h3>
               <p className="mt-1 text-xs text-muted">
-                Celebrate every milestone along your journey.
+                {unlockedAchievements} of {achievements.length} milestones earned. Keep collecting them.
               </p>
             </div>
           </div>
 
-          <button
-            type="button"
-            disabled
-            className="flex cursor-not-allowed items-center gap-2 text-sm font-semibold text-muted"
+          <Link
+            href="/achievements"
+            className="flex min-h-11 items-center gap-2 rounded-lg px-3 text-sm font-semibold text-primary transition hover:bg-primary/5"
           >
-            Coming soon
+            View achievements
             <ArrowUpRight size={17} />
-          </button>
+          </Link>
         </motion.section>
 
         <p className="pb-4 text-center text-xs text-muted">

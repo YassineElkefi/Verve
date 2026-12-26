@@ -5,7 +5,7 @@ import {
   useCallback,
   useContext,
   useEffect,
-  useState,
+  useSyncExternalStore,
   type ReactNode,
 } from "react";
 
@@ -18,38 +18,53 @@ interface ThemeContextValue {
 }
 
 const ThemeContext = createContext<ThemeContextValue | undefined>(undefined);
-
 const THEME_STORAGE_KEY = "verve-theme";
+const listeners = new Set<() => void>();
+
+function getThemeSnapshot(): Theme {
+  if (typeof window === "undefined") return "light";
+  const savedTheme = localStorage.getItem(THEME_STORAGE_KEY);
+  return savedTheme === "dark" ? "dark" : "light";
+}
+
+function getServerThemeSnapshot(): Theme {
+  return "light";
+}
+
+function subscribeToTheme(listener: () => void) {
+  listeners.add(listener);
+  const handleStorage = (event: StorageEvent) => {
+    if (event.key === THEME_STORAGE_KEY) listener();
+  };
+  window.addEventListener("storage", handleStorage);
+  return () => {
+    listeners.delete(listener);
+    window.removeEventListener("storage", handleStorage);
+  };
+}
+
+function saveTheme(theme: Theme) {
+  localStorage.setItem(THEME_STORAGE_KEY, theme);
+  for (const listener of listeners) listener();
+}
 
 export function ThemeProvider({ children }: { children: ReactNode }) {
-  const [theme, setThemeState] = useState<Theme>("light");
-  const [mounted, setMounted] = useState(false);
+  const theme = useSyncExternalStore(
+    subscribeToTheme,
+    getThemeSnapshot,
+    getServerThemeSnapshot,
+  );
 
   useEffect(() => {
-    const savedTheme = localStorage.getItem(THEME_STORAGE_KEY);
-
-    if (savedTheme === "light" || savedTheme === "dark") {
-      setThemeState(savedTheme);
-    }
-
-    setMounted(true);
-  }, []);
-
-  useEffect(() => {
-    if (!mounted) return;
-
     document.documentElement.classList.toggle("dark", theme === "dark");
-    localStorage.setItem(THEME_STORAGE_KEY, theme);
-  }, [theme, mounted]);
+  }, [theme]);
 
   const setTheme = useCallback((newTheme: Theme) => {
-    setThemeState(newTheme);
+    saveTheme(newTheme);
   }, []);
 
   const toggleTheme = useCallback(() => {
-    setThemeState((current) =>
-      current === "light" ? "dark" : "light",
-    );
+    saveTheme(getThemeSnapshot() === "light" ? "dark" : "light");
   }, []);
 
   return (

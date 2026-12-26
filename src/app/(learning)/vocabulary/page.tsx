@@ -392,14 +392,26 @@ export default function VocabularyPage() {
               </div>
               <p className="mt-5 text-lg font-bold">
                 {search || selectedCategory !== "all"
-                  ? "No words on this path"
+                  ? "No words match your filters"
                   : "Your first words are waiting"}
               </p>
               <p className="mx-auto mt-2 max-w-sm text-sm text-muted">
                 {search || selectedCategory !== "all"
-                  ? "Try a different search or topic and keep exploring."
+                  ? "Try another search or topic, or clear your filters to see the full collection."
                   : "Finish a lesson to add new German words to your collection."}
               </p>
+              {(search || selectedCategory !== "all") && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSearch("");
+                    setSelectedCategory("all");
+                  }}
+                  className="mt-5 min-h-11 rounded-xl border border-border px-4 py-2.5 text-sm font-semibold transition hover:bg-background"
+                >
+                  Clear search and filters
+                </button>
+              )}
             </div>
           )}
         </div>

@@ -20,6 +20,12 @@ You can start editing the page by modifying `app/page.tsx`. The page auto-update
 
 This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
 
+## Learning features
+
+Verve includes a dashboard, courses, vocabulary, revision, progress, achievements, and settings. Settings let learners choose a display name, weekly lesson goal, learning focus, and theme. Weekly lesson goals count completions from Monday through Sunday.
+
+Achievements unlock automatically from lesson completions, vocabulary unlocked and mastered, review activity, learning streaks, and XP. Unlocked achievements and learner preferences are saved in browser storage on this device.
+
 ## Learn More
 
 To learn more about Next.js, take a look at the following resources:

@@ -1,16 +1,24 @@
 "use client";
 
 import { motion, useReducedMotion } from "framer-motion";
-import { Menu, Moon, Sun, Bell, ChevronDown } from "lucide-react";
+import { Menu, Moon, Sun, Bell } from "lucide-react";
 import { usePathname } from "next/navigation";
 import { useTheme } from "@/providers/theme-provider";
+import { useUserPreferences } from "@/features/settings/hooks/use-user-preferences";
 
 interface AppHeaderProps {
   onMenuClick: () => void;
+  mobileMenuOpen: boolean;
+  menuButtonRef: React.RefObject<HTMLButtonElement | null>;
 }
 
-export function AppHeader({ onMenuClick }: AppHeaderProps) {
+export function AppHeader({
+  onMenuClick,
+  mobileMenuOpen,
+  menuButtonRef,
+}: AppHeaderProps) {
   const { theme, toggleTheme } = useTheme();
+  const { preferences } = useUserPreferences();
   const pathname = usePathname();
   const shouldReduceMotion = useReducedMotion();
   const pageTitle = pathname.startsWith("/learn/")
@@ -21,14 +29,19 @@ export function AppHeader({ onMenuClick }: AppHeaderProps) {
         "/vocabulary": "Vocabulary",
         "/revision": "Revision",
         "/progress": "My progress",
+        "/achievements": "Achievements",
+        "/settings": "Settings",
       }[pathname] ?? "Your learning space";
 
   return (
     <header className="sticky top-0 z-30 flex h-[76px] items-center justify-between border-b border-border bg-surface/90 px-5 backdrop-blur-xl sm:px-8">
       <div className="flex items-center gap-3">
         <button
+          ref={menuButtonRef}
           onClick={onMenuClick}
           aria-label="Open navigation"
+          aria-expanded={mobileMenuOpen}
+          aria-controls="app-navigation"
           className="rounded-xl p-2 text-muted transition hover:bg-background lg:hidden"
         >
           <Menu size={21} />
@@ -63,20 +76,17 @@ export function AppHeader({ onMenuClick }: AppHeaderProps) {
 
         <div className="hidden h-8 w-px bg-border sm:block" />
 
-        <motion.button
-          whileHover={shouldReduceMotion ? undefined : { scale: 1.02 }}
-          whileTap={shouldReduceMotion ? undefined : { scale: 0.98 }}
-          className="flex items-center gap-2 rounded-xl p-1.5 transition hover:bg-background"
-        >
+        <div className="flex items-center gap-2 rounded-xl p-1.5">
           <div className="flex h-9 w-9 items-center justify-center rounded-full bg-primary/10 text-sm font-bold text-primary">
-            Y
+            {preferences.displayName.charAt(0).toUpperCase()}
           </div>
           <div className="hidden text-left sm:block">
-            <p className="text-xs font-bold">Learner</p>
+            <p className="max-w-32 truncate text-xs font-bold">
+              {preferences.displayName}
+            </p>
             <p className="text-[10px] text-muted">German beginner</p>
           </div>
-          <ChevronDown size={15} className="hidden text-muted sm:block" />
-        </motion.button>
+        </div>
       </div>
     </header>
   );

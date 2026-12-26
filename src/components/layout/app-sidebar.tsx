@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
   BookOpen,
+  Award,
   ChartNoAxesCombined,
   GraduationCap,
   House,
@@ -28,6 +29,7 @@ const navigation = [
       { label: "Vocabulary", href: "/vocabulary", icon: BookOpen },
       { label: "Revision", href: "/revision", icon: Languages },
       { label: "My progress", href: "/progress", icon: ChartNoAxesCombined },
+      { label: "Achievements", href: "/achievements", icon: Award },
     ],
   },
 ];
@@ -35,9 +37,16 @@ const navigation = [
 interface AppSidebarProps {
   mobileOpen: boolean;
   onClose: () => void;
+  closeButtonRef: React.RefObject<HTMLButtonElement | null>;
+  sidebarRef: React.RefObject<HTMLElement | null>;
 }
 
-export function AppSidebar({ mobileOpen, onClose }: AppSidebarProps) {
+export function AppSidebar({
+  mobileOpen,
+  onClose,
+  closeButtonRef,
+  sidebarRef,
+}: AppSidebarProps) {
   const pathname = usePathname();
   const shouldReduceMotion = useReducedMotion();
 
@@ -52,8 +61,15 @@ export function AppSidebar({ mobileOpen, onClose }: AppSidebarProps) {
       )}
 
       <aside
-        className={`fixed inset-y-0 left-0 z-50 flex w-[260px] flex-col border-r border-border bg-surface transition-transform duration-300 lg:translate-x-0 ${
-          mobileOpen ? "translate-x-0" : "-translate-x-full"
+        ref={sidebarRef}
+        id="app-navigation"
+        role={mobileOpen ? "dialog" : undefined}
+        aria-modal={mobileOpen || undefined}
+        aria-label="Primary navigation"
+        className={`fixed inset-y-0 left-0 z-50 flex w-[260px] flex-col border-r border-border bg-surface transition-transform duration-300 lg:visible lg:translate-x-0 ${
+          mobileOpen
+            ? "visible translate-x-0"
+            : "invisible -translate-x-full"
         }`}
       >
         <div className="flex h-[76px] items-center justify-between border-b border-border px-6">
@@ -80,6 +96,7 @@ export function AppSidebar({ mobileOpen, onClose }: AppSidebarProps) {
           </Link>
 
           <button
+            ref={closeButtonRef}
             onClick={onClose}
             aria-label="Close navigation"
             className="rounded-lg p-2 text-muted hover:bg-background lg:hidden"
@@ -88,7 +105,7 @@ export function AppSidebar({ mobileOpen, onClose }: AppSidebarProps) {
           </button>
         </div>
 
-        <div className="flex-1 overflow-y-auto px-4 py-7">
+        <nav aria-label="Primary" className="flex-1 overflow-y-auto px-4 py-7">
           {navigation.map((group, index) => (
             <motion.div
               key={group.label}
@@ -152,7 +169,7 @@ export function AppSidebar({ mobileOpen, onClose }: AppSidebarProps) {
               </div>
             </motion.div>
           ))}
-        </div>
+        </nav>
 
         <div className="border-t border-border p-4">
           <div className="rounded-2xl border border-primary/10 bg-gradient-to-br from-primary/10 via-background to-accent/10 p-4">
@@ -168,7 +185,13 @@ export function AppSidebar({ mobileOpen, onClose }: AppSidebarProps) {
 
           <Link
             href="/settings"
-            className="mt-3 flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-medium text-muted transition hover:bg-background hover:text-foreground"
+            onClick={onClose}
+            aria-current={pathname === "/settings" ? "page" : undefined}
+            className={`mt-3 flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-medium transition ${
+              pathname === "/settings"
+                ? "bg-primary/10 text-primary"
+                : "text-muted hover:bg-background hover:text-foreground"
+            }`}
           >
             <Settings2 size={19} />
             Settings

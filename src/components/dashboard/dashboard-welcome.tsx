@@ -1,8 +1,10 @@
 import { motion, useReducedMotion } from "framer-motion";
 import { Sparkles } from "lucide-react";
+import { useUserPreferences } from "@/features/settings/hooks/use-user-preferences";
 
 export function DashboardWelcome() {
   const shouldReduceMotion = useReducedMotion();
+  const { preferences } = useUserPreferences();
 
   return (
     <motion.section
@@ -21,7 +23,7 @@ export function DashboardWelcome() {
         </motion.div>
 
         <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">
-          Ready to grow your German?
+          Ready to grow your German, {preferences.displayName}?
         </h1>
 
         <p className="mt-2 text-sm text-muted">

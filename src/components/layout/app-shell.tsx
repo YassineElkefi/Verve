@@ -1,25 +1,71 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { motion, useReducedMotion } from "framer-motion";
 import { usePathname } from "next/navigation";
 import { AppHeader } from "./app-header";
 import { AppSidebar } from "./app-sidebar";
+import { AchievementCelebration } from "@/features/gamification/hooks/use-achievements";
 
 export function AppShell({ children }: { children: ReactNode }) {
   const [mobileOpen, setMobileOpen] = useState(false);
   const pathname = usePathname();
   const shouldReduceMotion = useReducedMotion();
+  const menuButtonRef = useRef<HTMLButtonElement>(null);
+  const closeButtonRef = useRef<HTMLButtonElement>(null);
+  const sidebarRef = useRef<HTMLElement>(null);
+  const wasMobileOpen = useRef(false);
+
+  useEffect(() => {
+    if (mobileOpen) {
+      wasMobileOpen.current = true;
+      closeButtonRef.current?.focus();
+      const handleNavigationKeys = (event: KeyboardEvent) => {
+        if (event.key === "Escape") {
+          setMobileOpen(false);
+          return;
+        }
+        if (event.key !== "Tab") return;
+
+        const focusable = sidebarRef.current?.querySelectorAll<HTMLElement>(
+          'a[href], button:not([disabled])',
+        );
+        if (!focusable?.length) return;
+        const first = focusable[0];
+        const last = focusable[focusable.length - 1];
+        if (event.shiftKey && document.activeElement === first) {
+          event.preventDefault();
+          last.focus();
+        } else if (!event.shiftKey && document.activeElement === last) {
+          event.preventDefault();
+          first.focus();
+        }
+      };
+      window.addEventListener("keydown", handleNavigationKeys);
+      return () => window.removeEventListener("keydown", handleNavigationKeys);
+    }
+
+    if (wasMobileOpen.current) {
+      wasMobileOpen.current = false;
+      menuButtonRef.current?.focus();
+    }
+  }, [mobileOpen]);
 
   return (
     <div className="min-h-screen bg-background">
       <AppSidebar
         mobileOpen={mobileOpen}
         onClose={() => setMobileOpen(false)}
+        closeButtonRef={closeButtonRef}
+        sidebarRef={sidebarRef}
       />
 
       <div className="min-h-screen lg:pl-[260px]">
-        <AppHeader onMenuClick={() => setMobileOpen(true)} />
+        <AppHeader
+          onMenuClick={() => setMobileOpen(true)}
+          mobileMenuOpen={mobileOpen}
+          menuButtonRef={menuButtonRef}
+        />
 
         <motion.main
           key={pathname}
@@ -31,6 +77,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           {children}
         </motion.main>
       </div>
+      <AchievementCelebration />
     </div>
   );
 }
