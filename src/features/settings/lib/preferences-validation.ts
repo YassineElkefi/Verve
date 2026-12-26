@@ -3,10 +3,13 @@ import type {
   UserPreferences,
 } from "../types/preferences";
 
+export const DEFAULT_ACTIVE_COURSE_ID = "german-a1";
+
 export const DEFAULT_PREFERENCES: UserPreferences = {
   displayName: "Learner",
   weeklyLessonGoal: 5,
   learningFocus: "balanced",
+  activeCourseId: DEFAULT_ACTIVE_COURSE_ID,
 };
 
 export function normalizePreferences(value: unknown): UserPreferences {
@@ -34,6 +37,14 @@ export function normalizePreferences(value: unknown): UserPreferences {
     candidate.weeklyLessonGoal <= 14
       ? candidate.weeklyLessonGoal
       : DEFAULT_PREFERENCES.weeklyLessonGoal;
+  const candidateCourseId =
+    typeof candidate.activeCourseId === "string"
+      ? candidate.activeCourseId.trim()
+      : "";
+  const activeCourseId =
+    /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(candidateCourseId)
+      ? candidateCourseId
+      : DEFAULT_PREFERENCES.activeCourseId;
 
-  return { displayName, weeklyLessonGoal, learningFocus };
+  return { displayName, weeklyLessonGoal, learningFocus, activeCourseId };
 }

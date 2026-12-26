@@ -53,6 +53,31 @@ test("course progress counts unique lessons and clamps the percentage", () => {
   });
 });
 
+test("course progress stays isolated when different languages reuse lesson IDs", () => {
+  const completions = [
+    {
+      courseId: "german-a1",
+      lessonId: "lesson-1",
+      score: 5,
+      totalQuestions: 5,
+      xpEarned: 50,
+      completedAt: "2026-01-10T10:00:00.000Z",
+    },
+    {
+      courseId: "spanish-a1",
+      lessonId: "lesson-1",
+      score: 3,
+      totalQuestions: 5,
+      xpEarned: 30,
+      completedAt: "2026-01-11T10:00:00.000Z",
+    },
+  ];
+
+  assert.equal(getCourseProgress(completions, "german-a1", 20).completedCount, 1);
+  assert.equal(getCourseProgress(completions, "spanish-a1", 20).completedCount, 1);
+  assert.equal(getCourseProgress(completions, "french-a1", 20).completedCount, 0);
+});
+
 test("recent activity includes each event and is newest first", () => {
   const recent = getRecentActivities([
     {

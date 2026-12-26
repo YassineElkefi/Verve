@@ -12,14 +12,36 @@ import {
 
 import { AppShell } from "@/components/layout/app-shell";
 import {
-  evaluatePlacement,
-  placementQuestions,
+  ActiveCourseSwitcher,
+  useActiveCourse,
+} from "@/features/learning/components/active-course-switcher";
+import {
+  evaluateCoursePlacement,
+  getCoursePlacementQuestions,
+} from "@/features/learning/data/course-placement-tests";
+import {
   type PlacementAnswers,
   type PlacementResult,
 } from "@/features/learning/data/placement-test";
 import { requestJson } from "@/lib/api-client";
 
 export default function PlacementTestPage() {
+  const activeCourse = useActiveCourse();
+  return (
+    <PlacementTestSession
+      key={activeCourse.activeCourseId}
+      activeCourse={activeCourse}
+    />
+  );
+}
+
+function PlacementTestSession({
+  activeCourse,
+}: {
+  activeCourse: ReturnType<typeof useActiveCourse>;
+}) {
+  const course = activeCourse.course;
+  const questions = getCoursePlacementQuestions(activeCourse.activeCourseId) ?? [];
   const [questionIndex, setQuestionIndex] = useState(0);
   const [selectedAnswer, setSelectedAnswer] = useState<number | null>(null);
   const [answers, setAnswers] = useState<PlacementAnswers>({});
@@ -28,7 +50,7 @@ export default function PlacementTestPage() {
   const [isSaved, setIsSaved] = useState(false);
   const [saveError, setSaveError] = useState<string | null>(null);
 
-  const question = placementQuestions[questionIndex];
+  const question = questions[questionIndex];
 
   async function saveResult(testAnswers: PlacementAnswers) {
     setIsSaving(true);
@@ -38,7 +60,10 @@ export default function PlacementTestPage() {
         "/api/user/placement-test",
         {
           method: "POST",
-          body: JSON.stringify({ language: "German", answers: testAnswers }),
+          body: JSON.stringify({
+            courseId: activeCourse.activeCourseId,
+            answers: testAnswers,
+          }),
         },
       );
       setIsSaved(true);
@@ -59,8 +84,8 @@ export default function PlacementTestPage() {
     const nextAnswers = { ...answers, [question.id]: selectedAnswer };
     setAnswers(nextAnswers);
 
-    if (questionIndex === placementQuestions.length - 1) {
-      setResult(evaluatePlacement(nextAnswers));
+    if (questionIndex === questions.length - 1) {
+      setResult(evaluateCoursePlacement(activeCourse.activeCourseId, nextAnswers));
       void saveResult(nextAnswers);
       return;
     }
@@ -94,28 +119,47 @@ export default function PlacementTestPage() {
             PLACEMENT TEST
           </div>
           <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">
-            Find your German level
+            Find your {course.language} level
           </h1>
           <p className="mt-2 text-sm text-muted">
-            Answer 24 short questions across grammar, vocabulary, reading and
-            everyday language.
+            {course.id === "german-a1"
+              ? "Answer 24 short questions across grammar, vocabulary, reading and everyday language."
+              : `Check your familiarity with ${course.language} A1 using questions from your course lessons. Higher levels are not assessed yet.`}
           </p>
         </header>
 
-        {result ? (
+        <ActiveCourseSwitcher
+          activeCourseId={activeCourse.activeCourseId}
+          isLoading={activeCourse.isLoading}
+          hasLoaded={activeCourse.hasLoaded}
+          isSaving={activeCourse.isSaving}
+          error={activeCourse.error}
+          onChange={(courseId) => void activeCourse.selectCourse(courseId)}
+        />
+
+        {!activeCourse.hasLoaded ? (
+          <div className="verve-card p-8 text-center text-sm text-muted" role="status">
+            {activeCourse.isLoading
+              ? "Loading your selected language..."
+              : "Your selected course could not be loaded. Try refreshing the page."}
+          </div>
+        ) : result ? (
           <section className="verve-card p-6 text-center sm:p-10">
             <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-primary/10 text-primary">
               <CheckCircle2 size={32} />
             </div>
             <p className="mt-5 text-xs font-bold tracking-widest text-primary">
-              YOUR ESTIMATED LEVEL
+              {course.id === "german-a1"
+                ? "YOUR ESTIMATED LEVEL"
+                : "YOUR A1 COURSE CHECK"}
             </p>
             <p className="mt-2 text-5xl font-extrabold">{result.level}</p>
             <p className="mx-auto mt-3 max-w-md text-sm leading-6 text-muted">
               You answered {result.correct} of {result.total} questions
-              correctly. Level estimates require at least 3 of 4 correct at
-              each preceding level. This is a starting estimate, not an
-              official certification.
+              correctly.{" "}
+              {course.id === "german-a1"
+                ? "Level estimates require at least 3 of 4 correct at each preceding level. This is a starting estimate, not an official certification."
+                : `This check covers ${course.language} A1 course content only. It does not estimate levels above A1.`}
             </p>
 
             <div className="mx-auto mt-6 grid max-w-xl grid-cols-2 gap-2 sm:grid-cols-3">
@@ -158,10 +202,10 @@ export default function PlacementTestPage() {
 
             <div className="mt-7 flex flex-wrap justify-center gap-3">
               <Link
-                href={`/courses#${result.recommendedCourseId}`}
+                href="/courses"
                 className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-primary px-5 py-3 text-sm font-bold text-white"
               >
-                See recommended course
+                Return to courses
                 <ArrowRight size={16} />
               </Link>
               <button
@@ -178,7 +222,7 @@ export default function PlacementTestPage() {
           <section className="verve-card p-5 sm:p-8">
             <div className="mb-6 flex items-center justify-between text-xs">
               <span className="font-bold text-primary">
-                Question {questionIndex + 1} of {placementQuestions.length}
+                Question {questionIndex + 1} of {questions.length}
               </span>
               <span className="text-muted">
                 CEFR {question.band} · {question.skill.replace("-", " ")}
@@ -188,7 +232,7 @@ export default function PlacementTestPage() {
               <div
                 className="h-full rounded-full bg-primary transition-all"
                 style={{
-                  width: `${((questionIndex + 1) / placementQuestions.length) * 100}%`,
+                  width: `${((questionIndex + 1) / questions.length) * 100}%`,
                 }}
               />
             </div>
@@ -224,13 +268,17 @@ export default function PlacementTestPage() {
               disabled={selectedAnswer === null}
               className="mt-7 inline-flex min-h-11 items-center gap-2 rounded-xl bg-primary px-5 py-3 text-sm font-bold text-white transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
             >
-              {questionIndex === placementQuestions.length - 1
+              {questionIndex === questions.length - 1
                 ? "See result"
                 : "Continue"}
               <ArrowRight size={16} />
             </button>
           </section>
-        ) : null}
+        ) : (
+          <p role="alert" className="rounded-xl bg-danger/10 p-4 text-sm text-danger">
+            No placement questions are available for {course.language}.
+          </p>
+        )}
       </div>
     </AppShell>
   );

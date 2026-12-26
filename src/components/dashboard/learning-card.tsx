@@ -5,30 +5,43 @@ import { ArrowRight, BookOpen, Clock3, Play } from "lucide-react";
 import { motion, useReducedMotion } from "framer-motion";
 
 import { useLearningProgress } from "@/features/progress/hooks/use-learning-progress";
-import { germanA1Course } from "@/features/learning/data/german-a1";
 import { getCourseProgress } from "@/features/progress/lib/progress-metrics";
+import type { CourseCurriculum } from "@/features/learning/types/course";
 
-export function LearningCard() {
+export function LearningCard({ course }: { course: CourseCurriculum }) {
   const shouldReduceMotion = useReducedMotion();
   const { progress, isLoading, isLessonCompleted } = useLearningProgress();
 
-  const totalLessons = germanA1Course.units.reduce(
+  const totalLessons = course.units.reduce(
     (total, unit) => total + unit.lessons.length,
     0,
   );
 
   const courseProgressMetric = getCourseProgress(
     progress.completedLessons,
-    germanA1Course.id,
+    course.id,
     totalLessons,
   );
   const completedLessons = courseProgressMetric.completedCount;
   const courseProgress = courseProgressMetric.percentage;
 
-  const firstLessonCompleted = isLessonCompleted(
-    germanA1Course.id,
-    "lesson-1",
+  const lessons = course.units.flatMap((unit) => unit.lessons);
+  const nextLesson = lessons.find((lesson, index) =>
+    !isLessonCompleted(course.id, lesson.id) &&
+    lessons
+      .slice(0, index)
+      .every((previous) => isLessonCompleted(course.id, previous.id)),
   );
+  const latestCompletedLesson = [...lessons]
+    .reverse()
+    .find((lesson) => isLessonCompleted(course.id, lesson.id));
+  const featuredLesson = nextLesson ?? latestCompletedLesson ?? lessons[0];
+  const lessonHref = `/learn/${course.id}/${featuredLesson.id}`;
+  const buttonLabel = nextLesson
+    ? completedLessons > 0
+      ? "Continue learning"
+      : "Start learning"
+    : "Review latest lesson";
 
   return (
     <motion.section
@@ -56,25 +69,23 @@ export function LearningCard() {
           <div className="max-w-lg">
             <div className="mb-3 flex items-center gap-2 text-sm text-emerald-200">
               <BookOpen size={16} />
-              German · A1
+              {course.language} · {course.level}
             </div>
 
             <h2 className="text-2xl font-bold tracking-tight sm:text-3xl">
-              First steps in German
+              {course.title}
             </h2>
 
             <p className="mt-3 max-w-md text-sm leading-6 text-emerald-100/80">
-              {firstLessonCompleted
-                ? "You've completed your first German lesson. Review it whenever you want to practise."
-                : "Learn how to introduce yourself, greet people and use your first everyday German expressions."}
+              {featuredLesson.description}
             </p>
 
             <Link
-              href="/learn/german-a1/lesson-1"
+              href={lessonHref}
               className="mt-7 inline-flex items-center gap-2 rounded-xl bg-white px-5 py-3 text-sm font-bold text-[#173F32] transition hover:bg-emerald-50"
             >
               <Play size={16} fill="currentColor" />
-              {firstLessonCompleted ? "Review lesson" : "Start learning"}
+              {buttonLabel}
               <ArrowRight size={16} />
             </Link>
           </div>

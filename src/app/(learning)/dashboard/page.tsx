@@ -24,8 +24,14 @@ import { useAchievements } from "@/features/gamification/hooks/use-achievements"
 import { useUserPreferences } from "@/features/settings/hooks/use-user-preferences";
 import { getWeeklyLessonCount } from "@/features/progress/lib/weekly-progress";
 import { useVocabularyReview } from "@/features/vocabulary/hooks/use-vocabulary-review";
-import { germanA1Course } from "@/features/learning/data/german-a1";
-import { germanA1Vocabulary } from "@/features/vocabulary/data/german-a1-vocabulary";
+import {
+  ActiveCourseSwitcher,
+  useActiveCourse,
+} from "@/features/learning/components/active-course-switcher";
+import {
+  getAllRegisteredVocabulary,
+  getCurriculumLessons,
+} from "@/features/learning/data/course-registry";
 import type { LearningActivity } from "@/features/progress/types/progress";
 import {
   calculateLearningStreak,
@@ -33,27 +39,32 @@ import {
   getRecentActivities,
 } from "@/features/progress/lib/progress-metrics";
 
+const allRegisteredVocabulary = getAllRegisteredVocabulary();
+
 export default function DashboardPage() {
   const shouldReduceMotion = useReducedMotion();
   const { progress, isLoading } = useLearningProgress();
   const { preferences } = useUserPreferences();
   const { achievements } = useAchievements();
+  const activeCourse = useActiveCourse();
+  const course = activeCourse.course;
+  const isDashboardLoading = isLoading || !activeCourse.hasLoaded;
 
   const {
     masteryStats,
     totalVocabulary,
     isLoading: isVocabularyLoading,
     currentTime,
-  } = useVocabularyReview();
+  } = useVocabularyReview(activeCourse.activeCourseId);
 
-  const totalLessons = germanA1Course.units.reduce(
+  const totalLessons = course.units.reduce(
     (total, unit) => total + unit.lessons.length,
     0,
   );
 
   const courseProgress = getCourseProgress(
     progress.completedLessons,
-    germanA1Course.id,
+    course.id,
     totalLessons,
   );
   const completedCount = courseProgress.completedCount;
@@ -65,7 +76,14 @@ export default function DashboardPage() {
         progress.activities.map((activity) => activity.occurredAt),
       );
 
-  const recentActivities = getRecentActivities(progress.activities, 3);
+  const recentActivities = getRecentActivities(
+    progress.activities.filter((activity) =>
+      activity.type === "lesson_completed"
+        ? activity.courseId === course.id
+        : activity.vocabularyId.startsWith(`${course.id}-`),
+    ),
+    3,
+  );
   const weeklyLessons = getWeeklyLessonCount(
     progress.completedLessons,
     new Date(currentTime),
@@ -82,7 +100,19 @@ export default function DashboardPage() {
   return (
     <AppShell>
       <div className="mx-auto max-w-[1250px] space-y-8">
-        <DashboardWelcome />
+        <DashboardWelcome
+          course={course}
+          isCourseLoading={!activeCourse.hasLoaded}
+        />
+
+        <ActiveCourseSwitcher
+          activeCourseId={activeCourse.activeCourseId}
+          isLoading={activeCourse.isLoading}
+          hasLoaded={activeCourse.hasLoaded}
+          isSaving={activeCourse.isSaving}
+          error={activeCourse.error}
+          onChange={(courseId) => void activeCourse.selectCourse(courseId)}
+        />
 
         <motion.section
           initial={shouldReduceMotion ? false : { opacity: 0, y: 10 }}
@@ -119,8 +149,12 @@ export default function DashboardPage() {
 
             <StatCard
               label="Lessons completed"
-              value={isLoading ? "—" : String(completedCount)}
-              description={`${totalLessons} lessons in German A1`}
+              value={isDashboardLoading ? "—" : String(completedCount)}
+              description={
+                !activeCourse.hasLoaded
+                  ? "Loading your active course..."
+                  : `${totalLessons} lessons in ${course.language} ${course.level}`
+              }
               icon={BookOpen}
               iconColor="#398CE5"
               iconBackground="#398CE520"
@@ -128,8 +162,12 @@ export default function DashboardPage() {
 
             <StatCard
               label="Course progress"
-              value={isLoading ? "—" : `${coursePercentage}%`}
-              description="German A1 course"
+              value={isDashboardLoading ? "—" : `${coursePercentage}%`}
+              description={
+                !activeCourse.hasLoaded
+                  ? "Loading your active course..."
+                  : `${course.language} ${course.level} course`
+              }
               icon={Target}
               iconColor="#10B981"
               iconBackground="#10B98120"
@@ -189,94 +227,95 @@ export default function DashboardPage() {
           </div>
         </motion.section>
 
-        <LearningCard />
+        {activeCourse.hasLoaded && <LearningCard course={course} />}
 
-        {/* Vocabulary mastery */}
-        <motion.section
-          initial={shouldReduceMotion ? false : { opacity: 0, y: 12 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: shouldReduceMotion ? 0 : 0.35 }}
-          className="verve-card space-y-6 p-5 sm:p-6"
-        >
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <div>
-              <div className="flex items-center gap-2">
-                <Languages size={19} className="text-primary" />
-                <h2 className="font-bold">Your vocabulary</h2>
+        {activeCourse.hasLoaded && (
+          <motion.section
+            initial={shouldReduceMotion ? false : { opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: shouldReduceMotion ? 0 : 0.35 }}
+            className="verve-card space-y-6 p-5 sm:p-6"
+          >
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <div className="flex items-center gap-2">
+                  <Languages size={19} className="text-primary" />
+                  <h2 className="font-bold">Your vocabulary</h2>
+                </div>
+                <p className="mt-1 text-xs text-muted">
+                  Track how well you&apos;re remembering {course.language} vocabulary.
+                </p>
               </div>
-              <p className="mt-1 text-xs text-muted">
-                Track how well you&apos;re remembering German vocabulary.
-              </p>
+
+              <Link
+                href="/vocabulary"
+                className="flex items-center gap-1 text-sm font-semibold text-primary transition-opacity hover:opacity-75"
+              >
+                View vocabulary
+                <ArrowUpRight size={16} />
+              </Link>
             </div>
 
-            <Link
-              href="/vocabulary"
-              className="flex items-center gap-1 text-sm font-semibold text-primary transition-opacity hover:opacity-75"
-            >
-              View vocabulary
-              <ArrowUpRight size={16} />
-            </Link>
-          </div>
+            {isVocabularyLoading ? (
+              <p className="text-sm text-muted">
+                Loading vocabulary statistics...
+              </p>
+            ) : (
+              <>
+                <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+                  <VocabularyStat
+                    label="Unlocked"
+                    value={totalVocabulary}
+                    description="Available expressions"
+                  />
 
-          {isVocabularyLoading ? (
-            <p className="text-sm text-muted">
-              Loading vocabulary statistics...
-            </p>
-          ) : (
-            <>
-              <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-                <VocabularyStat
-                  label="Unlocked"
-                  value={totalVocabulary}
-                  description="Available expressions"
-                />
+                  <VocabularyStat
+                    label="New"
+                    value={masteryStats.new}
+                    description="Not reviewed yet"
+                  />
 
-                <VocabularyStat
-                  label="New"
-                  value={masteryStats.new}
-                  description="Not reviewed yet"
-                />
+                  <VocabularyStat
+                    label="Learning"
+                    value={masteryStats.learning}
+                    description="Still practicing"
+                  />
 
-                <VocabularyStat
-                  label="Learning"
-                  value={masteryStats.learning}
-                  description="Still practicing"
-                />
-
-                <VocabularyStat
-                  label="Mastered"
-                  value={masteryStats.mastered}
-                  description="Strong recall"
-                />
-              </div>
-
-              <div>
-                <div className="mb-2 flex items-center justify-between gap-3">
-                  <div className="flex items-center gap-2 text-sm font-semibold">
-                    <Brain size={17} className="text-primary" />
-                    Vocabulary mastery
-                  </div>
-
-                  <span className="text-sm font-bold">
-                    {masteredPercentage}%
-                  </span>
-                </div>
-
-                <div className="h-2.5 overflow-hidden rounded-full bg-background">
-                  <div
-                    className="h-full rounded-full bg-primary transition-all duration-500"
-                    style={{ width: `${masteredPercentage}%` }}
+                  <VocabularyStat
+                    label="Mastered"
+                    value={masteryStats.mastered}
+                    description="Strong recall"
                   />
                 </div>
 
-                <p className="mt-2 text-xs text-muted">
-                  {masteryStats.mastered} of {totalVocabulary} unlocked
-                  expressions mastered.
-                </p>
-              </div>
-            </>
-          )}
-        </motion.section>
+                <div>
+                  <div className="mb-2 flex items-center justify-between gap-3">
+                    <div className="flex items-center gap-2 text-sm font-semibold">
+                      <Brain size={17} className="text-primary" />
+                      Vocabulary mastery
+                    </div>
+
+                    <span className="text-sm font-bold">
+                      {masteredPercentage}%
+                    </span>
+                  </div>
+
+                  <div className="h-2.5 overflow-hidden rounded-full bg-background">
+                    <div
+                      className="h-full rounded-full bg-primary transition-all duration-500"
+                      style={{ width: `${masteredPercentage}%` }}
+                    />
+                  </div>
+
+                  <p className="mt-2 text-xs text-muted">
+                    {masteryStats.mastered} of {totalVocabulary} unlocked
+                    expressions mastered.
+                  </p>
+                </div>
+              </>
+            )}
+          </motion.section>
+        )}
 
         <motion.section
           initial={shouldReduceMotion ? false : { opacity: 0, y: 12 }}
@@ -298,7 +337,7 @@ export default function DashboardPage() {
               </div>
             </div>
 
-            {isLoading ? (
+            {isDashboardLoading ? (
               <p className="mt-6 text-sm text-muted">
                 Loading your learning activity...
               </p>
@@ -355,7 +394,7 @@ export default function DashboardPage() {
                   Complete your first lesson to see your activity.
                 </p>
                 <Link
-                  href="/learn/german-a1/lesson-1"
+                  href={`/learn/${course.id}/lesson-1`}
                   className="mt-4 inline-flex min-h-11 items-center gap-2 rounded-xl bg-primary px-4 py-2.5 text-xs font-bold text-primary-foreground transition hover:opacity-90"
                 >
                   Start your first lesson
@@ -370,7 +409,9 @@ export default function DashboardPage() {
               <div>
                 <h3 className="font-bold">Your course progress</h3>
                 <p className="mt-1 text-xs text-muted">
-                  German A1 · Beginner
+                  {!activeCourse.hasLoaded
+                    ? "Loading active course..."
+                    : `${course.language} · CEFR ${course.level}`}
                 </p>
               </div>
 
@@ -382,23 +423,29 @@ export default function DashboardPage() {
             <div className="mt-7">
               <div className="flex items-end justify-between">
                 <span className="text-3xl font-bold">
-                  {isLoading ? "—" : `${coursePercentage}%`}
+                  {isDashboardLoading ? "—" : `${coursePercentage}%`}
                 </span>
                 <span className="text-xs text-muted">
-                  {completedCount} / {totalLessons} lessons
+                  {isDashboardLoading
+                    ? `— / ${totalLessons} lessons`
+                    : `${completedCount} / ${totalLessons} lessons`}
                 </span>
               </div>
 
               <div className="mt-3 h-2 overflow-hidden rounded-full bg-background">
                 <div
                   className="h-full rounded-full bg-primary transition-all duration-500"
-                  style={{ width: `${coursePercentage}%` }}
+                  style={{
+                    width: `${isDashboardLoading ? 0 : coursePercentage}%`,
+                  }}
                 />
               </div>
 
               <p className="mt-4 text-xs leading-5 text-muted">
-                {completedCount === 0
-                  ? "Start your first lesson and begin building your German skills."
+                {isDashboardLoading
+                  ? "Loading your course progress..."
+                  : completedCount === 0
+                ? `Start your first lesson and begin building your ${course.language} skills.`
                   : completedCount === totalLessons
                     ? "Congratulations! You've completed this course."
                     : "Every lesson brings you one step closer to your goal."}
@@ -478,21 +525,11 @@ function VocabularyStat({
   );
 }
 
-function formatLessonTitle(
-  courseId: string,
-  lessonId: string,
-): string {
-  if (courseId === germanA1Course.id) {
-    for (const unit of germanA1Course.units) {
-      const lesson = unit.lessons.find(
-        (item) => item.id === lessonId,
-      );
-
-      if (lesson) return lesson.title;
-    }
-  }
-
-  return lessonId.replaceAll("-", " ");
+function formatLessonTitle(courseId: string, lessonId: string): string {
+  const lesson = getCurriculumLessons(courseId).find(
+    (item) => item.id === lessonId,
+  );
+  return lesson?.title ?? lessonId.replaceAll("-", " ");
 }
 
 function formatActivityTitle(activity: LearningActivity): string {
@@ -500,11 +537,11 @@ function formatActivityTitle(activity: LearningActivity): string {
     return formatLessonTitle(activity.courseId, activity.lessonId);
   }
 
-  const vocabulary = germanA1Vocabulary.find(
+  const vocabulary = allRegisteredVocabulary.find(
     (item) => item.id === activity.vocabularyId,
   );
 
-  return vocabulary ? `Reviewed ${vocabulary.german}` : "Reviewed vocabulary";
+  return vocabulary ? `Reviewed ${vocabulary.term}` : "Reviewed vocabulary";
 }
 
 function formatCompletionDate(date: string): string {

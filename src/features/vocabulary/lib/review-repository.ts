@@ -18,13 +18,15 @@ function getRangeQuery(range: ReviewDayRange): string {
 }
 
 export const reviewRepository = {
-  load(nowMs = Date.now()): Promise<{
+  load(courseId: string, nowMs = Date.now()): Promise<{
     reviews: VocabularyReviewMap;
     reviewedToday: number;
   }> {
     const range = getReviewDayRange(nowMs);
+    const query = new URLSearchParams(getRangeQuery(range));
+    query.set("courseId", courseId);
     return requestJson(
-      `/api/user/vocabulary?${getRangeQuery(range)}`,
+      `/api/user/vocabulary?${query.toString()}`,
     );
   },
 

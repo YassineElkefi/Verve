@@ -105,6 +105,16 @@ export const courseCatalog: CatalogCourse[] = [
     accent: "#22c55e",
   },
   {
+    id: "russian-a1",
+    language: "Russian",
+    flag: "🇷🇺",
+    level: "A1",
+    title: "Russian for beginners",
+    description: "Learn Cyrillic, everyday phrases and practical first conversations.",
+    lessonCount: 20,
+    accent: "#60a5fa",
+  },
+  {
     id: "english-a1",
     language: "English",
     flag: "🇬🇧",

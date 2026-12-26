@@ -1,58 +1,452 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# 🌱 Verve — Learn languages. Find your voice.
 
-## Getting Started
+<p align="center">
+  <strong>A free, playful, and personalized language-learning platform.</strong>
+  <br />
+  Learn at your own pace, build real-world vocabulary, practice conversations, and make progress every day.
+</p>
 
-First, run the development server:
+<p align="center">
+  <img src="https://img.shields.io/badge/Status-Active-12B981?style=for-the-badge" alt="Status: Active" />
+  <img src="https://img.shields.io/badge/Price-100%25%20Free-12B981?style=for-the-badge" alt="100% Free" />
+  <img src="https://img.shields.io/badge/Next.js-16-black?style=for-the-badge&logo=next.js" alt="Next.js 16" />
+  <img src="https://img.shields.io/badge/TypeScript-Ready-3178C6?style=for-the-badge&logo=typescript" alt="TypeScript" />
+</p>
+
+---
+
+## ✨ What is Verve?
+
+**Verve** is a language-learning application built around one simple idea: learning a new language should be accessible, enjoyable, and genuinely useful.
+
+Inspired by the playful experience of modern language-learning platforms, Verve combines structured courses, interactive lessons, vocabulary practice, revision, and conversational exercises into one learning experience.
+
+No subscriptions. No energy systems. No artificial restrictions.
+
+Just learn.
+
+Whether you're starting from zero or looking to improve your existing skills, Verve helps you build a consistent learning habit and develop practical language abilities.
+
+### 💚 Our philosophy
+
+- **Free for everyone:** No premium subscriptions or paywalled learning features.
+- **Learn at your own pace:** No pressure, energy limits, or artificial deadlines.
+- **Learn by doing:** Interactive lessons, practical exercises, and conversations.
+- **Track real progress:** Meaningful statistics based on actual learning activity.
+- **Build lasting knowledge:** Vocabulary revision and spaced repetition help reinforce what you've learned.
+
+---
+
+## 🌍 Languages
+
+Verve currently offers five playable A1 courses:
+
+| Language | Available content |
+|---|---|
+| 🇩🇪 German | A1 — Complete course |
+| 🇫🇷 French | A1 — Complete course |
+| 🇬🇧 English | A1 — Complete course |
+| 🇪🇸 Spanish | A1 — Complete course |
+| 🇷🇺 Russian | A1 — Complete course |
+| 🇮🇹 Italian | A1 — Complete course |
+
+Each A1 course includes **20 lessons organized into 4 units**, providing a structured introduction to the language.
+
+Additional courses are available as previews:
+
+- 🇩🇪 German A2, B1, B2, C1 and C2.
+
+The course architecture is designed to support additional languages and proficiency levels without duplicating the entire learning experience.
+
+---
+
+## 🚀 Features
+
+Verve is more than a collection of vocabulary flashcards. It's a complete learning environment.
+
+### 📊 Personalized Dashboard
+
+Your learning journey starts with a dashboard that gives you a clear picture of your progress.
+
+- Personalized welcome and learning overview.
+- Total XP and completed lessons.
+- Current learning streak.
+- Weekly learning activity.
+- Course progress and completion.
+- Weekly lesson goals.
+
+Everything reflects your actual learning activity rather than hardcoded demonstration statistics.
+
+### 📚 Structured Learning
+
+Learn through carefully organized courses and interactive lessons.
+
+- Multiple languages and proficiency levels.
+- Structured courses with units and lessons.
+- Interactive, multi-stage lesson experiences.
+- Vocabulary introduction and comprehension.
+- Practice exercises and knowledge checks.
+- Automatic lesson completion tracking.
+- XP rewards based on performance.
+
+### 🗣️ Conversations
+
+Practice using your target language in conversational contexts.
+
+- Language-specific conversation experiences.
+- Practical everyday expressions.
+- Interactive speaking exercises.
+- Browser-based speech capabilities where supported.
+- Language-aware speech recognition and synthesis.
+
+The goal is to move beyond memorizing words and start using them naturally.
+
+### 📖 Vocabulary
+
+Build your vocabulary one word at a time.
+
+- Language-specific vocabulary collections.
+- Search and category filtering.
+- Translations and pronunciation guides.
+- Contextual example sentences.
+- Vocabulary unlocking and mastery tracking.
+- Integration with the revision system.
+
+Vocabulary progress is tracked independently for each language.
+
+### 🔁 Smart Revision
+
+Remembering what you learn is just as important as learning something new.
+
+Verve includes a vocabulary revision system based on spaced repetition.
+
+- Personalized revision queues.
+- Review scheduling based on previous answers.
+- Again, Hard, Good and Easy-style review ratings.
+- Automatic review scheduling.
+- Vocabulary mastery classification.
+- Persistent review progress.
+- Daily revision activity tracking.
+
+The system prioritizes words that need reinforcement, helping you retain vocabulary over time.
+
+### 🎯 Placement Tests
+
+Not everyone starts at the same level.
+
+Verve includes a German placement test designed to estimate your CEFR starting level.
+
+The assessment covers:
+
+- Grammar.
+- Vocabulary.
+- Reading comprehension.
+- Everyday language usage.
+
+Your results are saved to your account so your learning journey can reflect your assessed proficiency.
+
+### 📈 Progress & Statistics
+
+See how far you've come.
+
+Verve tracks meaningful learning activity across your languages.
+
+- Total XP earned.
+- Completed lessons.
+- Current and historical learning streaks.
+- Average lesson scores.
+- Vocabulary unlocked.
+- Vocabulary mastered.
+- Vocabulary currently being learned.
+- Revision activity.
+- Weekly learning activity.
+- Language-specific course progress.
+
+Progress is separated by language, so learning French doesn't overwrite your German achievements.
+
+### 🏆 Achievements
+
+Celebrate your milestones along the way.
+
+Achievements unlock automatically based on learning activity, including:
+
+- Completing lessons.
+- Unlocking vocabulary.
+- Mastering vocabulary.
+- Maintaining learning streaks.
+- Completing revision sessions.
+- Accumulating XP.
+
+Keep learning, collect achievements, and watch your progress grow!
+
+### ⚙️ Personalization & Settings
+
+Make Verve feel like your own learning space.
+
+Available preferences include:
+
+- Display name.
+- Weekly lesson goal.
+- Learning focus.
+- Light and dark themes.
+
+Your preferences are saved to your account, while appearance theme selection remains browser-specific.
+
+---
+
+## 🧠 How Verve Tracks Your Progress
+
+Verve is designed around real learning activity.
+
+Completing a lesson, unlocking a word, revising vocabulary, or maintaining a streak contributes to your learning statistics.
+
+The application maintains separate progress for each language, allowing you to study multiple languages without mixing their learning histories.
+
+Your learning data includes:
+
+| Category | Tracked information |
+|---|---|
+| Lessons | Completion status, scores and XP |
+| Vocabulary | Unlocked words, review status and mastery |
+| Revision | Review history and scheduling |
+| Activity | Daily learning activity and streaks |
+| Courses | Language-specific progress and completion |
+| Achievements | Automatically unlocked milestones |
+| Preferences | Learning goals and personal settings |
+
+Your progress and preferences are persisted through the backend using MongoDB.
+
+---
+
+## 🎨 The Experience
+
+Verve aims to make learning feel rewarding rather than overwhelming.
+
+- A clean, modern interface.
+- Playful gamification and rewarding interactions.
+- Light and dark themes.
+- Responsive layouts.
+- Consistent language-specific learning experiences.
+- A friendly visual identity built around Verve's signature green.
+
+<p align="center">
+  <strong>Learn a little. Practice a little. Grow a lot. 🌱</strong>
+</p>
+
+---
+
+## 🛠️ Tech Stack
+
+Verve is built using modern web technologies with a focus on maintainability, scalability, and a smooth user experience.
+
+### Frontend
+
+| Technology | Purpose |
+|---|---|
+| [Next.js 16](https://nextjs.org/) | React framework and App Router |
+| [React 19](https://react.dev/) | User interface |
+| [TypeScript](https://www.typescriptlang.org/) | Type safety |
+| [Tailwind CSS 3](https://tailwindcss.com/) | Styling |
+| [Framer Motion](https://www.framer.com/motion/) | Animations and interactions |
+| [Lucide React](https://lucide.dev/) | Icons |
+| [Recharts](https://recharts.org/) | Progress visualization |
+
+### Backend & Data
+
+| Technology | Purpose |
+|---|---|
+| Next.js Route Handlers | REST API endpoints |
+| [MongoDB](https://www.mongodb.com/) | Persistent data storage |
+| [MongoDB Node.js Driver](https://www.mongodb.com/docs/drivers/node/current/) | Database connectivity |
+| HTTP-only session cookies | Authenticated user sessions |
+
+### Browser Capabilities
+
+Verve also uses browser-supported capabilities where available:
+
+- Speech recognition.
+- Speech synthesis.
+- Local appearance preferences.
+
+---
+
+## 🏗️ Architecture
+
+Verve follows a feature-oriented architecture to keep the codebase organized and make future development easier.
+
+Learning features are separated into dedicated areas, allowing courses, vocabulary, revision, progress, and other functionality to evolve independently.
+
+The application uses Next.js App Router for both its frontend and backend API.
+
+MongoDB provides persistent, account-scoped storage for user data.
+
+### Backend structure
+
+The REST API is organized into two main groups:
+
+**Authentication — `/api/auth`**
+
+| Endpoint | Method | Description |
+|---|---|---|
+| `/api/auth/register` | POST | Create an account |
+| `/api/auth/login` | POST | Authenticate a user |
+| `/api/auth/logout` | POST | End the current session |
+
+**User data — `/api/user`**
+
+| Endpoint | Method | Description |
+|---|---|---|
+| `/api/user/progress` | GET / PUT | Retrieve or update learning progress |
+| `/api/user/vocabulary` | GET / PUT | Retrieve or update vocabulary data |
+| `/api/user/preferences` | GET / PUT | Retrieve or update user preferences |
+| `/api/user/achievements` | GET | Retrieve unlocked achievements |
+
+All `/api/user` endpoints require an authenticated session cookie.
+
+---
+
+## ⚡ Getting Started
+
+Want to run Verve locally? Let's get started!
+
+### Prerequisites
+
+Make sure you have the following installed:
+
+- [Node.js](https://nodejs.org/) 20.19 or newer.
+- npm, yarn, pnpm, or bun.
+- A running MongoDB deployment.
+
+### 1. Clone the repository
+
+```bash
+git clone <YOUR_REPOSITORY_URL>
+cd verve
+```
+
+### 2. Install dependencies
+
+```bash
+npm install
+```
+
+### 3. Configure environment variables
+
+Create your local environment file:
+
+```bash
+cp .env.example .env.local
+```
+
+Configure your MongoDB connection:
+
+```env
+MONGODB_URI=mongodb+srv://<username>:<password>@<cluster-url>/
+MONGODB_DB=verve
+```
+
+`MONGODB_DB` is optional and defaults to `verve`.
+
+**Important:** Never expose your MongoDB connection string through a `NEXT_PUBLIC_` environment variable. Keep database credentials server-side.
+
+### 4. Start the development server
 
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+### 5. Open Verve
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+Visit:
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+[http://localhost:3000](http://localhost:3000)
 
-## Learning features
+Create your account at `/register` and start learning!
 
-Verve includes a dashboard, courses, vocabulary, revision, progress, achievements, and settings. Settings let learners choose a display name, weekly lesson goal, learning focus, and theme. Weekly lesson goals count completions from Monday through Sunday.
+---
 
-Achievements unlock automatically from lesson completions, vocabulary unlocked and mastered, review activity, learning streaks, and XP. Account preferences, progress, vocabulary reviews, and achievements are stored in MongoDB. Appearance theme remains a browser-only preference.
+## 📦 Available Scripts
 
-The course catalog previews German A2–C2 and beginner Spanish, French, Italian, and English. German placement testing estimates a CEFR starting level from grammar, vocabulary, reading, and everyday-use questions; results are saved to the learner account. Registered lessons use a shared course registry and route, while the German conversation lab supports typed replies and browser speech recognition.
+| Command | Description |
+|---|---|
+| `npm run dev` | Start the development server |
+| `npm run build` | Build the application for production |
+| `npm run start` | Start the production server |
+| `npm run lint` | Run linting |
 
-## Backend setup
+---
 
-1. Use Node.js 20.19 or newer, start a MongoDB deployment, and copy `.env.example` to `.env.local`.
-2. Set `MONGODB_URI` to the deployment connection string. Optionally set `MONGODB_DB` (defaults to `verve`).
-3. Run `npm run dev`, then create an account at `/register`.
+## 🔐 Data & Security
 
-The application creates the required unique and TTL indexes when the database is first used. Keep the MongoDB URI server-only; do not prefix it with `NEXT_PUBLIC_`. The driver connection is reused between requests and uses its defaults until deployment concurrency and connection metrics justify tuning.
+Verve uses MongoDB to persist account-specific information.
 
-Existing browser-stored progress and reviews are not imported automatically; sign-in starts a new account-scoped data set.
+A few important implementation details:
 
-Before a public production launch, add deployment-appropriate sign-in rate limits, email verification, and account recovery.
+- Database connections are reused between requests.
+- Required unique and TTL indexes are created when the database is first used.
+- Authenticated user endpoints require the session cookie.
+- MongoDB credentials remain server-side.
+- Learning progress and preferences are associated with individual accounts.
 
-REST endpoints are under `/api/auth` (register, login, logout) and `/api/user` (progress, vocabulary, preferences, achievements). User endpoints require the session cookie. Monitor MongoDB `connections.current` and `connections.totalCreated`, along with request latency, before changing connection-pool settings.
+**Existing browser-stored progress is not automatically imported into newly created accounts.** Signing in starts a new account-scoped learning data set.
 
-## Learn More
+### Before a public production launch
 
-To learn more about Next.js, take a look at the following resources:
+Additional production hardening is recommended:
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+- Sign-in and registration rate limiting.
+- Email verification.
+- Account recovery.
+- Deployment-specific security configuration.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+---
 
-## Deploy on Vercel
+## 🗺️ What's Next?
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+Verve is an evolving project, and there's plenty more to explore.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Areas of continued development include:
+
+- Improving lesson content and curriculum quality.
+- Expanding language and proficiency-level coverage.
+- Making speaking exercises more interactive.
+- Improving conversational practice.
+- Enhancing vocabulary retention and revision.
+- Refining learning analytics and personalization.
+
+The long-term vision is to make Verve a comprehensive, accessible language-learning platform for everyone.
+
+---
+
+## 🤝 Contributing
+
+Contributions, suggestions, and ideas are welcome!
+
+Whether it's improving an existing lesson, adding vocabulary, expanding a course, fixing a bug, or suggesting a new feature, every contribution helps make Verve better.
+
+If you'd like to contribute:
+
+1. Fork the repository.
+2. Create a feature branch.
+3. Make your changes.
+4. Test your implementation.
+5. Open a pull request describing your changes.
+
+---
+
+## 💚 A Little Reminder
+
+Learning a language isn't about being perfect.
+
+It's about understanding your first sentence, remembering a new word, having your first conversation, and getting a little better every day.
+
+Verve is here to make that journey enjoyable.
+
+<p align="center">
+  <br />
+  <strong>🌱 Verve</strong>
+  <br />
+  <em>Find your words. Find your voice.</em>
+  <br /><br />
+  Made with 💚 and a passion for learning.
+</p>

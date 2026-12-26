@@ -107,7 +107,7 @@ export function AppHeader({
             <p className="max-w-32 truncate text-xs font-bold">
               {preferences.displayName}
             </p>
-            <p className="text-[10px] text-muted">German beginner</p>
+            <p className="text-[10px] text-muted">Linguistic Enthusiast</p>
           </div>
         </div>
         <button

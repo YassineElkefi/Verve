@@ -3,6 +3,7 @@ import type { CourseCurriculum } from "@/features/learning/types/course";
 export const germanA1Course = {
   id: "german-a1",
   language: "German",
+  languageCode: "de-DE",
   flag: "🇩🇪",
   level: "A1",
   title: "German for beginners",

@@ -20,14 +20,15 @@ import {
 } from "lucide-react";
 
 import { useLearningProgress } from "@/features/progress/hooks/use-learning-progress";
-import { useGermanSpeech } from "@/features/learning/hooks/use-german-speech";
-import { useGermanSpeechRecognition } from "@/features/learning/hooks/use-german-speech-recognition";
+import { useLanguageSpeech } from "@/features/learning/hooks/use-german-speech";
+import { useSpeechRecognition } from "@/features/learning/hooks/use-german-speech-recognition";
 import type { LessonContent } from "@/features/learning/types/lesson-content";
 
 type Stage = "learn" | "understand" | "practice" | "speak" | "complete";
 
 interface LessonPlayerProps {
   lesson: LessonContent;
+  languageName: string;
 }
 
 const stages: Stage[] = [
@@ -46,15 +47,15 @@ const stageLabels: Record<Stage, string> = {
   complete: "Complete",
 };
 
-function normalizeSpeech(text: string) {
+function normalizeSpeech(text: string, languageCode: string) {
   return text
-    .toLocaleLowerCase("de-DE")
+    .toLocaleLowerCase(languageCode)
     .replace(/[^\p{L}\p{N}\s]/gu, " ")
     .trim()
     .replace(/\s+/g, " ");
 }
 
-export function LessonPlayer({ lesson }: LessonPlayerProps) {
+export function LessonPlayer({ lesson, languageName }: LessonPlayerProps) {
   const shouldReduceMotion = useReducedMotion();
   const [stage, setStage] = useState<Stage>("learn");
   const [vocabularyIndex, setVocabularyIndex] = useState(0);
@@ -65,12 +66,13 @@ export function LessonPlayer({ lesson }: LessonPlayerProps) {
   const [showSpeakingAnswer, setShowSpeakingAnswer] = useState(false);
 
   const { completeLesson } = useLearningProgress();
+  const languageCode = lesson.vocabulary[0]?.languageCode ?? "de-DE";
   const {
     speak,
     stop: stopSpeech,
     isSupported,
     isSpeaking,
-  } = useGermanSpeech();
+  } = useLanguageSpeech(languageCode);
   const {
     isSupported: isRecognitionSupported,
     isListening,
@@ -80,7 +82,7 @@ export function LessonPlayer({ lesson }: LessonPlayerProps) {
     start: startRecognition,
     stop: stopRecognition,
     reset: resetRecognition,
-  } = useGermanSpeechRecognition();
+  } = useSpeechRecognition(languageCode);
 
   const vocabulary = lesson.vocabulary;
   const questions = lesson.questions;
@@ -90,7 +92,9 @@ export function LessonPlayer({ lesson }: LessonPlayerProps) {
   const currentQuestion = questions[questionIndex];
   const listeningText = currentQuestion?.audioText;
   const transcriptMatchesSpeakingAnswer = speakingExercise.expectedAnswers.some(
-    (answer) => normalizeSpeech(transcript) === normalizeSpeech(answer),
+    (answer) =>
+      normalizeSpeech(transcript, languageCode) ===
+      normalizeSpeech(answer, languageCode),
   );
 
   const isCorrect = selectedAnswer === currentQuestion?.correct;
@@ -281,22 +285,22 @@ export function LessonPlayer({ lesson }: LessonPlayerProps) {
 
               <div className="rounded-2xl bg-background p-6 text-center sm:p-10">
                 <p className="text-xs font-semibold uppercase tracking-wider text-muted">
-                  German expression
+                  {languageName} expression
                 </p>
 
                 <h3 className="mt-5 text-3xl font-extrabold tracking-tight sm:text-4xl">
-                  {currentVocabulary.german}
+                  {currentVocabulary.term}
                 </h3>
 
                 <button
                   type="button"
                   disabled={!isSupported}
-                  onClick={() => speak(currentVocabulary.german)}
-                  aria-label={`Listen to ${currentVocabulary.german}`}
+                  onClick={() => speak(currentVocabulary.term)}
+                  aria-label={`Listen to ${currentVocabulary.term}`}
                   title={
                     isSupported
-                      ? "Listen in German"
-                      : "German audio is not supported by this browser"
+                      ? `Listen in ${languageName}`
+                      : `${languageName} audio is not supported by this browser`
                   }
                   className="mx-auto mt-4 flex h-10 w-10 items-center justify-center rounded-full bg-primary/10 text-primary transition hover:bg-primary/20 disabled:cursor-not-allowed disabled:opacity-40"
                 >
@@ -307,12 +311,14 @@ export function LessonPlayer({ lesson }: LessonPlayerProps) {
                 </button>
 
                 <p className="mt-3 text-lg font-semibold text-primary">
-                  {currentVocabulary.english}
+                  {currentVocabulary.translation}
                 </p>
 
-                <div className="mx-auto mt-5 w-fit rounded-full border border-border px-4 py-2 text-xs text-muted">
-                  Pronunciation: {currentVocabulary.pronunciation}
-                </div>
+                {currentVocabulary.pronunciation && (
+                  <div className="mx-auto mt-5 w-fit rounded-full border border-border px-4 py-2 text-xs text-muted">
+                    Pronunciation: {currentVocabulary.pronunciation}
+                  </div>
+                )}
 
                 <div className="mt-7 border-t border-border pt-5">
                   <div className="flex items-start justify-center gap-2">
@@ -484,12 +490,12 @@ export function LessonPlayer({ lesson }: LessonPlayerProps) {
                     onClick={() => speak(listeningText)}
                     aria-label={
                       isSpeaking
-                        ? "Replay the German audio"
-                        : "Listen to the German audio"
+                        ? `Replay the ${languageName} audio`
+                        : `Listen to the ${languageName} audio`
                     }
                     title={
                       isSupported
-                        ? "Play the German audio"
+                        ? `Play the ${languageName} audio`
                         : "Audio playback is unavailable in this browser"
                     }
                     className="mt-3 flex items-center gap-2 rounded-xl bg-primary px-5 py-3 text-sm font-bold text-white transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40"
@@ -625,7 +631,7 @@ export function LessonPlayer({ lesson }: LessonPlayerProps) {
             </span>
 
             <h2 className="mt-2 text-xl font-bold">
-              Your turn to speak German
+              Your turn to speak {languageName}
             </h2>
             <p className="mt-2 text-sm leading-6 text-muted">
               Answer the prompt out loud. Your browser will show a rough
@@ -638,7 +644,7 @@ export function LessonPlayer({ lesson }: LessonPlayerProps) {
 
             <div className="mt-7 rounded-2xl bg-background p-6 text-center sm:p-8">
               <p className="text-xs font-semibold uppercase tracking-wider text-muted">
-                German prompt
+                {languageName} prompt
               </p>
               <p className="mt-3 text-xl font-bold">
                 {speakingExercise.prompt}
@@ -653,7 +659,7 @@ export function LessonPlayer({ lesson }: LessonPlayerProps) {
                 className="mx-auto mt-4 inline-flex items-center gap-2 rounded-xl border border-border px-4 py-2.5 text-sm font-semibold text-primary transition hover:bg-primary/5 disabled:cursor-not-allowed disabled:opacity-40"
                 title={
                   isSupported
-                    ? "Listen to the German prompt"
+                    ? `Listen to the ${languageName} prompt`
                     : "Audio playback is unavailable in this browser"
                 }
               >
@@ -680,7 +686,7 @@ export function LessonPlayer({ lesson }: LessonPlayerProps) {
                 </button>
                 {isListening && (
                   <p className="mt-2 text-sm font-medium text-primary">
-                    Listening… Speak clearly in German.
+                    Listening… Speak clearly in {languageName}.
                   </p>
                 )}
               </div>

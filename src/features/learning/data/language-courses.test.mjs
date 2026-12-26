@@ -1,0 +1,48 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+
+import { englishA1Course } from "./english-a1.ts";
+import { frenchA1Course } from "./french-a1.ts";
+import { russianA1Course } from "./russian-a1.ts";
+import { spanishA1Course } from "./spanish-a1.ts";
+
+const languageCourses = [
+  spanishA1Course,
+  frenchA1Course,
+  englishA1Course,
+  russianA1Course,
+];
+
+test("each new A1 course has four complete units with playable lessons", () => {
+  for (const course of languageCourses) {
+    assert.equal(course.curriculum.units.length, 4);
+    assert.equal(
+      course.curriculum.units.reduce(
+        (count, unit) => count + unit.lessons.length,
+        0,
+      ),
+      20,
+    );
+    assert.equal(Object.keys(course.lessonContent).length, 20);
+
+    for (const unit of course.curriculum.units) {
+      assert.equal(unit.lessons.length, 5);
+      assert.equal(unit.lessons[4].type, "review");
+
+      for (const lesson of unit.lessons) {
+        const content = course.lessonContent[lesson.id];
+        assert.ok(content.vocabulary.length >= 3);
+        assert.ok(content.explanations.length > 0);
+        assert.ok(content.speakingExercise.expectedAnswers.length > 0);
+        assert.equal(content.questions.length, lesson.type === "review" ? 10 : 3);
+        for (const question of content.questions) {
+          assert.ok(question.options[question.correct]);
+        }
+        for (const item of content.vocabulary) {
+          assert.equal(item.languageCode, course.curriculum.languageCode);
+        }
+      }
+    }
+  }
+});
+

@@ -15,7 +15,7 @@ function getSpeechSupportSnapshot() {
   );
 }
 
-export function useGermanSpeech() {
+export function useLanguageSpeech(languageCode: string) {
   const isSupported = useSyncExternalStore(
     subscribeToSpeechSupport,
     getSpeechSupportSnapshot,
@@ -81,28 +81,29 @@ export function useGermanSpeech() {
       };
       const trimmedText = text.trim();
       const spokenText =
-        trimmedText.length === 1
+        languageCode.toLowerCase().startsWith("de") && trimmedText.length === 1
           ? (letterNames[trimmedText.toUpperCase()] ?? trimmedText)
           : trimmedText;
 
       const utterance = new SpeechSynthesisUtterance(spokenText);
-      utterance.lang = "de-DE";
+      utterance.lang = languageCode;
       utterance.rate = 0.75;
       utterance.pitch = 1;
 
       const voices = synthesis.getVoices();
-      const germanVoice =
+      const languagePrefix = languageCode.split("-")[0].toLowerCase();
+      const languageVoice =
         voices.find(
           (voice) =>
-            voice.lang.toLowerCase().replace("_", "-") === "de-de",
+            voice.lang.toLowerCase().replace("_", "-") === languageCode.toLowerCase(),
         ) ??
         voices.find((voice) =>
-          voice.lang.toLowerCase().replace("_", "-").startsWith("de"),
+          voice.lang.toLowerCase().replace("_", "-").startsWith(languagePrefix),
         );
 
-      if (germanVoice) {
-        utterance.voice = germanVoice;
-        utterance.lang = germanVoice.lang;
+      if (languageVoice) {
+        utterance.voice = languageVoice;
+        utterance.lang = languageVoice.lang;
       }
 
       utterance.onstart = () => setIsSpeaking(true);
@@ -111,11 +112,11 @@ export function useGermanSpeech() {
 
       synthesis.speak(utterance);
     },
-    [isSupported],
+    [isSupported, languageCode],
   );
 
   const stop = useCallback(() => {
-    if (!("speechSynthesis" in window)) return;
+    if (typeof window === "undefined" || !("speechSynthesis" in window)) return;
 
     window.speechSynthesis.cancel();
     setIsSpeaking(false);
@@ -127,4 +128,8 @@ export function useGermanSpeech() {
     isSpeaking,
     isSupported,
   };
+}
+
+export function useGermanSpeech() {
+  return useLanguageSpeech("de-DE");
 }

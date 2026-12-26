@@ -10,12 +10,14 @@ export { DEFAULT_PREFERENCES };
 export interface PreferencesSnapshot {
   preferences: UserPreferences;
   isLoading: boolean;
+  hasLoaded: boolean;
   error: string | null;
 }
 
 const SERVER_SNAPSHOT: PreferencesSnapshot = {
   preferences: DEFAULT_PREFERENCES,
   isLoading: true,
+  hasLoaded: false,
   error: null,
 };
 
@@ -44,6 +46,7 @@ function loadPreferences(): Promise<void> {
       cachedSnapshot = {
         preferences: normalizePreferences(preferences),
         isLoading: false,
+        hasLoaded: true,
         error: null,
       };
       notifyListeners();
@@ -83,6 +86,7 @@ export const preferencesRepository = {
     updateSnapshot({
       preferences: normalized,
       isLoading: false,
+      hasLoaded: previous.hasLoaded,
       error: null,
     });
 
@@ -98,6 +102,7 @@ export const preferencesRepository = {
       updateSnapshot({
         preferences: normalizePreferences(response.preferences),
         isLoading: false,
+        hasLoaded: true,
         error: null,
       });
       return response.preferences;

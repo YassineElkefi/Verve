@@ -15,9 +15,10 @@ export interface VocabularyItem {
   id: string;
   courseId: string;
   lessonId: string;
-  german: string;
-  english: string;
-  pronunciation: string;
+  term: string;
+  translation: string;
+  languageCode: string;
+  pronunciation?: string;
   example: string;
   exampleTranslation: string;
   category: VocabularyCategory;

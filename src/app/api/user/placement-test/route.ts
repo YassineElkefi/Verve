@@ -1,7 +1,10 @@
 import { ObjectId } from "mongodb";
 import {
-  evaluatePlacement,
-  placementQuestions,
+  evaluateCoursePlacement,
+  getCoursePlacementQuestions,
+} from "@/features/learning/data/course-placement-tests";
+import { getRegisteredCourse } from "@/features/learning/data/course-registry";
+import {
   type PlacementAnswers,
   type PlacementResult,
 } from "@/features/learning/data/placement-test";
@@ -11,7 +14,8 @@ import { getDatabase } from "@/lib/server/mongodb";
 
 interface SavedPlacement {
   userId: ObjectId;
-  language: "German";
+  courseId: string;
+  language: string;
   result: PlacementResult;
   completedAt: string;
 }
@@ -27,9 +31,17 @@ export async function POST(request: Request) {
     }
 
     const body = await readJsonObject(request);
-    if (body?.language !== "German" || !isRecord(body.answers)) {
+    if (typeof body?.courseId !== "string" || !isRecord(body.answers)) {
       return Response.json(
         { error: "Placement test answers are invalid." },
+        { status: 400 },
+      );
+    }
+    const course = getRegisteredCourse(body.courseId);
+    const placementQuestions = getCoursePlacementQuestions(body.courseId);
+    if (!course || !placementQuestions?.length) {
+      return Response.json(
+        { error: "The selected course has no placement test." },
         { status: 400 },
       );
     }
@@ -65,16 +77,17 @@ export async function POST(request: Request) {
       );
     }
 
-    const result = evaluatePlacement(answers);
+    const result = evaluateCoursePlacement(body.courseId, answers);
     const savedPlacement: SavedPlacement = {
       userId: new ObjectId(user.id),
-      language: "German",
+      courseId: course.curriculum.id,
+      language: course.curriculum.language,
       result,
       completedAt: new Date().toISOString(),
     };
     const database = await getDatabase();
     await database.collection<SavedPlacement>("placement_results").updateOne(
-      { userId: savedPlacement.userId, language: savedPlacement.language },
+      { userId: savedPlacement.userId, courseId: savedPlacement.courseId },
       { $set: savedPlacement },
       { upsert: true },
     );

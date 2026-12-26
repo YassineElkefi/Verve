@@ -13,7 +13,8 @@ export interface ConversationScenario {
   title: string;
   description: string;
   level: CefrLevel;
-  language: "German";
+  language: string;
+  languageCode: string;
   flag: string;
   category: string;
   duration: number;
@@ -23,14 +24,19 @@ export interface ConversationScenario {
 export function isAcceptedConversationAnswer(
   response: string,
   acceptedAnswers: string[],
+  languageCode = "de-DE",
 ): boolean {
-  const normalize = (text: string) =>
-    text
-      .toLocaleLowerCase("de-DE")
-      .replaceAll("ß", "ss")
+  const normalize = (text: string) => {
+    const lowerCase = text.toLocaleLowerCase(languageCode);
+    return (languageCode.startsWith("de")
+      ? lowerCase.replaceAll("ß", "ss")
+      : lowerCase)
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
       .replace(/[^\p{L}\p{N}\s]/gu, " ")
       .trim()
       .replace(/\s+/g, " ");
+  };
   const normalizedResponse = normalize(response);
 
   return Boolean(
@@ -46,6 +52,7 @@ export const conversationScenarios: ConversationScenario[] = [
     description: "Greet the server, order a drink and ask for the bill.",
     level: "A1",
     language: "German",
+    languageCode: "de-DE",
     flag: "🇩🇪",
     category: "Everyday",
     duration: 5,
@@ -86,6 +93,7 @@ export const conversationScenarios: ConversationScenario[] = [
     description: "Ask for directions and confirm which way to go.",
     level: "A2",
     language: "German",
+    languageCode: "de-DE",
     flag: "🇩🇪",
     category: "Travel",
     duration: 7,
@@ -124,6 +132,7 @@ export const conversationScenarios: ConversationScenario[] = [
     description: "Describe your experience and respond to a detailed question.",
     level: "B2",
     language: "German",
+    languageCode: "de-DE",
     flag: "🇩🇪",
     category: "Work",
     duration: 12,
@@ -153,6 +162,382 @@ export const conversationScenarios: ConversationScenario[] = [
           "Ich bleibe ruhig, kläre die Ursachen und stimme die nächsten Schritte mit den Beteiligten ab.",
           "Ich priorisiere die Aufgaben neu und informiere alle Betroffenen transparent.",
         ],
+      },
+    ],
+  },
+  {
+    id: "spanish-cafe",
+    title: "At the café",
+    description: "Greet the server, order a drink and ask for the bill.",
+    level: "A1",
+    language: "Spanish",
+    languageCode: "es-ES",
+    flag: "🇪🇸",
+    category: "Everyday",
+    duration: 5,
+    turns: [
+      {
+        prompt: "¡Buenos días! ¿Qué desea tomar?",
+        hint: "Greet the server and order a coffee politely.",
+        acceptedAnswers: [
+          "¡Buenos días! Un café, por favor.",
+          "Quisiera un café, por favor.",
+          "Me gustaría un café, por favor.",
+        ],
+        examples: [
+          "¡Buenos días! Un café, por favor.",
+          "Quisiera un café, por favor.",
+        ],
+      },
+      {
+        prompt: "¿Algo más?",
+        hint: "Politely say no and ask for the bill.",
+        acceptedAnswers: [
+          "No, gracias. La cuenta, por favor.",
+          "No, gracias. ¿Me trae la cuenta, por favor?",
+        ],
+        examples: [
+          "No, gracias. La cuenta, por favor.",
+          "No, gracias. ¿Me trae la cuenta, por favor?",
+        ],
+      },
+    ],
+  },
+  {
+    id: "spanish-introductions",
+    title: "Meeting someone",
+    description: "Introduce yourself and say where you are from.",
+    level: "A1",
+    language: "Spanish",
+    languageCode: "es-ES",
+    flag: "🇪🇸",
+    category: "Introductions",
+    duration: 5,
+    turns: [
+      {
+        prompt: "Hola, ¿cómo te llamas?",
+        hint: "Say your name using a simple sentence.",
+        acceptedAnswers: ["Me llamo Ana.", "Soy Ana.", "Mi nombre es Ana."],
+        examples: ["Me llamo Ana.", "Soy Ana."],
+      },
+      {
+        prompt: "¿De dónde eres?",
+        hint: "Say that you are from Canada.",
+        acceptedAnswers: ["Soy de Canadá.", "Vengo de Canadá."],
+        examples: ["Soy de Canadá.", "Vengo de Canadá."],
+      },
+    ],
+  },
+  {
+    id: "spanish-directions",
+    title: "Finding the station",
+    description: "Ask for the train station and check the distance.",
+    level: "A1",
+    language: "Spanish",
+    languageCode: "es-ES",
+    flag: "🇪🇸",
+    category: "Travel",
+    duration: 6,
+    turns: [
+      {
+        prompt: "Disculpe, ¿puedo ayudarle?",
+        hint: "Ask politely where the train station is.",
+        acceptedAnswers: [
+          "¿Dónde está la estación de tren, por favor?",
+          "Disculpe, ¿dónde está la estación?",
+        ],
+        examples: [
+          "¿Dónde está la estación de tren, por favor?",
+          "Disculpe, ¿dónde está la estación?",
+        ],
+      },
+      {
+        prompt: "Siga todo recto y gire a la derecha.",
+        hint: "Ask whether it is far from here.",
+        acceptedAnswers: ["¿Está lejos de aquí?", "¿La estación está lejos?"],
+        examples: ["¿Está lejos de aquí?", "¿La estación está lejos?"],
+      },
+    ],
+  },
+  {
+    id: "french-cafe",
+    title: "At the café",
+    description: "Greet the server, order a drink and ask for the bill.",
+    level: "A1",
+    language: "French",
+    languageCode: "fr-FR",
+    flag: "🇫🇷",
+    category: "Everyday",
+    duration: 5,
+    turns: [
+      {
+        prompt: "Bonjour ! Qu'est-ce que vous désirez ?",
+        hint: "Greet the server and order a coffee politely.",
+        acceptedAnswers: [
+          "Bonjour, un café, s'il vous plaît.",
+          "Je voudrais un café, s'il vous plaît.",
+          "J'aimerais un café, s'il vous plaît.",
+        ],
+        examples: [
+          "Bonjour, un café, s'il vous plaît.",
+          "Je voudrais un café, s'il vous plaît.",
+        ],
+      },
+      {
+        prompt: "Vous désirez autre chose ?",
+        hint: "Politely say no and ask for the bill.",
+        acceptedAnswers: [
+          "Non, merci. L'addition, s'il vous plaît.",
+          "Non merci, je voudrais l'addition.",
+        ],
+        examples: [
+          "Non, merci. L'addition, s'il vous plaît.",
+          "Non merci, je voudrais l'addition.",
+        ],
+      },
+    ],
+  },
+  {
+    id: "french-introductions",
+    title: "Meeting someone",
+    description: "Introduce yourself and say where you are from.",
+    level: "A1",
+    language: "French",
+    languageCode: "fr-FR",
+    flag: "🇫🇷",
+    category: "Introductions",
+    duration: 5,
+    turns: [
+      {
+        prompt: "Bonjour, comment vous appelez-vous ?",
+        hint: "Say your name using a simple sentence.",
+        acceptedAnswers: ["Je m'appelle Anna.", "Mon nom est Anna."],
+        examples: ["Je m'appelle Anna.", "Mon nom est Anna."],
+      },
+      {
+        prompt: "Vous venez d'où ?",
+        hint: "Say that you are from Canada.",
+        acceptedAnswers: ["Je viens du Canada.", "Je suis du Canada."],
+        examples: ["Je viens du Canada.", "Je suis du Canada."],
+      },
+    ],
+  },
+  {
+    id: "french-directions",
+    title: "Finding the station",
+    description: "Ask for the train station and check the distance.",
+    level: "A1",
+    language: "French",
+    languageCode: "fr-FR",
+    flag: "🇫🇷",
+    category: "Travel",
+    duration: 6,
+    turns: [
+      {
+        prompt: "Excusez-moi, je peux vous aider ?",
+        hint: "Ask politely where the train station is.",
+        acceptedAnswers: [
+          "Où est la gare, s'il vous plaît ?",
+          "Excusez-moi, où se trouve la gare ?",
+        ],
+        examples: [
+          "Où est la gare, s'il vous plaît ?",
+          "Excusez-moi, où se trouve la gare ?",
+        ],
+      },
+      {
+        prompt: "Allez tout droit et tournez à droite.",
+        hint: "Ask whether the station is far from here.",
+        acceptedAnswers: ["C'est loin d'ici ?", "La gare est loin ?"],
+        examples: ["C'est loin d'ici ?", "La gare est loin ?"],
+      },
+    ],
+  },
+  {
+    id: "english-cafe",
+    title: "At the café",
+    description: "Greet the server, order a drink and ask for the bill.",
+    level: "A1",
+    language: "English",
+    languageCode: "en-US",
+    flag: "🇬🇧",
+    category: "Everyday",
+    duration: 5,
+    turns: [
+      {
+        prompt: "Hello! What would you like?",
+        hint: "Greet the server and order a coffee politely.",
+        acceptedAnswers: [
+          "Hello, a coffee, please.",
+          "I would like a coffee, please.",
+          "Can I have a coffee, please?",
+        ],
+        examples: [
+          "Hello, a coffee, please.",
+          "I would like a coffee, please.",
+        ],
+      },
+      {
+        prompt: "Would you like anything else?",
+        hint: "Politely say no and ask for the bill.",
+        acceptedAnswers: [
+          "No, thank you. The bill, please.",
+          "No, thanks. Could I have the bill, please?",
+        ],
+        examples: [
+          "No, thank you. The bill, please.",
+          "No, thanks. Could I have the bill, please?",
+        ],
+      },
+    ],
+  },
+  {
+    id: "english-introductions",
+    title: "Meeting someone",
+    description: "Introduce yourself and say where you are from.",
+    level: "A1",
+    language: "English",
+    languageCode: "en-US",
+    flag: "🇬🇧",
+    category: "Introductions",
+    duration: 5,
+    turns: [
+      {
+        prompt: "Hi, what's your name?",
+        hint: "Say your name using a simple sentence.",
+        acceptedAnswers: ["My name is Anna.", "I'm Anna.", "I am Anna."],
+        examples: ["My name is Anna.", "I'm Anna."],
+      },
+      {
+        prompt: "Where are you from?",
+        hint: "Say that you are from Canada.",
+        acceptedAnswers: ["I'm from Canada.", "I am from Canada."],
+        examples: ["I'm from Canada.", "I am from Canada."],
+      },
+    ],
+  },
+  {
+    id: "english-directions",
+    title: "Finding the station",
+    description: "Ask for the train station and check the distance.",
+    level: "A1",
+    language: "English",
+    languageCode: "en-US",
+    flag: "🇬🇧",
+    category: "Travel",
+    duration: 6,
+    turns: [
+      {
+        prompt: "Excuse me, can I help you?",
+        hint: "Ask politely where the train station is.",
+        acceptedAnswers: [
+          "Where is the train station, please?",
+          "Excuse me, where is the station?",
+        ],
+        examples: [
+          "Where is the train station, please?",
+          "Excuse me, where is the station?",
+        ],
+      },
+      {
+        prompt: "Go straight and then turn right.",
+        hint: "Ask whether the station is far from here.",
+        acceptedAnswers: ["Is it far from here?", "Is the station far?"],
+        examples: ["Is it far from here?", "Is the station far?"],
+      },
+    ],
+  },
+  {
+    id: "russian-cafe",
+    title: "At the café",
+    description: "Greet the server, order a drink and ask for the bill.",
+    level: "A1",
+    language: "Russian",
+    languageCode: "ru-RU",
+    flag: "🇷🇺",
+    category: "Everyday",
+    duration: 6,
+    turns: [
+      {
+        prompt: "Здравствуйте! Что будете заказывать?",
+        hint: "Greet the server and order a coffee politely.",
+        acceptedAnswers: [
+          "Здравствуйте! Кофе, пожалуйста.",
+          "Я хотел бы кофе, пожалуйста.",
+          "Можно кофе, пожалуйста?",
+        ],
+        examples: [
+          "Здравствуйте! Кофе, пожалуйста.",
+          "Можно кофе, пожалуйста?",
+        ],
+      },
+      {
+        prompt: "Что-нибудь ещё?",
+        hint: "Politely say no and ask for the bill.",
+        acceptedAnswers: [
+          "Нет, спасибо. Счёт, пожалуйста.",
+          "Нет, спасибо. Можно счёт?",
+        ],
+        examples: [
+          "Нет, спасибо. Счёт, пожалуйста.",
+          "Нет, спасибо. Можно счёт?",
+        ],
+      },
+    ],
+  },
+  {
+    id: "russian-introductions",
+    title: "Meeting someone",
+    description: "Introduce yourself and say where you are from.",
+    level: "A1",
+    language: "Russian",
+    languageCode: "ru-RU",
+    flag: "🇷🇺",
+    category: "Introductions",
+    duration: 6,
+    turns: [
+      {
+        prompt: "Здравствуйте! Как вас зовут?",
+        hint: "Say your name using a simple sentence.",
+        acceptedAnswers: ["Меня зовут Анна.", "Я Анна."],
+        examples: ["Меня зовут Анна.", "Я Анна."],
+      },
+      {
+        prompt: "Откуда вы?",
+        hint: "Say that you are from Canada.",
+        acceptedAnswers: ["Я из Канады.", "Я приехал из Канады.", "Я приехала из Канады."],
+        examples: ["Я из Канады.", "Я приехал из Канады."],
+      },
+    ],
+  },
+  {
+    id: "russian-directions",
+    title: "Finding the station",
+    description: "Ask for the train station and check the distance.",
+    level: "A1",
+    language: "Russian",
+    languageCode: "ru-RU",
+    flag: "🇷🇺",
+    category: "Travel",
+    duration: 7,
+    turns: [
+      {
+        prompt: "Извините, я могу вам помочь?",
+        hint: "Ask politely where the train station is.",
+        acceptedAnswers: [
+          "Где находится вокзал, пожалуйста?",
+          "Извините, где вокзал?",
+        ],
+        examples: [
+          "Где находится вокзал, пожалуйста?",
+          "Извините, где вокзал?",
+        ],
+      },
+      {
+        prompt: "Идите прямо, потом поверните направо.",
+        hint: "Ask whether the station is far from here.",
+        acceptedAnswers: ["Это далеко отсюда?", "Вокзал далеко отсюда?"],
+        examples: ["Это далеко отсюда?", "Вокзал далеко отсюда?"],
       },
     ],
   },

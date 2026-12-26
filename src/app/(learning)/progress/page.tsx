@@ -17,10 +17,16 @@ import {
 } from "lucide-react";
 
 import { AppShell } from "@/components/layout/app-shell";
-import { germanA1Course } from "@/features/learning/data/german-a1";
+import {
+  ActiveCourseSwitcher,
+  useActiveCourse,
+} from "@/features/learning/components/active-course-switcher";
+import {
+  getAllRegisteredVocabulary,
+  getCurriculumLessons,
+} from "@/features/learning/data/course-registry";
 import { useLearningProgress } from "@/features/progress/hooks/use-learning-progress";
 import { useVocabularyReview } from "@/features/vocabulary/hooks/use-vocabulary-review";
-import { germanA1Vocabulary } from "@/features/vocabulary/data/german-a1-vocabulary";
 import type { LearningActivity } from "@/features/progress/types/progress";
 import {
   calculateLearningStreak,
@@ -29,35 +35,42 @@ import {
   getRecentActivities,
 } from "@/features/progress/lib/progress-metrics";
 
+const allRegisteredVocabulary = getAllRegisteredVocabulary();
+
 export default function ProgressPage() {
   const shouldReduceMotion = useReducedMotion();
   const { progress, isLoading } = useLearningProgress();
+  const activeCourse = useActiveCourse();
+  const course = activeCourse.course;
 
   const {
     totalVocabulary,
     masteryStats,
     isLoading: isVocabularyLoading,
-  } = useVocabularyReview();
+  } = useVocabularyReview(activeCourse.activeCourseId);
 
-  const isPageLoading = isLoading || isVocabularyLoading;
+  const isPageLoading =
+    isLoading ||
+    !activeCourse.hasLoaded ||
+    isVocabularyLoading;
 
   const vocabularyMasteryPercentage =
     totalVocabulary > 0
       ? Math.round((masteryStats.mastered / totalVocabulary) * 100)
       : 0;
 
-  const totalLessons = germanA1Course.units.reduce(
+  const totalLessons = course.units.reduce(
     (total, unit) => total + unit.lessons.length,
     0,
   );
 
   const courseCompletions = getCourseCompletions(
     progress.completedLessons,
-    germanA1Course.id,
+    course.id,
   );
   const courseProgress = getCourseProgress(
     progress.completedLessons,
-    germanA1Course.id,
+    course.id,
     totalLessons,
   );
   const completedCount = courseProgress.completedCount;
@@ -77,7 +90,14 @@ export default function ProgressPage() {
         )
       : 0;
 
-  const recentActivities = getRecentActivities(progress.activities, 10);
+  const recentActivities = getRecentActivities(
+    progress.activities.filter((activity) =>
+      activity.type === "lesson_completed"
+        ? activity.courseId === course.id
+        : activity.vocabularyId.startsWith(`${course.id}-`),
+    ),
+    10,
+  );
 
   const streak = isLoading
     ? 0
@@ -110,6 +130,15 @@ export default function ProgressPage() {
               : "Complete your first lesson and start building your streak."}
           </p>
         </motion.div>
+
+        <ActiveCourseSwitcher
+          activeCourseId={activeCourse.activeCourseId}
+          isLoading={activeCourse.isLoading}
+          hasLoaded={activeCourse.hasLoaded}
+          isSaving={activeCourse.isSaving}
+          error={activeCourse.error}
+          onChange={(courseId) => void activeCourse.selectCourse(courseId)}
+        />
 
         <motion.section
           initial={shouldReduceMotion ? false : { opacity: 0, y: 10 }}
@@ -146,14 +175,25 @@ export default function ProgressPage() {
 
           <ProgressStat
             label="Average score"
-            value={isLoading ? "—" : `${averageScore}%`}
-            description="Across completed German A1 lessons"
+            value={isPageLoading ? "—" : `${averageScore}%`}
+            description={
+              !activeCourse.hasLoaded
+                ? "Loading active course..."
+                : `Across completed ${course.language} ${course.level} lessons`
+            }
             icon={Trophy}
             color="text-primary"
             background="bg-primary/10"
           />
         </motion.section>
 
+        {!activeCourse.hasLoaded ? (
+          <div className="verve-card p-8 text-center text-sm text-muted" role="status">
+            {activeCourse.isLoading
+              ? "Loading your saved course progress..."
+              : "Your saved course could not be loaded. Try refreshing the page."}
+          </div>
+        ) : (
         <motion.section
           initial={shouldReduceMotion ? false : { opacity: 0, y: 12 }}
           animate={{ opacity: 1, y: 0 }}
@@ -168,11 +208,11 @@ export default function ProgressPage() {
               </div>
 
               <h2 className="mt-3 text-lg font-bold">
-                {germanA1Course.flag} {germanA1Course.title}
+                {course.flag} {course.title}
               </h2>
 
               <p className="mt-1 text-sm text-muted">
-                German · CEFR {germanA1Course.level} · Beginner
+                {course.language} · CEFR {course.level} · Beginner
               </p>
             </div>
 
@@ -212,7 +252,7 @@ export default function ProgressPage() {
           </div>
 
           <div className="mt-7 grid grid-cols-2 gap-3 sm:grid-cols-4">
-            {germanA1Course.units.map((unit, index) => {
+            {course.units.map((unit, index) => {
               const completed = courseCompletions.filter((lesson) =>
                 unit.lessons.some(
                   (courseLesson) => courseLesson.id === lesson.lessonId,
@@ -261,7 +301,9 @@ export default function ProgressPage() {
             })}
           </div>
         </motion.section>
+        )}
 
+        {activeCourse.hasLoaded && (
         <motion.section
           initial={shouldReduceMotion ? false : { opacity: 0, y: 12 }}
           animate={{ opacity: 1, y: 0 }}
@@ -280,7 +322,7 @@ export default function ProgressPage() {
               </h2>
 
               <p className="mt-1 text-sm text-muted">
-                Track the words you&apos;ve unlocked and how well you remember them.
+                Track the {course.language} words you&apos;ve unlocked and how well you remember them.
               </p>
             </div>
 
@@ -365,6 +407,7 @@ export default function ProgressPage() {
             </span>
           </div>
         </motion.section>
+        )}
 
         <motion.section
           initial={shouldReduceMotion ? false : { opacity: 0, y: 12 }}
@@ -380,12 +423,16 @@ export default function ProgressPage() {
             <div>
               <h2 className="font-bold">Learning activity</h2>
               <p className="mt-1 text-xs text-muted">
-                Your recent lessons and vocabulary reviews.
+                {!activeCourse.hasLoaded
+                  ? "Your recent learning activity."
+                  : course.id === "german-a1"
+                    ? "Your recent lessons and vocabulary reviews."
+                    : `Your recent ${course.language} lessons.`}
               </p>
             </div>
           </div>
 
-          {isLoading ? (
+          {isLoading || !activeCourse.hasLoaded ? (
             <p className="mt-6 text-sm text-muted">
               Loading your activity...
             </p>
@@ -447,7 +494,7 @@ export default function ProgressPage() {
               </p>
 
               <Link
-                href="/learn/german-a1/lesson-1"
+                href={`/learn/${course.id}/lesson-1`}
                 className="mt-5 inline-flex items-center gap-2 rounded-lg bg-primary px-4 py-2.5 text-xs font-bold text-white transition hover:opacity-90"
               >
                 Start your first lesson
@@ -559,21 +606,11 @@ function VocabularyStat({
   );
 }
 
-function formatLessonTitle(
-  courseId: string,
-  lessonId: string,
-): string {
-  if (courseId === germanA1Course.id) {
-    for (const unit of germanA1Course.units) {
-      const lesson = unit.lessons.find(
-        (item) => item.id === lessonId,
-      );
-
-      if (lesson) return lesson.title;
-    }
-  }
-
-  return lessonId.replaceAll("-", " ");
+function formatLessonTitle(courseId: string, lessonId: string): string {
+  const lesson = getCurriculumLessons(courseId).find(
+    (item) => item.id === lessonId,
+  );
+  return lesson?.title ?? lessonId.replaceAll("-", " ");
 }
 
 function formatActivityTitle(activity: LearningActivity): string {
@@ -581,11 +618,11 @@ function formatActivityTitle(activity: LearningActivity): string {
     return formatLessonTitle(activity.courseId, activity.lessonId);
   }
 
-  const vocabulary = germanA1Vocabulary.find(
+  const vocabulary = allRegisteredVocabulary.find(
     (item) => item.id === activity.vocabularyId,
   );
 
-  return vocabulary ? `Reviewed ${vocabulary.german}` : "Reviewed vocabulary";
+  return vocabulary ? `Reviewed ${vocabulary.term}` : "Reviewed vocabulary";
 }
 
 function formatCompletionDate(date: string): string {

@@ -133,7 +133,7 @@ export function validateGermanA1Lessons(
   }
 
   const alphabet = new Set(
-    lessons["lesson-3"]?.vocabulary.map((item) => item.german) ?? [],
+    lessons["lesson-3"]?.vocabulary.map((item) => item.term) ?? [],
   );
   for (const letter of "ABCDEFGHIJKLMNOPQRSTUVWXYZ") {
     if (!alphabet.has(letter)) {
@@ -147,7 +147,7 @@ export function validateGermanA1Lessons(
   }
 
   const numbers = new Set(
-    lessons["lesson-4"]?.vocabulary.map((item) => item.german) ?? [],
+    lessons["lesson-4"]?.vocabulary.map((item) => item.term) ?? [],
   );
   const expectedNumbers = [
     "null", "eins", "zwei", "drei", "vier", "fünf", "sechs",

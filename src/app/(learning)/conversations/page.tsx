@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import {
   ArrowRight,
   Clock3,
@@ -14,13 +14,39 @@ import { motion, useReducedMotion } from "framer-motion";
 
 import { AppShell } from "@/components/layout/app-shell";
 import {
+  ActiveCourseSwitcher,
+  useActiveCourse,
+} from "@/features/learning/components/active-course-switcher";
+import {
   conversationScenarios,
   isAcceptedConversationAnswer,
 } from "@/features/learning/data/conversations";
-import { useGermanSpeechRecognition } from "@/features/learning/hooks/use-german-speech-recognition";
+import { useSpeechRecognition } from "@/features/learning/hooks/use-german-speech-recognition";
 
 export default function ConversationsPage() {
-  const [selectedId, setSelectedId] = useState(conversationScenarios[0].id);
+  const activeCourse = useActiveCourse();
+  return (
+    <ConversationPractice
+      key={activeCourse.activeCourseId}
+      activeCourse={activeCourse}
+    />
+  );
+}
+
+function ConversationPractice({
+  activeCourse,
+}: {
+  activeCourse: ReturnType<typeof useActiveCourse>;
+}) {
+  const course = activeCourse.course;
+  const scenarios = useMemo(
+    () =>
+      conversationScenarios.filter(
+        (item) => item.languageCode === course.languageCode,
+      ),
+    [course.languageCode],
+  );
+  const [selectedId, setSelectedId] = useState(scenarios[0]?.id ?? "");
   const [turnIndex, setTurnIndex] = useState(0);
   const [draft, setDraft] = useState("");
   const [responses, setResponses] = useState<string[]>([]);
@@ -36,12 +62,14 @@ export default function ConversationsPage() {
     start: startRecognition,
     stop: stopRecognition,
     reset: resetRecognition,
-  } = useGermanSpeechRecognition();
+  } = useSpeechRecognition(
+    scenarios.find((item) => item.id === selectedId)?.languageCode ??
+      course.languageCode,
+  );
 
   const scenario =
-    conversationScenarios.find((item) => item.id === selectedId) ??
-    conversationScenarios[0];
-  const turn = scenario.turns[turnIndex];
+    scenarios.find((item) => item.id === selectedId) ?? scenarios[0];
+  const turn = scenario?.turns[turnIndex];
 
   function chooseScenario(id: string) {
     resetRecognition();
@@ -55,10 +83,11 @@ export default function ConversationsPage() {
   }
 
   function checkResponse() {
-    if (!turn || !draft.trim() || feedback === "correct") return;
+    if (!scenario || !turn || !draft.trim() || feedback === "correct") return;
     const isAccepted = isAcceptedConversationAnswer(
       draft,
       turn.acceptedAnswers,
+      scenario.languageCode,
     );
     setFeedback(isAccepted ? "correct" : "incorrect");
     setShowExamples(false);
@@ -66,7 +95,7 @@ export default function ConversationsPage() {
   }
 
   function continueConversation() {
-    if (!turn || feedback !== "correct") return;
+    if (!scenario || !turn || feedback !== "correct") return;
     setResponses((previous) => [...previous, draft.trim()]);
     if (turnIndex === scenario.turns.length - 1) {
       setCompleted(true);
@@ -96,6 +125,33 @@ export default function ConversationsPage() {
     resetRecognition();
   }
 
+  if (!activeCourse.hasLoaded || !scenario) {
+    return (
+      <AppShell>
+        <div className="mx-auto max-w-6xl space-y-6">
+          <ActiveCourseSwitcher
+            activeCourseId={activeCourse.activeCourseId}
+            isLoading={activeCourse.isLoading}
+            hasLoaded={activeCourse.hasLoaded}
+            isSaving={activeCourse.isSaving}
+            error={activeCourse.error}
+            onChange={(courseId) => void activeCourse.selectCourse(courseId)}
+          />
+          <div
+            className="verve-card p-8 text-center text-sm text-muted"
+            role={activeCourse.hasLoaded ? "alert" : "status"}
+          >
+            {!activeCourse.hasLoaded
+              ? activeCourse.isLoading
+                ? "Loading your selected language..."
+                : "Your selected course could not be loaded. Try refreshing the page."
+              : `No conversation practice is available for ${course.language} yet.`}
+          </div>
+        </div>
+      </AppShell>
+    );
+  }
+
   return (
     <AppShell>
       <div className="mx-auto max-w-6xl space-y-8">
@@ -108,13 +164,22 @@ export default function ConversationsPage() {
             Speak through real situations
           </h1>
           <p className="mt-2 max-w-2xl text-sm text-muted">
-            Write or say your own response. The next part of the conversation
+            Write or say your own response in {course.language}. The next part
             unlocks when your reply matches an accepted phrase.
           </p>
         </header>
 
+        <ActiveCourseSwitcher
+          activeCourseId={activeCourse.activeCourseId}
+          isLoading={activeCourse.isLoading}
+          hasLoaded={activeCourse.hasLoaded}
+          isSaving={activeCourse.isSaving}
+          error={activeCourse.error}
+          onChange={(courseId) => void activeCourse.selectCourse(courseId)}
+        />
+
         <div className="grid gap-3 md:grid-cols-3">
-          {conversationScenarios.map((item) => (
+          {scenarios.map((item) => (
             <button
               key={item.id}
               type="button"
@@ -227,7 +292,7 @@ export default function ConversationsPage() {
                   Conversation complete
                 </div>
                 <p className="mt-2 text-sm leading-6 text-muted">
-                  You completed {responses.length} turns in German. Practise
+                  You completed {responses.length} turns in {scenario.language}. Practise
                   again to make your replies feel more natural.
                 </p>
                 <button
@@ -245,7 +310,7 @@ export default function ConversationsPage() {
                   htmlFor="conversation-response"
                   className="mb-2 block text-xs font-bold"
                 >
-                  Your response in German
+                  Your response in {scenario.language}
                 </label>
                 <textarea
                   id="conversation-response"

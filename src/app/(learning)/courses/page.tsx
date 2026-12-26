@@ -15,51 +15,52 @@ import {
 } from "lucide-react";
 
 import { AppShell } from "@/components/layout/app-shell";
-import { germanA1Course } from "@/features/learning/data/german-a1";
-import { courseCatalog } from "@/features/learning/data/course-catalog";
 import {
-  getRegisteredLesson,
-  registeredCourses,
-} from "@/features/learning/data/course-registry";
+  ActiveCourseSwitcher,
+  useActiveCourse,
+} from "@/features/learning/components/active-course-switcher";
+import { getRegisteredLesson } from "@/features/learning/data/course-registry";
 import { useLearningProgress } from "@/features/progress/hooks/use-learning-progress";
 import { getCourseProgress } from "@/features/progress/lib/progress-metrics";
 
 export default function CoursesPage() {
   const shouldReduceMotion = useReducedMotion();
+  const activeCourse = useActiveCourse();
   const { progress, isLoading, isLessonCompleted } =
     useLearningProgress();
 
-  const allLessons = germanA1Course.units.flatMap((unit) => unit.lessons);
+  const course = activeCourse.course;
+  const allLessons = course.units.flatMap((unit) => unit.lessons);
 
   const totalLessons = allLessons.length;
 
   const courseProgressMetric = getCourseProgress(
     progress.completedLessons,
-    germanA1Course.id,
+    course.id,
     totalLessons,
   );
   const completedLessons = courseProgressMetric.completedCount;
   const courseProgress = courseProgressMetric.percentage;
 
   const nextAvailableLesson = allLessons.find((lesson, index) => {
-    if (!getRegisteredLesson(germanA1Course.id, lesson.id)) return false;
-    if (isLessonCompleted(germanA1Course.id, lesson.id)) return false;
+    if (!getRegisteredLesson(course.id, lesson.id)) return false;
+    if (isLessonCompleted(course.id, lesson.id)) return false;
 
     return allLessons
       .slice(0, index)
       .every((previousLesson) =>
-        isLessonCompleted(germanA1Course.id, previousLesson.id),
+        isLessonCompleted(course.id, previousLesson.id),
       );
   });
 
   const latestCompletedLesson = [...allLessons]
     .reverse()
-    .find((lesson) => isLessonCompleted(germanA1Course.id, lesson.id));
+    .find((lesson) => isLessonCompleted(course.id, lesson.id));
 
   const featuredLesson = nextAvailableLesson ?? latestCompletedLesson;
   const featuredLessonHref = featuredLesson
-    ? `/learn/${germanA1Course.id}/${featuredLesson.id}`
-    : `/learn/${germanA1Course.id}/lesson-1`;
+    ? `/learn/${course.id}/${featuredLesson.id}`
+    : `/learn/${course.id}/lesson-1`;
 
   const featuredLessonLabel = nextAvailableLesson
     ? "Continue learning"
@@ -70,27 +71,58 @@ export default function CoursesPage() {
   return (
     <AppShell>
       <div className="mx-auto max-w-[1150px] space-y-8">
-        <motion.div
-          initial={shouldReduceMotion ? false : { opacity: 0, y: 10 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: shouldReduceMotion ? 0 : 0.3 }}
-        >
-          <div className="mb-3 inline-flex items-center gap-2 rounded-full bg-primary/10 px-3 py-1.5 text-xs font-bold text-primary">
-            <GraduationCap size={16} />
-            YOUR COURSES
+        <div className="flex flex-wrap items-end justify-between gap-5">
+          <motion.div
+            initial={shouldReduceMotion ? false : { opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: shouldReduceMotion ? 0 : 0.3 }}
+          >
+            <div className="mb-3 inline-flex items-center gap-2 rounded-full bg-primary/10 px-3 py-1.5 text-xs font-bold text-primary">
+              <GraduationCap size={16} />
+              YOUR COURSES
+            </div>
+
+            <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">
+              {!activeCourse.hasLoaded
+                ? activeCourse.isLoading
+                  ? "Loading your saved course..."
+                  : "Your saved course could not be loaded."
+                : completedLessons === 0
+                  ? `Your ${course.language} adventure starts here`
+                  : "Pick up where you left off"}
+            </h1>
+
+            <p className="mt-2 text-sm text-muted">
+              Explore your learning path and continue building your skills.
+            </p>
+          </motion.div>
+          <div className="flex flex-wrap items-end gap-3">
+            <ActiveCourseSwitcher
+              activeCourseId={activeCourse.activeCourseId}
+              isLoading={activeCourse.isLoading}
+              hasLoaded={activeCourse.hasLoaded}
+              isSaving={activeCourse.isSaving}
+              error={activeCourse.error}
+              onChange={(courseId) => void activeCourse.selectCourse(courseId)}
+            />
+            <Link
+              href="/placement-test"
+              className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-primary/20 px-3 py-2 text-xs font-bold text-primary transition hover:bg-primary/5"
+            >
+              Find my level
+              <ArrowRight size={14} />
+            </Link>
           </div>
+        </div>
 
-          <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">
-            {completedLessons === 0
-              ? "Your German adventure starts here"
-              : "Pick up where you left off"}
-          </h1>
-
-          <p className="mt-2 text-sm text-muted">
-            Explore your learning path and continue building your skills.
-          </p>
-        </motion.div>
-
+        {!activeCourse.hasLoaded ? (
+          <div className="verve-card p-8 text-center text-sm text-muted" role="status">
+            {activeCourse.isLoading
+              ? "Loading your course and saved progress..."
+              : "Your saved course could not be loaded. Try refreshing the page."}
+          </div>
+        ) : (
+          <>
         <section className="overflow-hidden rounded-3xl border border-border bg-surface">
           <motion.div
             initial={shouldReduceMotion ? false : { opacity: 0, y: 12 }}
@@ -110,10 +142,10 @@ export default function CoursesPage() {
 
             <div className="relative z-10">
               <div className="flex flex-wrap items-center gap-3">
-                <span className="text-4xl">{germanA1Course.flag}</span>
+                <span className="text-4xl">{course.flag}</span>
 
                 <span className="rounded-full bg-white/10 px-3 py-1.5 text-xs font-bold text-emerald-100">
-                  CEFR {germanA1Course.level}
+                  CEFR {course.level}
                 </span>
 
                 <span className="rounded-full bg-emerald-400/15 px-3 py-1.5 text-xs font-bold text-emerald-200">
@@ -122,11 +154,11 @@ export default function CoursesPage() {
               </div>
 
               <h2 className="mt-6 text-2xl font-bold sm:text-3xl">
-                {germanA1Course.title}
+                {course.title}
               </h2>
 
               <p className="mt-3 max-w-xl text-sm leading-6 text-emerald-100/80">
-                {germanA1Course.description}
+                {course.description}
               </p>
 
               <div className="mt-7 flex flex-wrap gap-5 text-xs text-emerald-100">
@@ -137,12 +169,12 @@ export default function CoursesPage() {
 
                 <span className="flex items-center gap-2">
                   <GraduationCap size={15} />
-                  {germanA1Course.units.length} units
+                  {course.units.length} units
                 </span>
 
                 <span className="flex items-center gap-2">
                   <Sparkles size={15} />
-                  Beginner friendly
+                  {course.language} · beginner
                 </span>
               </div>
 
@@ -172,7 +204,7 @@ export default function CoursesPage() {
                 <div
                   className="mt-2 h-2 overflow-hidden rounded-full bg-white/15"
                   role="progressbar"
-                  aria-label="German A1 course progress"
+                  aria-label={`${course.language} ${course.level} course progress`}
                   aria-valuemin={0}
                   aria-valuemax={100}
                   aria-valuenow={isLoading ? 0 : courseProgress}
@@ -189,10 +221,10 @@ export default function CoursesPage() {
           </motion.div>
 
           <div className="grid grid-cols-2 divide-x divide-border sm:grid-cols-4">
-            <CourseMetric label="Course level" value="A1 Beginner" />
+            <CourseMetric label="Course level" value={`${course.level} Beginner`} />
             <CourseMetric
               label="Units"
-              value={String(germanA1Course.units.length)}
+              value={String(course.units.length)}
             />
             <CourseMetric
               label="Lessons completed"
@@ -205,104 +237,19 @@ export default function CoursesPage() {
         </section>
 
         <section className="space-y-5">
-          <div className="flex flex-wrap items-end justify-between gap-3">
-            <div>
-              <h2 className="text-lg font-bold">Explore more courses</h2>
-              <p className="mt-1 text-sm text-muted">
-                Move from A1 to C2 or begin another language.
-              </p>
-            </div>
-            <Link
-              href="/placement-test"
-              className="inline-flex items-center gap-2 rounded-lg border border-primary/20 px-3 py-2 text-xs font-bold text-primary transition hover:bg-primary/5"
-            >
-              Find my level
-              <ArrowRight size={14} />
-            </Link>
-          </div>
-
-          <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-            {courseCatalog.map((course) => {
-              const registeredCourse = registeredCourses[course.id];
-              const registeredLessons =
-                registeredCourse?.curriculum.units.flatMap((unit) => unit.lessons) ?? [];
-              const isCourseActive = Boolean(registeredCourse);
-              const courseHref = registeredLessons[0]
-                ? `/learn/${course.id}/${registeredLessons[0].id}`
-                : "/courses";
-
-              return (
-              <motion.article
-                key={course.id}
-                id={course.id}
-                whileHover={shouldReduceMotion ? undefined : { y: -3 }}
-                className="verve-card overflow-hidden"
-              >
-                <div
-                  className="h-1.5"
-                  style={{ backgroundColor: course.accent }}
-                />
-                <div className="p-5">
-                  <div className="flex items-start justify-between gap-3">
-                    <div className="text-3xl" aria-label={course.language}>
-                      {course.flag}
-                    </div>
-                    <div className="flex items-center gap-2">
-                      {isCourseActive && (
-                        <span className="rounded-full bg-primary/10 px-2 py-1 text-[10px] font-bold text-primary">
-                          ACTIVE
-                        </span>
-                      )}
-                      <span className="rounded-full bg-background px-2 py-1 text-[10px] font-bold">
-                        CEFR {course.level}
-                      </span>
-                    </div>
-                  </div>
-                  <p className="mt-5 text-[10px] font-bold tracking-widest text-muted">
-                    {course.language.toUpperCase()}
-                  </p>
-                  <h3 className="mt-1 font-bold">{course.title}</h3>
-                  <p className="mt-2 min-h-10 text-xs leading-5 text-muted">
-                    {course.description}
-                  </p>
-                  <div className="mt-5 flex items-center justify-between">
-                    <span className="text-xs text-muted">
-                      {registeredCourse ? registeredLessons.length : course.lessonCount} lessons
-                    </span>
-                    {isCourseActive ? (
-                      <Link
-                        href={courseHref}
-                        className="inline-flex items-center gap-1.5 rounded-lg bg-primary px-3 py-2 text-xs font-bold text-white"
-                      >
-                        Continue
-                        <ArrowRight size={13} />
-                      </Link>
-                    ) : (
-                      <span className="inline-flex items-center gap-1.5 rounded-lg bg-background px-3 py-2 text-[10px] font-bold text-muted">
-                        <Lock size={12} />
-                        Coming soon
-                      </span>
-                    )}
-                  </div>
-                </div>
-              </motion.article>
-              );
-            })}
-          </div>
-        </section>
-
-        <section className="space-y-5">
           <div>
-            <h2 className="text-lg font-bold">Your learning path</h2>
+            <h2 className="text-lg font-bold">
+              {course.language} {course.level} learning path
+            </h2>
             <p className="mt-1 text-sm text-muted">
               Complete each lesson to unlock the next one.
             </p>
           </div>
 
           <div className="space-y-4">
-            {germanA1Course.units.map((unit, index) => {
+            {course.units.map((unit, index) => {
               const unitCompleted = unit.lessons.filter((lesson) =>
-                isLessonCompleted(germanA1Course.id, lesson.id),
+                isLessonCompleted(course.id, lesson.id),
               ).length;
 
               return (
@@ -352,12 +299,12 @@ export default function CoursesPage() {
                   <div className="border-t border-border">
                     {unit.lessons.map((lesson) => {
                       const isCompleted = isLessonCompleted(
-                        germanA1Course.id,
+                        course.id,
                         lesson.id,
                       );
 
                       const isImplemented = Boolean(
-                        getRegisteredLesson(germanA1Course.id, lesson.id),
+                        getRegisteredLesson(course.id, lesson.id),
                       );
 
                       const globalIndex = allLessons.findIndex(
@@ -368,7 +315,7 @@ export default function CoursesPage() {
                         .slice(0, globalIndex)
                         .every((previousLesson) =>
                           isLessonCompleted(
-                            germanA1Course.id,
+                            course.id,
                             previousLesson.id,
                           ),
                         );
@@ -429,7 +376,7 @@ export default function CoursesPage() {
                             </span>
                           ) : isCompleted ? (
                             <Link
-                              href={`/learn/${germanA1Course.id}/${lesson.id}`}
+                              href={`/learn/${course.id}/${lesson.id}`}
                               className="flex shrink-0 items-center gap-1.5 rounded-lg bg-primary/10 px-3 py-2 text-xs font-bold text-primary transition hover:bg-primary/20"
                             >
                               Review
@@ -437,7 +384,7 @@ export default function CoursesPage() {
                             </Link>
                           ) : isAvailable ? (
                             <Link
-                              href={`/learn/${germanA1Course.id}/${lesson.id}`}
+                              href={`/learn/${course.id}/${lesson.id}`}
                               className="flex shrink-0 items-center gap-1.5 rounded-lg bg-primary px-3 py-2 text-xs font-bold text-white transition hover:bg-primary/90"
                             >
                               Start
@@ -481,9 +428,11 @@ export default function CoursesPage() {
           <p className="mt-1 text-xs text-muted">
             {completedLessons > 0
               ? `You've completed ${completedLessons} lesson${completedLessons === 1 ? "" : "s"}. Keep it up!`
-              : "Your German learning journey starts with the first lesson."}
+              : `Your ${course.language} learning journey starts with the first lesson.`}
           </p>
         </motion.div>
+          </>
+        )}
       </div>
     </AppShell>
   );

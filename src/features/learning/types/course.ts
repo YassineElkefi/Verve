@@ -19,6 +19,7 @@ export interface CourseUnit {
 export interface CourseCurriculum {
   id: string;
   language: string;
+  languageCode: string;
   flag: string;
   level: CefrLevel;
   title: string;

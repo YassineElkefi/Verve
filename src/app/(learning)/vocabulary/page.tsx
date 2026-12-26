@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { motion, useReducedMotion } from "framer-motion";
 import {
   Brain,
@@ -15,37 +15,51 @@ import {
 } from "lucide-react";
 
 import { AppShell } from "@/components/layout/app-shell";
-import { germanA1Vocabulary } from "@/features/vocabulary/data/german-a1-vocabulary";
+import {
+  ActiveCourseSwitcher,
+  useActiveCourse,
+} from "@/features/learning/components/active-course-switcher";
 import { useVocabularyReview } from "@/features/vocabulary/hooks/use-vocabulary-review";
-import { useGermanSpeech } from "@/features/learning/hooks/use-german-speech";
-
-const categories = [
-  { id: "all", label: "All words" },
-  { id: "greetings", label: "Greetings" },
-  { id: "introductions", label: "Introductions" },
-  { id: "languages", label: "Languages" },
-  { id: "nationality", label: "Nationality" },
-  { id: "pronouns", label: "Pronouns" },
-  { id: "numbers", label: "Numbers" },
-  { id: "family", label: "Family" },
-  { id: "food", label: "Food" },
-  { id: "travel", label: "Travel" },
-  { id: "daily-life", label: "Daily life" },
-  { id: "alphabet", label: "Alphabet" },
-];
+import { useLanguageSpeech } from "@/features/learning/hooks/use-german-speech";
 
 export default function VocabularyPage() {
+  const activeCourse = useActiveCourse();
+  const course = activeCourse.course;
   const [search, setSearch] = useState("");
   const [selectedCategory, setSelectedCategory] = useState("all");
   const shouldReduceMotion = useReducedMotion();
-  const { speak, isSupported, isSpeaking } = useGermanSpeech();
+  const { speak, isSupported, isSpeaking } = useLanguageSpeech(
+    course.languageCode,
+  );
 
   const {
+    courseVocabulary,
     unlockedVocabulary,
     getMasteryStatus,
     masteryStats,
     isLoading,
-  } = useVocabularyReview();
+  } = useVocabularyReview(activeCourse.activeCourseId);
+
+  const categories = useMemo(
+    () => [
+      { id: "all", label: "All words" },
+      ...Array.from(new Set(courseVocabulary.map((item) => item.category)))
+        .sort()
+        .map((category) => ({
+          id: category,
+          label: category
+            .split("-")
+            .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
+            .join(" "),
+        })),
+    ],
+    [courseVocabulary],
+  );
+
+  useEffect(() => {
+    setSearch("");
+    setSelectedCategory("all");
+  }, [activeCourse.activeCourseId]);
 
   const unlockedIds = useMemo(
     () => new Set(unlockedVocabulary.map((item) => item.id)),
@@ -55,11 +69,11 @@ export default function VocabularyPage() {
   const filteredVocabulary = useMemo(() => {
     const query = search.trim().toLowerCase();
 
-    return germanA1Vocabulary.filter((item) => {
+    return courseVocabulary.filter((item) => {
       const matchesSearch =
         !query ||
-        item.german.toLowerCase().includes(query) ||
-        item.english.toLowerCase().includes(query);
+        item.term.toLocaleLowerCase(course.languageCode).includes(query) ||
+        item.translation.toLocaleLowerCase().includes(query);
 
       const matchesCategory =
         selectedCategory === "all" ||
@@ -67,20 +81,51 @@ export default function VocabularyPage() {
 
       return matchesSearch && matchesCategory;
     });
-  }, [search, selectedCategory]);
+  }, [course.languageCode, courseVocabulary, search, selectedCategory]);
 
-  const unlockedProgress = germanA1Vocabulary.length
+  const unlockedProgress = courseVocabulary.length
     ? Math.round(
-        (unlockedVocabulary.length / germanA1Vocabulary.length) * 100
+        (unlockedVocabulary.length / courseVocabulary.length) * 100
       )
     : 0;
   const categoryCount = new Set(
-    germanA1Vocabulary.map((item) => item.category)
+    courseVocabulary.map((item) => item.category)
   ).size;
+
+  if (!activeCourse.hasLoaded) {
+    return (
+      <AppShell>
+        <div className="mx-auto max-w-6xl space-y-6">
+          <ActiveCourseSwitcher
+            activeCourseId={activeCourse.activeCourseId}
+            isLoading={activeCourse.isLoading}
+            hasLoaded={activeCourse.hasLoaded}
+            isSaving={activeCourse.isSaving}
+            error={activeCourse.error}
+            onChange={(courseId) => void activeCourse.selectCourse(courseId)}
+          />
+          <div className="verve-card p-8 text-center text-sm text-muted" role="status">
+            {activeCourse.isLoading
+              ? "Loading your selected language..."
+              : "Your selected course could not be loaded. Try refreshing the page."}
+          </div>
+        </div>
+      </AppShell>
+    );
+  }
 
   return (
     <AppShell>
       <div className="mx-auto max-w-6xl space-y-8">
+        <ActiveCourseSwitcher
+          activeCourseId={activeCourse.activeCourseId}
+          isLoading={activeCourse.isLoading}
+          hasLoaded={activeCourse.hasLoaded}
+          isSaving={activeCourse.isSaving}
+          error={activeCourse.error}
+          onChange={(courseId) => void activeCourse.selectCourse(courseId)}
+        />
+
         <motion.section
           initial={shouldReduceMotion ? false : { opacity: 0, y: 14 }}
           animate={{ opacity: 1, y: 0 }}
@@ -105,12 +150,12 @@ export default function VocabularyPage() {
                 YOUR WORD GARDEN
               </div>
               <h1 className="text-3xl font-extrabold leading-tight tracking-tight sm:text-4xl">
-                Your German is
+                Your {course.language} is
                 <br className="hidden sm:block" /> growing, one word at a time.
               </h1>
               <p className="mt-3 max-w-lg text-sm leading-6 text-emerald-100/80 sm:text-base">
                 Every new word is a little win. Explore your collection and
-                watch your language skills bloom.
+                watch your {course.language} skills bloom.
               </p>
             </div>
 
@@ -145,7 +190,7 @@ export default function VocabularyPage() {
               <p className="mt-3 text-xs text-emerald-100/75">
                 {isLoading
                   ? "Gathering your words..."
-                  : `${unlockedVocabulary.length} of ${germanA1Vocabulary.length} words in your collection`}
+                  : `${unlockedVocabulary.length} of ${courseVocabulary.length} words in your collection`}
               </p>
             </div>
           </div>
@@ -233,8 +278,8 @@ export default function VocabularyPage() {
               type="search"
               value={search}
               onChange={(event) => setSearch(event.target.value)}
-              placeholder="Search German or English..."
-              aria-label="Search German or English vocabulary"
+              placeholder={`Search ${course.language} words or translations...`}
+              aria-label={`Search ${course.language} vocabulary or translations`}
               className="w-full rounded-2xl border border-border bg-surface py-3.5 pl-11 pr-4 text-sm outline-none transition focus:border-primary focus:ring-4 focus:ring-primary/10"
             />
           </div>
@@ -306,10 +351,10 @@ export default function VocabularyPage() {
                     <div className="flex items-start justify-between gap-4">
                       <div>
                         <h3 className="text-xl font-semibold">
-                          {item.german}
+                          {item.term}
                         </h3>
                         <p className="mt-1 text-muted">
-                          {item.english}
+                          {item.translation}
                         </p>
                       </div>
 
@@ -317,7 +362,7 @@ export default function VocabularyPage() {
                         <motion.button
                           type="button"
                           disabled={!isUnlocked || !isSupported}
-                          onClick={() => speak(item.german)}
+                          onClick={() => speak(item.term)}
                           whileHover={
                             shouldReduceMotion ? undefined : { scale: 1.08 }
                           }
@@ -326,15 +371,15 @@ export default function VocabularyPage() {
                           }
                           aria-label={
                             isUnlocked
-                              ? `Listen to ${item.german}`
-                              : `${item.german} is locked`
+                              ? `Listen to ${item.term}`
+                              : `${item.term} is locked`
                           }
                           title={
                             !isUnlocked
                               ? "Unlock this word to hear its pronunciation"
                               : isSupported
-                                ? "Listen in German"
-                                : "German audio is not supported by this browser"
+                                ? `Listen in ${course.language}`
+                                : `${course.language} audio is not supported by this browser`
                           }
                           className="rounded-xl border border-border p-2 text-primary transition hover:bg-primary/10 disabled:cursor-not-allowed disabled:text-muted disabled:opacity-50"
                         >
@@ -398,7 +443,7 @@ export default function VocabularyPage() {
               <p className="mx-auto mt-2 max-w-sm text-sm text-muted">
                 {search || selectedCategory !== "all"
                   ? "Try another search or topic, or clear your filters to see the full collection."
-                  : "Finish a lesson to add new German words to your collection."}
+                  : `Finish a ${course.language} lesson to add new words to your collection.`}
               </p>
               {(search || selectedCategory !== "all") && (
                 <button

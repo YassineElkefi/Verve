@@ -12,7 +12,7 @@ import {
 import { useLearningProgress } from "@/features/progress/hooks/use-learning-progress";
 import { progressRepository } from "@/features/progress/lib/progress-repository";
 
-import { germanA1Vocabulary } from "../data/german-a1-vocabulary";
+import { getRegisteredVocabulary } from "@/features/learning/data/course-registry";
 import { reviewRepository } from "../lib/review-repository";
 import {
   getUnlockedVocabulary,
@@ -43,7 +43,7 @@ function getServerTime() {
   return 0;
 }
 
-export function useVocabularyReview() {
+export function useVocabularyReview(courseId = "german-a1") {
   const [reviews, setReviews] = useState<VocabularyReviewMap>({});
   const reviewsRef = useRef<VocabularyReviewMap>(reviews);
   const now = useSyncExternalStore(
@@ -58,8 +58,10 @@ export function useVocabularyReview() {
   useEffect(() => {
     if (!now) return;
     let cancelled = false;
+    setIsReviewsLoading(true);
+    setError(null);
     reviewRepository
-      .load(now)
+      .load(courseId, now)
       .then((result) => {
         if (cancelled) return;
         reviewsRef.current = result.reviews;
@@ -81,10 +83,14 @@ export function useVocabularyReview() {
     return () => {
       cancelled = true;
     };
-  }, [now]);
+  }, [courseId, now]);
 
   const { progress, isLoading: isProgressLoading } =
     useLearningProgress();
+  const courseVocabulary = useMemo(
+    () => getRegisteredVocabulary(courseId),
+    [courseId],
+  );
 
   const unlockedVocabulary = useMemo(() => {
     const completedLessonIds = new Set(
@@ -93,8 +99,8 @@ export function useVocabularyReview() {
       )
     );
 
-    return getUnlockedVocabulary(germanA1Vocabulary, completedLessonIds);
-  }, [progress.completedLessons]);
+    return getUnlockedVocabulary(courseVocabulary, completedLessonIds);
+  }, [courseVocabulary, progress.completedLessons]);
 
   const dueVocabulary = useMemo(() => {
     return unlockedVocabulary.filter((item) => {
@@ -182,6 +188,7 @@ export function useVocabularyReview() {
 
   return {
     reviews,
+    courseVocabulary,
     unlockedVocabulary,
     dueVocabulary,
     isLoading: isProgressLoading || isReviewsLoading,

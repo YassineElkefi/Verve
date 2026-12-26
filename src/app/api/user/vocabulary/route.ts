@@ -1,14 +1,19 @@
 import { ObjectId } from "mongodb";
 import type { VocabularyReview } from "@/features/vocabulary/types/review";
 import { calculateNextReview } from "@/features/vocabulary/lib/review-scheduling";
-import { germanA1Vocabulary } from "@/features/vocabulary/data/german-a1-vocabulary";
 import { getUnlockedVocabulary } from "@/features/vocabulary/lib/review-metrics";
+import {
+  getAllRegisteredVocabulary,
+  getRegisteredCourse,
+  getRegisteredVocabulary,
+} from "@/features/learning/data/course-registry";
 import { getAuthenticatedUser } from "@/lib/server/auth";
 import { readJsonObject, serverError } from "@/lib/server/api";
 import { getDatabase } from "@/lib/server/mongodb";
 import type { LearningActivity } from "@/features/progress/types/progress";
 
 const ratings = new Set(["again", "hard", "good", "easy"]);
+const registeredVocabulary = getAllRegisteredVocabulary();
 
 function getReviewDayRange(url: URL): { start: string; end: string } | null {
   const start = url.searchParams.get("start");
@@ -33,6 +38,14 @@ export async function GET(request: Request) {
     if (!day) {
       return Response.json({ error: "Review date range is invalid." }, { status: 400 });
     }
+    const courseId = new URL(request.url).searchParams.get("courseId") ?? "german-a1";
+    const course = getRegisteredCourse(courseId);
+    if (!course) {
+      return Response.json({ error: "The selected vocabulary course is invalid." }, { status: 400 });
+    }
+    const courseVocabularyIds = getRegisteredVocabulary(courseId).map(
+      ({ id }) => id,
+    );
 
     const database = await getDatabase();
     const userId = new ObjectId(user.id);
@@ -44,6 +57,7 @@ export async function GET(request: Request) {
       database.collection("learning_activities").countDocuments({
         userId,
         type: "vocabulary_reviewed",
+        vocabularyId: { $in: courseVocabularyIds },
         occurredAt: { $gte: day.start, $lt: day.end },
       }),
     ]);
@@ -69,7 +83,7 @@ export async function POST(request: Request) {
     const eventId = typeof body?.eventId === "string" ? body.eventId : "";
     const day = getReviewDayRange(new URL(request.url));
     if (
-      !germanA1Vocabulary.some(({ id }) => id === vocabularyId) ||
+      !registeredVocabulary.some(({ id }) => id === vocabularyId) ||
       !ratings.has(String(rating)) ||
       eventId.length < 1 ||
       eventId.length > 100 ||
@@ -77,6 +91,15 @@ export async function POST(request: Request) {
     ) {
       return Response.json({ error: "Vocabulary review details are invalid." }, { status: 400 });
     }
+    const vocabulary = registeredVocabulary.find(
+      ({ id }) => id === vocabularyId,
+    );
+    if (!vocabulary) {
+      return Response.json({ error: "The vocabulary item is not registered." }, { status: 400 });
+    }
+    const courseVocabularyIds = getRegisteredVocabulary(vocabulary.courseId).map(
+      ({ id }) => id,
+    );
 
     const database = await getDatabase();
     const userId = new ObjectId(user.id);
@@ -90,9 +113,7 @@ export async function POST(request: Request) {
       completions.map(({ courseId, lessonId }) => `${courseId}:${lessonId}`),
     );
     if (
-      !getUnlockedVocabulary(germanA1Vocabulary, completedLessonIds).some(
-        ({ id }) => id === vocabularyId,
-      )
+      !getUnlockedVocabulary([vocabulary], completedLessonIds).length
     ) {
       return Response.json({ error: "Complete the lesson to unlock this word." }, { status: 403 });
     }
@@ -154,6 +175,7 @@ export async function POST(request: Request) {
     const reviewedToday = await activities.countDocuments({
       userId,
       type: "vocabulary_reviewed",
+      vocabularyId: { $in: courseVocabularyIds },
       occurredAt: { $gte: day.start, $lt: day.end },
     });
     return Response.json({ review, activity, reviewedToday });

@@ -34,7 +34,10 @@ export default async function LessonPage({
   return (
     <AppShell>
       <LessonAccessGuard courseId={courseId} lessonId={lessonId}>
-        <LessonPlayer lesson={lesson} />
+        <LessonPlayer
+          lesson={lesson}
+          languageName={course.curriculum.language}
+        />
       </LessonAccessGuard>
     </AppShell>
   );

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import {
   ArrowRight,
@@ -14,8 +14,12 @@ import {
 import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
 
 import { AppShell } from "@/components/layout/app-shell";
+import {
+  ActiveCourseSwitcher,
+  useActiveCourse,
+} from "@/features/learning/components/active-course-switcher";
 import { useVocabularyReview } from "@/features/vocabulary/hooks/use-vocabulary-review";
-import { useGermanSpeech } from "@/features/learning/hooks/use-german-speech";
+import { useLanguageSpeech } from "@/features/learning/hooks/use-german-speech";
 import type { ReviewRating } from "@/features/vocabulary/types/review";
 
 const ratings: {
@@ -51,6 +55,8 @@ const ratings: {
 ];
 
 function RevisionContent() {
+  const activeCourse = useActiveCourse();
+  const course = activeCourse.course;
   const shouldReduceMotion = useReducedMotion();
   const {
     dueVocabulary,
@@ -60,13 +66,21 @@ function RevisionContent() {
     totalVocabulary,
     reviewedVocabulary,
     reviewedToday,
-  } = useVocabularyReview();
-  const { speak, stop, isSupported, isSpeaking } =
-    useGermanSpeech();
+  } = useVocabularyReview(activeCourse.activeCourseId);
+  const { speak, stop, isSupported, isSpeaking } = useLanguageSpeech(
+    course.languageCode,
+  );
 
   const [showAnswer, setShowAnswer] = useState(false);
   const [sessionReviewed, setSessionReviewed] = useState(0);
   const [sessionTotal, setSessionTotal] = useState<number | null>(null);
+
+  useEffect(() => {
+    stop();
+    setShowAnswer(false);
+    setSessionReviewed(0);
+    setSessionTotal(null);
+  }, [activeCourse.activeCourseId, stop]);
 
   const currentCard = dueVocabulary[0];
 
@@ -82,10 +96,24 @@ function RevisionContent() {
     setShowAnswer(false);
   }
 
-  if (isLoading) {
+  if (!activeCourse.hasLoaded || isLoading) {
     return (
-      <div className="flex min-h-[60vh] items-center justify-center">
-        <div className="h-8 w-8 animate-spin rounded-full border-2 border-primary border-t-transparent" />
+      <div className="mx-auto max-w-3xl space-y-6">
+        <ActiveCourseSwitcher
+          activeCourseId={activeCourse.activeCourseId}
+          isLoading={activeCourse.isLoading}
+          hasLoaded={activeCourse.hasLoaded}
+          isSaving={activeCourse.isSaving}
+          error={activeCourse.error}
+          onChange={(courseId) => void activeCourse.selectCourse(courseId)}
+        />
+        <div className="verve-card p-8 text-center text-sm text-muted" role="status">
+          {activeCourse.hasLoaded
+            ? "Loading your vocabulary..."
+            : activeCourse.isLoading
+              ? "Loading your selected language..."
+              : "Your selected course could not be loaded. Try refreshing the page."}
+        </div>
       </div>
     );
   }
@@ -121,6 +149,15 @@ function RevisionContent() {
               A few quick reviews make your new words stick.
             </p>
           </div>
+
+          <ActiveCourseSwitcher
+            activeCourseId={activeCourse.activeCourseId}
+            isLoading={activeCourse.isLoading}
+            hasLoaded={activeCourse.hasLoaded}
+            isSaving={activeCourse.isSaving}
+            error={activeCourse.error}
+            onChange={(courseId) => void activeCourse.selectCourse(courseId)}
+          />
 
           <div className="flex items-center gap-3 rounded-2xl border border-amber-500/15 bg-gradient-to-r from-amber-500/10 to-primary/5 px-4 py-3">
             <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-amber-500/15 text-amber-600 dark:text-amber-300">
@@ -200,7 +237,7 @@ function RevisionContent() {
             >
               <div className="mb-10 flex items-center justify-between">
                 <span className="rounded-full bg-primary/10 px-3 py-1 text-xs font-semibold text-primary">
-                  German · A1
+                  {course.language} · {course.level}
                 </span>
                 <span className="text-xs capitalize text-muted">
                   {currentCard.category.replace("-", " ")}
@@ -213,7 +250,7 @@ function RevisionContent() {
                 </p>
 
                 <h2 className="mt-8 text-4xl font-bold tracking-tight sm:text-5xl">
-                  {currentCard.german}
+                  {currentCard.term}
                 </h2>
 
                 <div className="mt-4 flex items-center justify-center gap-2">
@@ -223,14 +260,14 @@ function RevisionContent() {
                   <motion.button
                     type="button"
                     disabled={!isSupported}
-                    onClick={() => speak(currentCard.german)}
+                    onClick={() => speak(currentCard.term)}
                     whileHover={shouldReduceMotion ? undefined : { scale: 1.08 }}
                     whileTap={shouldReduceMotion ? undefined : { scale: 0.92 }}
-                    aria-label={`Listen to ${currentCard.german}`}
+                    aria-label={`Listen to ${currentCard.term}`}
                     title={
                       isSupported
-                        ? "Listen in German"
-                        : "German audio is not supported by this browser"
+                        ? `Listen in ${course.language}`
+                        : `${course.language} audio is not supported by this browser`
                     }
                     className="flex h-9 w-9 items-center justify-center rounded-full border border-border text-primary transition hover:bg-primary/10 disabled:cursor-not-allowed disabled:opacity-40"
                   >
@@ -248,7 +285,7 @@ function RevisionContent() {
                     className="mt-8 border-t border-border pt-6"
                   >
                     <p className="text-2xl font-semibold text-primary">
-                      {currentCard.english}
+                      {currentCard.translation}
                     </p>
 
                     <p className="mt-5 text-sm text-muted">
@@ -326,7 +363,7 @@ function RevisionContent() {
           <p className="mx-auto mt-3 max-w-md text-muted">
             {totalVocabulary > 0
               ? "You've reviewed every vocabulary item currently due. New cards will appear here as you continue learning."
-              : "Finish your first lesson to unlock vocabulary cards for review."}
+              : `Finish your first ${course.language} lesson to unlock vocabulary cards for review.`}
           </p>
 
           <div className="mt-8 flex flex-wrap justify-center gap-3">

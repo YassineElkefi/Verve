@@ -1,8 +1,15 @@
 import { motion, useReducedMotion } from "framer-motion";
 import { Sparkles } from "lucide-react";
 import { useUserPreferences } from "@/features/settings/hooks/use-user-preferences";
+import type { CourseCurriculum } from "@/features/learning/types/course";
 
-export function DashboardWelcome() {
+export function DashboardWelcome({
+  course,
+  isCourseLoading,
+}: {
+  course: CourseCurriculum;
+  isCourseLoading: boolean;
+}) {
   const shouldReduceMotion = useReducedMotion();
   const { preferences } = useUserPreferences();
 
@@ -23,7 +30,9 @@ export function DashboardWelcome() {
         </motion.div>
 
         <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">
-          Ready to grow your German, {preferences.displayName}?
+          {isCourseLoading
+            ? `Welcome back, ${preferences.displayName}.`
+            : `Ready to grow your ${course.language}, ${preferences.displayName}?`}
         </h1>
 
         <p className="mt-2 text-sm text-muted">
@@ -31,19 +40,21 @@ export function DashboardWelcome() {
         </p>
       </div>
 
-      <motion.div
-        whileHover={shouldReduceMotion ? undefined : { y: -3, rotate: -1 }}
-        className="flex w-fit items-center gap-3 rounded-2xl border border-border bg-surface px-4 py-3 shadow-sm"
-      >
-        <span className="text-3xl">🇩🇪</span>
-        <div>
-          <p className="text-sm font-bold">German</p>
-          <p className="text-xs text-muted">Beginner · A1</p>
-        </div>
-        <div className="ml-2 rounded-full bg-primary/10 px-2.5 py-1 text-[10px] font-bold text-primary">
-          ACTIVE
-        </div>
-      </motion.div>
+      {!isCourseLoading && (
+        <motion.div
+          whileHover={shouldReduceMotion ? undefined : { y: -3, rotate: -1 }}
+          className="flex w-fit items-center gap-3 rounded-2xl border border-border bg-surface px-4 py-3 shadow-sm"
+        >
+          <span className="text-3xl">{course.flag}</span>
+          <div>
+            <p className="text-sm font-bold">{course.language}</p>
+            <p className="text-xs text-muted">CEFR {course.level}</p>
+          </div>
+          <div className="ml-2 rounded-full bg-primary/10 px-2.5 py-1 text-[10px] font-bold text-primary">
+            ACTIVE
+          </div>
+        </motion.div>
+      )}
     </motion.section>
   );
 }

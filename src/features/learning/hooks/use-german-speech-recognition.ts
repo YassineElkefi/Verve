@@ -84,7 +84,7 @@ function getRecognitionErrorMessage(error: string) {
   }
 }
 
-export function useGermanSpeechRecognition() {
+export function useSpeechRecognition(languageCode: string) {
   const isSupported = useSyncExternalStore(
     subscribeToSpeechRecognitionSupport,
     getSpeechRecognitionSupportSnapshot,
@@ -114,7 +114,7 @@ export function useGermanSpeechRecognition() {
 
     try {
       const recognition = new SpeechRecognition();
-      recognition.lang = "de-DE";
+      recognition.lang = languageCode;
       recognition.interimResults = false;
       recognition.continuous = false;
       recognition.onresult = (event) => {
@@ -149,7 +149,7 @@ export function useGermanSpeechRecognition() {
           : "Could not start speech recognition. Please try again.",
       );
     }
-  }, []);
+  }, [languageCode]);
 
   const stop = useCallback(() => {
     recognitionRef.current?.stop();
@@ -173,4 +173,8 @@ export function useGermanSpeechRecognition() {
     stop,
     reset,
   };
+}
+
+export function useGermanSpeechRecognition() {
+  return useSpeechRecognition("de-DE");
 }

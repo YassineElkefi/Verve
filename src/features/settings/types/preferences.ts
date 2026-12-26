@@ -4,4 +4,5 @@ export interface UserPreferences {
   displayName: string;
   weeklyLessonGoal: number;
   learningFocus: LearningFocus;
+  activeCourseId: string;
 }

@@ -5,7 +5,7 @@ import { Check, Settings2, Target, UserRound } from "lucide-react";
 import { AppShell } from "@/components/layout/app-shell";
 import { useTheme } from "@/providers/theme-provider";
 import { useUserPreferences } from "@/features/settings/hooks/use-user-preferences";
-import type { LearningFocus } from "@/features/settings/types/preferences";
+import type { UserPreferences } from "@/features/settings/types/preferences";
 
 const lessonGoals = [1, 3, 5, 7, 10, 14];
 
@@ -13,11 +13,7 @@ export default function SettingsPage() {
   const { theme, setTheme } = useTheme();
   const { preferences, isLoading, error, savePreferences } =
     useUserPreferences();
-  const [draft, setDraft] = useState<{
-    displayName: string;
-    weeklyLessonGoal: number;
-    learningFocus: LearningFocus;
-  } | null>(null);
+  const [draft, setDraft] = useState<UserPreferences | null>(null);
   const [saved, setSaved] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
 
