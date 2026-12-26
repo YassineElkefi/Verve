@@ -1,6 +1,9 @@
 export type VocabularyCategory =
   | "greetings"
   | "introductions"
+  | "languages"
+  | "nationality"
+  | "pronouns"
   | "numbers"
   | "family"
   | "food"

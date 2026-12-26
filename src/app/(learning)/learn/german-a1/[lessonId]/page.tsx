@@ -2,7 +2,7 @@ import { notFound } from "next/navigation";
 import { AppShell } from "@/components/layout/app-shell";
 import { LessonPlayer } from "@/features/learning/components/lesson-player";
 import { LessonAccessGuard } from "@/features/learning/components/lesson-access-guard";
-import { germanA1Lessons } from "@/features/learning/data/lessons/german-a1-lessons";
+import { germanA1Lessons } from "@/features/learning/data/lessons";
 
 export const instant = false;
 
