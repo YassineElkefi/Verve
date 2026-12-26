@@ -102,27 +102,27 @@ export const germanA1Lesson3 = lesson(
     vocab("lesson-3", "eszett", "ß", "Sharp S", "es-TSET", "Straße", "street", "alphabet"),
   ],
   [
-    { title: "The German alphabet", subtitle: "26 familiar letters", description: "German uses the same 26 basic letters as English, but many letter names sound different. Pay special attention to J, V, W and Z.", example: "J sounds like the English Y, V is called Fau, W is called Veh, and Z is called Tsett." },
+    { title: "The German alphabet", subtitle: "26 familiar letters", description: "German uses the same 26 basic letters as English, but many letter names sound different. Pay special attention to J, V, W and Z.", example: "J is called Jot and sounds like English Y; V is Vau, W is Weh, and Z is Zett." },
     { title: "German vowels", subtitle: "A, E, I, O and U", description: "German vowels have clear, consistent sounds. A is ah, E is eh, I is ee, O is oh and U is oo.", example: "A wie Apfel. I wie Insel. U wie Uhr." },
     { title: "The umlauts: Ä, Ö and Ü", subtitle: "Three special vowel characters", description: "Ä sounds similar to the vowel in bed. For Ö, shape your lips as if saying O while trying to say E. For Ü, shape your lips as if saying U while trying to say EE.", example: "Ä wie Äpfel. Ö wie Österreich. Ü wie über." },
     { title: "The Eszett: ß", subtitle: "The sharp S", description: "The character ß is called Eszett or sharp S. It represents an ss sound and is an important part of German spelling.", example: "Straße means street. The ß sounds like a double S." },
     { title: "Spelling words in German", subtitle: "Buchstabieren", description: "When spelling a word, pronounce each letter separately using its German letter name.", example: "Anna: A – N – N – A." },
   ],
   [
-    { prompt: "How is W pronounced?", options: ["weh", "veh", "fau", "yot"], correct: 1, explanation: "W is called Veh and sounds like English V." },
+    { prompt: "How is W pronounced?", options: ["weh", "veh", "fau", "yot"], correct: 1, explanation: "W is named Weh and sounds like English V." },
     { prompt: "Which letter sounds like English Y?", options: ["J", "V", "Z", "X"], correct: 0, explanation: "German J sounds like English Y." },
     { prompt: "Which characters are umlauts?", options: ["Ä, Ö and Ü", "A, O and U", "Ä, ß and Ü", "Ö, W and Ü"], correct: 0, explanation: "The umlauts are Ä, Ö and Ü." },
     { prompt: 'What does "ß" represent?', options: ["Hard K", "Double S", "Z", "Soft G"], correct: 1, explanation: "Eszett represents an ss sound." },
     { prompt: 'How do you spell "Anna"?', options: ["A – M – M – A", "A – N – N – A", "E – N – N – E", "A – H – H – A"], correct: 1, explanation: "Anna is spelled A – N – N – A." },
     { prompt: "How many basic letters are in the German alphabet?", options: ["24", "26", "29", "30"], correct: 1, explanation: "The German alphabet has 26 basic letters; umlauts and ß are additional characters." },
-    { prompt: "Listen to the spelling. Which letter do you hear?", audioText: "W wie Wasser.", options: ["V", "W", "J", "Z"], correct: 1, explanation: "W is pronounced Veh in German." },
+    { prompt: "Listen to the spelling. Which letter do you hear?", audioText: "W wie Wasser.", options: ["V", "W", "J", "Z"], correct: 1, explanation: "W is named Weh in German." },
   ],
   "J sounds like Y, W like V, Ä/Ö/Ü are umlauts, and ß represents ss.",
   "You now know the German alphabet and special characters.",
   {
     prompt: "Wie heißt der Buchstabe W auf Deutsch?",
-    instruction: "Say that the German letter W is called Veh.",
-    expectedAnswers: ["W heißt Veh.", "Der Buchstabe W heißt Veh."],
+    instruction: "Say that the German letter W is called Weh.",
+    expectedAnswers: ["W heißt Weh.", "Der Buchstabe W heißt Weh."],
   },
 );
 export const germanA1Lesson4 = lesson(

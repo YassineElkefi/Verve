@@ -9,7 +9,7 @@ export const germanA1Lesson16 = lesson(
   [
     vocab("lesson-16", "platz", "der Platz", "the square", "dehr plats", "Der Platz ist groß.", "The square is large.", "places"),
     vocab("lesson-16", "bahnhof", "der Bahnhof", "the train station", "dehr BAHN-hohf", "Der Bahnhof ist hier.", "The train station is here.", "places"),
-    vocab("lesson-16", "apotheke", "die Apotheke", "the pharmacy", "dee ap-oh-TAY-kuh", "Die Apotheke ist links.", "The pharmacy is on the left.", "places"),
+    vocab("lesson-16", "apotheke", "die Apotheke", "the pharmacy", "dee ap-oh-TAY-kuh", "Das ist die Apotheke.", "This is the pharmacy.", "places"),
     vocab("lesson-16", "markt", "der Markt", "the market", "dehr markt", "Wir gehen zum Markt.", "We go to the market.", "places"),
     vocab("lesson-16", "ich-suche", "Ich suche ...", "I am looking for ...", "ikh ZOO-kuh", "Ich suche die Apotheke.", "I am looking for the pharmacy.", "places"),
   ],
@@ -22,8 +22,8 @@ export const germanA1Lesson16 = lesson(
     { prompt: 'What does "der Bahnhof" mean?', options: ["bus stop", "train station", "airport", "city hall"], correct: 1, explanation: "Der Bahnhof is the train station." },
     { prompt: 'How do you ask "Where is the pharmacy"?', options: ["Ich suche Apotheke", "Wo ist die Apotheke?", "Was ist Apotheke?", "Die Apotheke ist wo"], correct: 1, explanation: "Use Wo ist die Apotheke?" },
     { prompt: 'Which article belongs to "Markt"?', options: ["die", "das", "der", "ein"], correct: 2, explanation: "Markt is masculine: der Markt." },
-    { prompt: 'How do you say "I am looking for the market"?', options: ["Ich suche den Markt", "Ich bin Markt", "Ich wohne Markt", "Ich heiße Markt"], correct: 0, explanation: "Ich suche den Markt means I am looking for the market." },
-    { prompt: "Listen to the sentence. Which place is on the left?", audioText: "Die Apotheke ist links.", options: ["The station", "The pharmacy", "The market", "The square"], correct: 1, explanation: "Die Apotheke ist links means The pharmacy is on the left." },
+    { prompt: 'How do you say "I am looking for the pharmacy"?', options: ["Ich suche die Apotheke", "Ich bin Apotheke", "Ich wohne Apotheke", "Ich heiße Apotheke"], correct: 0, explanation: "Ich suche die Apotheke means I am looking for the pharmacy." },
+    { prompt: "Listen to the sentence. Which place is here?", audioText: "Der Bahnhof ist hier.", options: ["The station", "The pharmacy", "The market", "The square"], correct: 0, explanation: "Der Bahnhof ist hier means The train station is here." },
   ],
   "Use Wo ist for location and Ich suche for looking for a place.",
   "You can now recognize important places around town.",
@@ -43,7 +43,7 @@ export const germanA1Lesson17 = lesson(
     vocab("lesson-17", "links", "links", "left", "links", "Links an der Ecke.", "Left at the corner.", "directions"),
     vocab("lesson-17", "rechts", "rechts", "right", "rekhts", "Gehen Sie rechts.", "Go right.", "directions"),
     vocab("lesson-17", "geradeaus", "geradeaus", "straight ahead", "guh-RAH-duh-ows", "Gehen Sie geradeaus.", "Go straight ahead.", "directions"),
-    vocab("lesson-17", "bitte", "Bitte?", "Please?", "BIT-tuh", "Könnten Sie bitte helfen?", "Could you help me, please?", "directions"),
+    vocab("lesson-17", "bitte", "bitte", "please", "BIT-tuh", "Könnten Sie bitte helfen?", "Could you help me, please?", "directions"),
     vocab("lesson-17", "entschuldigung", "Entschuldigung", "Excuse me", "ent-SHUL-di-gung", "Entschuldigung, wo ist der Bahnhof?", "Excuse me, where is the train station?", "directions"),
   ],
   [
@@ -55,7 +55,7 @@ export const germanA1Lesson17 = lesson(
     { prompt: 'What does "links" mean?', options: ["right", "left", "straight", "behind"], correct: 1, explanation: "Links means left." },
     { prompt: 'Which word means "straight ahead"?', options: ["rechts", "links", "geradeaus", "zurück"], correct: 2, explanation: "Geradeaus means straight ahead." },
     { prompt: 'How would you politely ask for help formally?', options: ["Hilfst du!", "Könnten Sie mir helfen?", "Wo ich?", "Gehen Sie ich"], correct: 1, explanation: "Könnten Sie mir helfen? is polite and formal." },
-    { prompt: 'Which phrase means "turn right"?', options: ["Gehen Sie rechts", "Gehen Sie links", "Gehen Sie geradeaus", "Gehen Sie zurück"], correct: 0, explanation: "Gehen Sie rechts means go right." },
+    { prompt: 'Which phrase tells someone to "go right"?', options: ["Gehen Sie rechts", "Gehen Sie links", "Gehen Sie geradeaus", "Gehen Sie zurück"], correct: 0, explanation: "Gehen Sie rechts means Go right." },
     { prompt: 'What does "Entschuldigung" mean?', options: ["Good morning", "Excuse me", "Goodbye", "Thank you"], correct: 1, explanation: "Entschuldigung is used to get attention politely." },
     { prompt: "Listen to the direction. Which way should you go?", audioText: "Gehen Sie rechts.", options: ["Left", "Right", "Straight ahead", "Back"], correct: 1, explanation: "Gehen Sie rechts means Go right." },
   ],
@@ -77,7 +77,8 @@ export const germanA1Lesson18 = lesson(
     vocab("lesson-18", "wasser", "das Wasser", "water", "das VAH-ser", "Ich möchte Wasser.", "I would like water.", "food"),
     vocab("lesson-18", "brot", "das Brot", "bread", "das broht", "Das Brot ist frisch.", "The bread is fresh.", "food"),
     vocab("lesson-18", "kaffee", "der Kaffee", "coffee", "dehr kah-FAY", "Ich trinke Kaffee.", "I drink coffee.", "food"),
-    vocab("lesson-18", "apfel", "der Apfel", "the apple", "dehr AP-fuhl", "Ich esse einen Apfel.", "I eat an apple.", "food"),
+    vocab("lesson-18", "tee", "der Tee", "tea", "dehr tay", "Ich trinke Tee.", "I drink tea.", "food"),
+    vocab("lesson-18", "apfel", "der Apfel", "the apple", "dehr AP-fuhl", "Der Apfel ist frisch.", "The apple is fresh.", "food"),
   ],
   [
     { title: "Food", subtitle: "Essen", description: "Das Brot, der Apfel and similar words name basic foods.", example: "Ich esse Brot und einen Apfel." },
@@ -111,6 +112,7 @@ export const germanA1Lesson19 = lesson(
     vocab("lesson-19", "die-rechnung", "die Rechnung", "the bill", "dee REKH-nung", "Die Rechnung, bitte.", "The bill, please.", "cafe"),
     vocab("lesson-19", "bezahlen", "bezahlen", "to pay", "beh-TSAH-luhn", "Ich möchte bitte bezahlen.", "I would like to pay, please.", "cafe"),
     vocab("lesson-19", "ein", "einen", "a / an (accusative)", "INE-uhn", "Einen Kaffee, bitte.", "A coffee, please.", "cafe"),
+    vocab("lesson-19", "der-tisch", "der Tisch", "the table", "dehr tish", "Ich möchte einen Tisch.", "I would like a table.", "cafe"),
     vocab("lesson-19", "danke", "Danke schön", "Thank you very much", "DAHN-kuh shoen", "Danke schön für die Hilfe.", "Thank you very much for the help.", "greetings"),
   ],
   [
@@ -185,10 +187,10 @@ export const germanA1Lesson20 = lesson(
   "Congratulations! You have completed the A1 German course’s first four units.",
   {
     prompt: "Wie fragst du höflich nach dem Bahnhof?",
-    instruction: "Excuse yourself and ask where the train station is.",
+    instruction: "Greet someone, ask where the train station is, then thank them.",
     expectedAnswers: [
-      "Entschuldigung, wo ist der Bahnhof?",
-      "Entschuldigung, wie komme ich zum Bahnhof?",
+      "Guten Tag! Entschuldigung, wo ist der Bahnhof? Danke schön.",
+      "Hallo! Entschuldigung, wie komme ich zum Bahnhof? Danke schön.",
     ],
   },
 );

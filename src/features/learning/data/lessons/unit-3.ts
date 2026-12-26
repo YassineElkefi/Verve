@@ -7,6 +7,8 @@ export const germanA1Lesson11 = lesson(
     vocab("lesson-11", "die-familie", "die Familie", "the family", "dee fah-MEE-lee-uh", "Das ist meine Familie.", "This is my family.", "family"),
     vocab("lesson-11", "die-mutter", "die Mutter", "the mother", "dee MUT-ter", "Meine Mutter heißt Eva.", "My mother's name is Eva.", "family"),
     vocab("lesson-11", "der-vater", "der Vater", "the father", "dehr FAH-ter", "Das ist mein Vater.", "This is my father.", "family"),
+    vocab("lesson-11", "der-bruder", "der Bruder", "the brother", "dehr BROO-der", "Das ist mein Bruder.", "This is my brother.", "family"),
+    vocab("lesson-11", "die-schwester", "die Schwester", "the sister", "dee SHVES-ter", "Das ist meine Schwester.", "This is my sister.", "family"),
     vocab("lesson-11", "der-freund", "der Freund / die Freundin", "friend", "freynt / froyn-din", "Das ist mein Freund.", "This is my friend.", "people"),
   ],
   [
@@ -38,7 +40,12 @@ export const germanA1Lesson12 = lesson(
   "Learn weekdays and simple ways to say the time.",
   [
     vocab("lesson-12", "montag", "Montag", "Monday", "MON-tahk", "Am Montag habe ich Deutsch.", "On Monday I have German.", "time"),
+    vocab("lesson-12", "dienstag", "Dienstag", "Tuesday", "DEENS-tahk", "Am Dienstag lerne ich Deutsch.", "On Tuesday I study German.", "time"),
     vocab("lesson-12", "mittwoch", "Mittwoch", "Wednesday", "MIT-vokh", "Am Mittwoch arbeite ich.", "On Wednesday I work.", "time"),
+    vocab("lesson-12", "donnerstag", "Donnerstag", "Thursday", "DON-ers-tahk", "Am Donnerstag bin ich zu Hause.", "On Thursday I am at home.", "time"),
+    vocab("lesson-12", "freitag", "Freitag", "Friday", "FRY-tahk", "Am Freitag beginnt das Wochenende.", "On Friday the weekend begins.", "time"),
+    vocab("lesson-12", "samstag", "Samstag", "Saturday", "ZAHMS-tahk", "Am Samstag schlafe ich länger.", "On Saturday I sleep longer.", "time"),
+    vocab("lesson-12", "sonntag", "Sonntag", "Sunday", "ZON-tahk", "Am Sonntag habe ich frei.", "I have the day off on Sunday.", "time"),
     vocab("lesson-12", "uhr", "die Uhr", "o'clock / clock", "dee oor", "Es ist drei Uhr.", "It is three o'clock.", "time"),
     vocab("lesson-12", "am", "am Montag", "on Monday", "am MON-tahk", "Am Montag beginnt der Kurs.", "The course begins on Monday.", "time"),
   ],
@@ -112,7 +119,7 @@ export const germanA1Lesson14 = lesson(
   ],
   [
     { title: "Regular verbs", subtitle: "-n / -en", description: "Many infinitives end in -en; present forms change with the subject.", example: "ich lerne · du lernst · er lernt" },
-    { title: "Irregular stem changes", subtitle: "essen / lesen", description: "Some verbs change in the du and er/sie/es forms.", example: "du isst · er liest" },
+    { title: "Irregular stem changes", subtitle: "essen / lesen", description: "Some verbs change in the du and er/sie/es forms.", example: "ich esse · du isst · er isst; ich lese · du liest · er liest" },
     { title: "Where to go", subtitle: "nach", description: "Nach is often used with places or countries to mean to.", example: "Ich gehe nach Berlin." },
   ],
   [
@@ -163,18 +170,18 @@ export const germanA1Lesson15 = lesson(
     { prompt: 'Which sentence means "I eat bread"?', options: ["Ich lese Brot", "Ich esse Brot", "Ich gehe Brot", "Ich schlafe Brot"], correct: 1, explanation: "Essen means to eat." },
     { prompt: 'How do you say "I learn German"?', options: ["Ich lerne Deutsch", "Ich lese Deutsch", "Ich esse Deutsch", "Ich gehe Deutsch"], correct: 0, explanation: "Ich lerne Deutsch means I learn German." },
     { prompt: 'What does "die Uhr" express?', options: ["a weekday", "a clock time", "a profession", "a family member"], correct: 1, explanation: "Die Uhr is used with clock times." },
-    { prompt: 'Which phrase means "my mother"?', options: ["mein Mutter", "meine Mutter", "mein Vater", "meine Vater"], correct: 1, explanation: "Mutter is feminine, so use meine Mutter." },
+    { prompt: 'Which sentence means "This is my father"?', options: ["Das ist mein Vater", "Das ist meine Vater", "Das ist meine Mutter", "Das ist mein Freunde"], correct: 0, explanation: "Vater is masculine, so use mein Vater." },
     { prompt: "Listen to the phrase. Which day do you hear?", audioText: "Am Mittwoch.", options: ["Monday", "Tuesday", "Wednesday", "Thursday"], correct: 2, explanation: "Mittwoch means Wednesday." },
     { prompt: 'How do you say "I sleep late"?', options: ["Ich schlafe spät", "Ich esse spät", "Ich lerne spät", "Ich gehe spät"], correct: 0, explanation: "Schlafen means to sleep." },
   ],
   "Review mein/meine, am weekdays and subject-verb agreement in routine sentences.",
   "Well done! Unit 3 is complete.",
   {
-    prompt: "Wie stellst du dich kurz vor?",
-    instruction: "Introduce yourself as Mia and say you are 20 years old.",
+    prompt: "Was machst du jeden Tag?",
+    instruction: "Say that you get up at seven every day.",
     expectedAnswers: [
-      "Ich bin Mia und ich bin zwanzig Jahre alt.",
-      "Mein Name ist Mia und ich bin zwanzig Jahre alt.",
+      "Ich stehe jeden Tag um sieben Uhr auf.",
+      "Jeden Tag stehe ich um sieben Uhr auf.",
     ],
   },
 );

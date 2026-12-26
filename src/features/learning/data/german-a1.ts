@@ -39,7 +39,7 @@ export const germanA1Course = {
         {
           id: "lesson-2",
           title: "Wie heißt du? Asking for names",
-          description: "Ask someone's name and introduce other people.",
+          description: "Ask someone's name and introduce yourself.",
           duration: 10,
           type: "lesson",
           status: "available",
@@ -133,7 +133,7 @@ export const germanA1Course = {
         {
           id: "lesson-12",
           title: "Days and time",
-          description: "Talk about days, dates and simple times.",
+          description: "Talk about weekdays and simple times.",
           duration: 15,
           type: "lesson",
           status: "available",
