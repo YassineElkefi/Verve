@@ -9,31 +9,50 @@ import {
   ArrowRight,
   Check,
   CheckCircle2,
+  Eye,
   Lightbulb,
+  Mic,
   RotateCcw,
   Sparkles,
+  Square,
   Volume2,
   X,
 } from "lucide-react";
 
 import { useLearningProgress } from "@/features/progress/hooks/use-learning-progress";
 import { useGermanSpeech } from "@/features/learning/hooks/use-german-speech";
+import { useGermanSpeechRecognition } from "@/features/learning/hooks/use-german-speech-recognition";
 import type { LessonContent } from "@/features/learning/types/lesson-content";
 
-type Stage = "learn" | "understand" | "practice" | "complete";
+type Stage = "learn" | "understand" | "practice" | "speak" | "complete";
 
 interface LessonPlayerProps {
   lesson: LessonContent;
 }
 
-const stages: Stage[] = ["learn", "understand", "practice", "complete"];
+const stages: Stage[] = [
+  "learn",
+  "understand",
+  "practice",
+  "speak",
+  "complete",
+];
 
 const stageLabels: Record<Stage, string> = {
   learn: "Learn",
   understand: "Understand",
   practice: "Practice",
+  speak: "Speak",
   complete: "Complete",
 };
+
+function normalizeSpeech(text: string) {
+  return text
+    .toLocaleLowerCase("de-DE")
+    .replace(/[^\p{L}\p{N}\s]/gu, " ")
+    .trim()
+    .replace(/\s+/g, " ");
+}
 
 export function LessonPlayer({ lesson }: LessonPlayerProps) {
   const shouldReduceMotion = useReducedMotion();
@@ -43,14 +62,31 @@ export function LessonPlayer({ lesson }: LessonPlayerProps) {
   const [selectedAnswer, setSelectedAnswer] = useState<number | null>(null);
   const [checked, setChecked] = useState(false);
   const [answers, setAnswers] = useState<boolean[]>([]);
+  const [showSpeakingAnswer, setShowSpeakingAnswer] = useState(false);
 
   const { completeLesson } = useLearningProgress();
-  const { speak, isSupported, isSpeaking } = useGermanSpeech();
+  const {
+    speak,
+    stop: stopSpeech,
+    isSupported,
+    isSpeaking,
+  } = useGermanSpeech();
+  const {
+    isSupported: isRecognitionSupported,
+    isListening,
+    hasResult,
+    transcript,
+    error: recognitionError,
+    start: startRecognition,
+    stop: stopRecognition,
+    reset: resetRecognition,
+  } = useGermanSpeechRecognition();
 
   const vocabulary = lesson.vocabulary;
   const questions = lesson.questions;
 
   const currentVocabulary = vocabulary[vocabularyIndex];
+  const speakingVocabulary = vocabulary[0];
   const currentQuestion = questions[questionIndex];
   const listeningText = currentQuestion?.audioText;
 
@@ -78,6 +114,13 @@ export function LessonPlayer({ lesson }: LessonPlayerProps) {
       return;
     }
 
+    resetRecognition();
+    setStage("speak");
+  }
+
+  function finishLesson() {
+    stopSpeech();
+    resetRecognition();
     const score = answers.filter(Boolean).length;
 
     completeLesson({
@@ -99,9 +142,22 @@ export function LessonPlayer({ lesson }: LessonPlayerProps) {
   }
 
   function restartLesson() {
+    stopSpeech();
+    resetRecognition();
     setStage("learn");
     setVocabularyIndex(0);
+    setShowSpeakingAnswer(false);
     restartPractice();
+  }
+
+  function handleRecognitionToggle() {
+    if (isListening) {
+      stopRecognition();
+      return;
+    }
+
+    stopSpeech();
+    startRecognition();
   }
 
   if (!currentVocabulary || !currentQuestion) {
@@ -542,11 +598,158 @@ export function LessonPlayer({ lesson }: LessonPlayerProps) {
                   className="flex items-center justify-center gap-2 rounded-xl bg-primary px-6 py-3 text-sm font-bold text-white transition hover:opacity-90"
                 >
                   {questionIndex === questions.length - 1
-                    ? "Finish lesson"
+                    ? "Continue to speaking"
                     : "Next question"}
                   <ArrowRight size={16} />
                 </button>
               )}
+            </div>
+          </motion.section>
+        )}
+
+        {/* SPEAK */}
+        {stage === "speak" && speakingVocabulary && (
+          <motion.section
+            key="speak"
+            initial={shouldReduceMotion ? false : { opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={shouldReduceMotion ? undefined : { opacity: 0, y: -8 }}
+            transition={{ duration: shouldReduceMotion ? 0 : 0.25 }}
+            className="verve-card p-6 sm:p-8"
+          >
+            <span className="text-xs font-bold tracking-wider text-primary">
+              PART 4 · SPEAKING
+            </span>
+
+            <h2 className="mt-2 text-xl font-bold">
+              Your turn to speak German
+            </h2>
+            <p className="mt-2 text-sm leading-6 text-muted">
+              Answer the prompt out loud. Your browser will show a rough
+              transcript, not a pronunciation score.
+            </p>
+            <p className="mt-2 text-xs leading-5 text-muted">
+              Recognition is handled by your browser and may use its speech
+              service. Verve doesn’t store your recording.
+            </p>
+
+            <div className="mt-7 rounded-2xl bg-background p-6 text-center sm:p-8">
+              <p className="text-xs font-semibold uppercase tracking-wider text-muted">
+                German prompt
+              </p>
+              <p className="mt-3 text-xl font-bold">
+                Wie sagt man das auf Deutsch?
+              </p>
+              <p className="mt-2 text-sm text-muted">
+                Say this in German: “{speakingVocabulary.english}”
+              </p>
+              <button
+                type="button"
+                disabled={!isSupported}
+                onClick={() => speak("Wie sagt man das auf Deutsch?")}
+                className="mx-auto mt-4 inline-flex items-center gap-2 rounded-xl border border-border px-4 py-2.5 text-sm font-semibold text-primary transition hover:bg-primary/5 disabled:cursor-not-allowed disabled:opacity-40"
+                title={
+                  isSupported
+                    ? "Listen to the German prompt"
+                    : "Audio playback is unavailable in this browser"
+                }
+              >
+                <Volume2
+                  size={17}
+                  className={isSpeaking ? "animate-pulse" : ""}
+                />
+                Listen to prompt
+              </button>
+            </div>
+
+            {isRecognitionSupported ? (
+              <div className="mt-6 text-center">
+                <button
+                  type="button"
+                  onClick={handleRecognitionToggle}
+                  className={`inline-flex items-center justify-center gap-2 rounded-xl px-6 py-3.5 text-sm font-bold text-white transition hover:opacity-90 ${
+                    isListening ? "bg-red-500" : "bg-primary"
+                  }`}
+                  aria-live="polite"
+                >
+                  {isListening ? <Square size={17} /> : <Mic size={18} />}
+                  {isListening ? "Stop recording" : "Record your answer"}
+                </button>
+                {isListening && (
+                  <p className="mt-2 text-sm font-medium text-primary">
+                    Listening… Speak clearly in German.
+                  </p>
+                )}
+              </div>
+            ) : (
+              <div className="mt-6 rounded-xl border border-amber-500/20 bg-amber-500/5 p-4 text-sm leading-6 text-muted">
+                Speech recognition isn’t available in this browser. You can
+                still say your answer aloud, then reveal the model answer to
+                check yourself.
+              </div>
+            )}
+
+            {recognitionError && (
+              <p
+                role="alert"
+                className="mt-4 rounded-xl bg-red-500/10 p-4 text-sm leading-6 text-red-600 dark:text-red-300"
+              >
+                {recognitionError}
+              </p>
+            )}
+
+            {hasResult && transcript && (
+              <div className="mt-5 rounded-xl bg-primary/5 p-4">
+                <p className="text-xs font-bold uppercase tracking-wider text-primary">
+                  What your browser heard
+                </p>
+                <p className="mt-2 text-sm font-semibold">“{transcript}”</p>
+                <p className="mt-2 text-sm leading-6 text-muted">
+                  {normalizeSpeech(transcript) ===
+                  normalizeSpeech(speakingVocabulary.german)
+                    ? "This transcript matches the model answer. Recognition can still mishear speech, so use it as a rough guide."
+                    : "Compare this transcript with the model answer. Recognition can mishear speech and doesn’t assess pronunciation."}
+                </p>
+              </div>
+            )}
+
+            <div className="mt-5">
+              <button
+                type="button"
+                onClick={() =>
+                  setShowSpeakingAnswer((visible) => !visible)
+                }
+                className="inline-flex items-center gap-2 rounded-lg px-1 py-2 text-sm font-semibold text-primary hover:underline"
+              >
+                <Eye size={16} />
+                {showSpeakingAnswer ? "Hide model answer" : "Show model answer"}
+              </button>
+              {showSpeakingAnswer && (
+                <p className="mt-2 rounded-xl border border-border p-4 text-lg font-bold">
+                  {speakingVocabulary.german}
+                  <span className="ml-2 text-sm font-medium text-muted">
+                    {speakingVocabulary.pronunciation}
+                  </span>
+                </p>
+              )}
+            </div>
+
+            <div className="mt-7 flex flex-col-reverse gap-3 sm:flex-row sm:justify-between">
+              <button
+                type="button"
+                onClick={finishLesson}
+                className="rounded-xl border border-border px-5 py-3 text-sm font-semibold text-muted transition hover:bg-background"
+              >
+                Skip speaking &amp; finish
+              </button>
+              <button
+                type="button"
+                onClick={finishLesson}
+                className="inline-flex items-center justify-center gap-2 rounded-xl bg-primary px-6 py-3 text-sm font-bold text-white transition hover:opacity-90"
+              >
+                Finish lesson
+                <ArrowRight size={16} />
+              </button>
             </div>
           </motion.section>
         )}
