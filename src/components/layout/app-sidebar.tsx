@@ -9,7 +9,6 @@ import {
   House,
   Languages,
   Settings2,
-  Sparkles,
   Trophy,
   X,
 } from "lucide-react";
@@ -58,10 +57,23 @@ export function AppSidebar({ mobileOpen, onClose }: AppSidebarProps) {
         }`}
       >
         <div className="flex h-[76px] items-center justify-between border-b border-border px-6">
-          <Link href="/dashboard" className="flex items-center gap-2.5">
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-primary text-white">
-              <Sparkles size={20} />
-            </div>
+          <Link href="/dashboard" className="flex items-center gap-2">
+            <motion.div
+              aria-hidden="true"
+              whileHover={
+                shouldReduceMotion ? undefined : { rotate: -8, scale: 1.08 }
+              }
+              whileTap={shouldReduceMotion ? undefined : { scale: 0.92 }}
+              transition={{ type: "spring", stiffness: 420, damping: 16 }}
+              className="flex h-9 w-9 items-center justify-center rounded-xl bg-primary text-white shadow-sm shadow-primary/25"
+            >
+              <span
+                className="select-none text-[30px] font-bold leading-none tracking-[-0.06em]"
+                style={{ fontFamily: "var(--font-fredoka)" }}
+              >
+                V
+              </span>
+            </motion.div>
             <span className="text-[23px] font-extrabold tracking-tight">
               verve<span className="text-primary">.</span>
             </span>
