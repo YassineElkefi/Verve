@@ -12,10 +12,12 @@ import {
   Lightbulb,
   RotateCcw,
   Sparkles,
+  Volume2,
   X,
 } from "lucide-react";
 
 import { useLearningProgress } from "@/features/progress/hooks/use-learning-progress";
+import { useGermanSpeech } from "@/features/learning/hooks/use-german-speech";
 import type { LessonContent } from "@/features/learning/types/lesson-content";
 
 type Stage = "learn" | "understand" | "practice" | "complete";
@@ -42,6 +44,7 @@ export function LessonPlayer({ lesson }: LessonPlayerProps) {
   const [answers, setAnswers] = useState<boolean[]>([]);
 
   const { completeLesson } = useLearningProgress();
+  const { speak, isSupported, isSpeaking } = useGermanSpeech();
 
   const vocabulary = lesson.vocabulary;
   const questions = lesson.questions;
@@ -220,6 +223,24 @@ export function LessonPlayer({ lesson }: LessonPlayerProps) {
                   {currentVocabulary.german}
                 </h3>
 
+                <button
+                  type="button"
+                  disabled={!isSupported}
+                  onClick={() => speak(currentVocabulary.german)}
+                  aria-label={`Listen to ${currentVocabulary.german}`}
+                  title={
+                    isSupported
+                      ? "Listen in German"
+                      : "German audio is not supported by this browser"
+                  }
+                  className="mx-auto mt-4 flex h-10 w-10 items-center justify-center rounded-full bg-primary/10 text-primary transition hover:bg-primary/20 disabled:cursor-not-allowed disabled:opacity-40"
+                >
+                  <Volume2
+                    size={18}
+                    className={isSpeaking ? "animate-pulse" : ""}
+                  />
+                </button>
+
                 <p className="mt-3 text-lg font-semibold text-primary">
                   {currentVocabulary.english}
                 </p>
@@ -229,9 +250,21 @@ export function LessonPlayer({ lesson }: LessonPlayerProps) {
                 </div>
 
                 <div className="mt-7 border-t border-border pt-5">
-                  <p className="text-sm font-medium">
-                    {currentVocabulary.example}
-                  </p>
+                  <div className="flex items-start justify-center gap-2">
+                    <p className="text-sm font-medium">
+                      {currentVocabulary.example}
+                    </p>
+                    <button
+                      type="button"
+                      disabled={!isSupported}
+                      onClick={() => speak(currentVocabulary.example)}
+                      aria-label="Listen to the example sentence"
+                      title="Listen to the example"
+                      className="mt-[-2px] shrink-0 rounded-lg p-1.5 text-primary transition hover:bg-primary/10 disabled:opacity-40"
+                    >
+                      <Volume2 size={16} />
+                    </button>
+                  </div>
                   <p className="mt-1 text-xs text-muted">
                     {currentVocabulary.exampleTranslation}
                   </p>

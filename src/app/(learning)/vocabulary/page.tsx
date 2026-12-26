@@ -12,10 +12,12 @@ import {
 import { AppShell } from "@/components/layout/app-shell";
 import { germanA1Vocabulary } from "@/features/vocabulary/data/german-a1-vocabulary";
 import { useVocabularyReview } from "@/features/vocabulary/hooks/use-vocabulary-review";
+import { useGermanSpeech } from "@/features/learning/hooks/use-german-speech";
 
 export default function VocabularyPage() {
   const [search, setSearch] = useState("");
   const [selectedCategory, setSelectedCategory] = useState("all");
+  const { speak, isSupported, isSpeaking } = useGermanSpeech();
 
   const categories = [
     { id: "all", label: "All words" },
@@ -202,11 +204,26 @@ export default function VocabularyPage() {
                       <div className="flex flex-col items-end gap-2">
                         <button
                           type="button"
-                          disabled
-                          title="Audio pronunciation coming soon"
-                          className="rounded-xl border border-border p-2 text-muted-foreground opacity-50"
+                          disabled={!isUnlocked || !isSupported}
+                          onClick={() => speak(item.german)}
+                          aria-label={
+                            isUnlocked
+                              ? `Listen to ${item.german}`
+                              : `${item.german} is locked`
+                          }
+                          title={
+                            !isUnlocked
+                              ? "Unlock this word to hear its pronunciation"
+                              : isSupported
+                                ? "Listen in German"
+                                : "German audio is not supported by this browser"
+                          }
+                          className="rounded-xl border border-border p-2 text-primary transition hover:bg-primary/10 disabled:cursor-not-allowed disabled:text-muted-foreground disabled:opacity-50"
                         >
-                          <Volume2 size={18} />
+                          <Volume2
+                            size={18}
+                            className={isSpeaking && isUnlocked ? "animate-pulse" : ""}
+                          />
                         </button>
 
                         <span

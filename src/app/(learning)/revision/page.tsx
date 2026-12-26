@@ -3,18 +3,19 @@
 import { useState } from "react";
 import Link from "next/link";
 import {
-  ArrowLeft,
   ArrowRight,
   BookOpen,
   Check,
   Clock,
   RotateCcw,
   Sparkles,
+  Volume2,
 } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 
 import { AppShell } from "@/components/layout/app-shell";
 import { useVocabularyReview } from "@/features/vocabulary/hooks/use-vocabulary-review";
+import { useGermanSpeech } from "@/features/learning/hooks/use-german-speech";
 import type { ReviewRating } from "@/features/vocabulary/types/review";
 
 const ratings: {
@@ -57,6 +58,8 @@ function RevisionContent() {
     totalVocabulary,
     reviewedVocabulary,
   } = useVocabularyReview();
+  const { speak, stop, isSupported, isSpeaking } =
+    useGermanSpeech();
 
   const [showAnswer, setShowAnswer] = useState(false);
   const [sessionReviewed, setSessionReviewed] = useState(0);
@@ -66,6 +69,7 @@ function RevisionContent() {
   function handleRating(rating: ReviewRating) {
     if (!currentCard) return;
 
+    stop();
     reviewVocabulary(currentCard.id, rating);
     setSessionReviewed((count) => count + 1);
     setShowAnswer(false);
@@ -181,9 +185,28 @@ function RevisionContent() {
                   {currentCard.german}
                 </h2>
 
-                <p className="mt-4 text-sm text-muted">
-                  {currentCard.pronunciation}
-                </p>
+                <div className="mt-4 flex items-center justify-center gap-2">
+                  <p className="text-sm text-muted">
+                    {currentCard.pronunciation}
+                  </p>
+                  <button
+                    type="button"
+                    disabled={!isSupported}
+                    onClick={() => speak(currentCard.german)}
+                    aria-label={`Listen to ${currentCard.german}`}
+                    title={
+                      isSupported
+                        ? "Listen in German"
+                        : "German audio is not supported by this browser"
+                    }
+                    className="flex h-9 w-9 items-center justify-center rounded-full border border-border text-primary transition hover:bg-primary/10 disabled:cursor-not-allowed disabled:opacity-40"
+                  >
+                    <Volume2
+                      size={17}
+                      className={isSpeaking ? "animate-pulse" : ""}
+                    />
+                  </button>
+                </div>
 
                 {showAnswer && (
                   <motion.div
