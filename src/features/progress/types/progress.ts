@@ -50,10 +50,15 @@ export interface CompleteLessonInput {
 
 export interface ProgressRepository {
   getProgress(): LearningProgress;
-  saveProgress(progress: LearningProgress): void;
-  createActivity(activity: NewLearningActivity): LearningActivity;
-  recordActivity(activity: NewLearningActivity): LearningActivity;
+  completeLesson(input: CompleteLessonInput): void;
+  acceptActivity(activity: LearningActivity): void;
   subscribe(listener: () => void): () => void;
-  getSnapshot(): { progress: LearningProgress; isLoading: boolean };
-  getServerSnapshot(): { progress: LearningProgress; isLoading: boolean };
+  getSnapshot(): ProgressSnapshot;
+  getServerSnapshot(): ProgressSnapshot;
+}
+
+export interface ProgressSnapshot {
+  progress: LearningProgress;
+  isLoading: boolean;
+  error: string | null;
 }

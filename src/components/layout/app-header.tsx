@@ -1,10 +1,13 @@
 "use client";
 
 import { motion, useReducedMotion } from "framer-motion";
-import { Menu, Moon, Sun, Bell } from "lucide-react";
-import { usePathname } from "next/navigation";
+import { useState } from "react";
+import { Menu, Moon, Sun, Bell, LogOut } from "lucide-react";
+import { usePathname, useRouter } from "next/navigation";
 import { useTheme } from "@/providers/theme-provider";
 import { useUserPreferences } from "@/features/settings/hooks/use-user-preferences";
+import { requestJson } from "@/lib/api-client";
+import { resetAccountData } from "@/lib/account-client";
 
 interface AppHeaderProps {
   onMenuClick: () => void;
@@ -19,7 +22,9 @@ export function AppHeader({
 }: AppHeaderProps) {
   const { theme, toggleTheme } = useTheme();
   const { preferences } = useUserPreferences();
+  const [signOutError, setSignOutError] = useState<string | null>(null);
   const pathname = usePathname();
+  const router = useRouter();
   const shouldReduceMotion = useReducedMotion();
   const pageTitle = pathname.startsWith("/learn/")
     ? "Lesson room"
@@ -32,6 +37,19 @@ export function AppHeader({
         "/achievements": "Achievements",
         "/settings": "Settings",
       }[pathname] ?? "Your learning space";
+
+  async function signOut() {
+    setSignOutError(null);
+    try {
+      await requestJson("/api/auth/logout", { method: "POST" });
+      resetAccountData();
+      router.replace("/login");
+    } catch (error) {
+      setSignOutError(
+        error instanceof Error ? error.message : "Could not sign out.",
+      );
+    }
+  }
 
   return (
     <header className="sticky top-0 z-30 flex h-[76px] items-center justify-between border-b border-border bg-surface/90 px-5 backdrop-blur-xl sm:px-8">
@@ -54,6 +72,11 @@ export function AppHeader({
       </div>
 
       <div className="flex items-center gap-2 sm:gap-4">
+        {signOutError && (
+          <span role="alert" className="max-w-40 text-xs text-danger">
+            {signOutError}
+          </span>
+        )}
         <motion.button
           onClick={toggleTheme}
           aria-label="Toggle theme"
@@ -87,6 +110,15 @@ export function AppHeader({
             <p className="text-[10px] text-muted">German beginner</p>
           </div>
         </div>
+        <button
+          type="button"
+          onClick={signOut}
+          aria-label="Sign out"
+          title="Sign out"
+          className="flex h-10 w-10 items-center justify-center rounded-xl border border-border text-muted transition hover:bg-background hover:text-foreground"
+        >
+          <LogOut size={18} />
+        </button>
       </div>
     </header>
   );

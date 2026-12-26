@@ -1,85 +1,50 @@
-import type { VocabularyReviewMap } from "../types/review";
+import { requestJson } from "@/lib/api-client";
+import type {
+  ReviewRating,
+  VocabularyReview,
+  VocabularyReviewMap,
+} from "../types/review";
+import type { LearningActivity } from "@/features/progress/types/progress";
+import { getReviewDayRange, type ReviewDayRange } from "./review-day";
 
-const STORAGE_KEY = "verve-vocabulary-reviews";
-const ACTIVITY_STORAGE_KEY = "verve-vocabulary-review-activity";
+export { getReviewDayRange } from "./review-day";
 
-interface ReviewActivity {
-  date: string;
-  reviewedCount: number;
-}
-
-function getLocalDateKey(timestamp: number): string {
-  const date = new Date(timestamp);
-  const month = String(date.getMonth() + 1).padStart(2, "0");
-  const day = String(date.getDate()).padStart(2, "0");
-
-  return `${date.getFullYear()}-${month}-${day}`;
+function getRangeQuery(range: ReviewDayRange): string {
+  const query = new URLSearchParams({
+    start: range.start,
+    end: range.end,
+  });
+  return query.toString();
 }
 
 export const reviewRepository = {
-  getReviews(): VocabularyReviewMap {
-    if (typeof window === "undefined") {
-      return {};
-    }
-
-    try {
-      const stored = localStorage.getItem(STORAGE_KEY);
-
-      if (!stored) {
-        return {};
-      }
-
-      return JSON.parse(stored) as VocabularyReviewMap;
-    } catch {
-      return {};
-    }
+  load(nowMs = Date.now()): Promise<{
+    reviews: VocabularyReviewMap;
+    reviewedToday: number;
+  }> {
+    const range = getReviewDayRange(nowMs);
+    return requestJson(
+      `/api/user/vocabulary?${getRangeQuery(range)}`,
+    );
   },
 
-  saveReviews(reviews: VocabularyReviewMap): void {
-    if (typeof window === "undefined") {
-      return;
-    }
-
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(reviews));
-  },
-
-  getReviewedToday(nowMs?: number): number {
-    if (typeof window === "undefined") {
-      return 0;
-    }
-
-    try {
-      const stored = localStorage.getItem(ACTIVITY_STORAGE_KEY);
-
-      if (!stored) {
-        return 0;
-      }
-
-      const activity = JSON.parse(stored) as ReviewActivity;
-      const currentTime = nowMs ?? Date.now();
-
-      return activity.date === getLocalDateKey(currentTime) &&
-        Number.isInteger(activity.reviewedCount) &&
-        activity.reviewedCount >= 0
-        ? activity.reviewedCount
-        : 0;
-    } catch {
-      return 0;
-    }
-  },
-
-  recordReview(nowMs = Date.now()): number {
-    if (typeof window === "undefined") {
-      return 0;
-    }
-
-    const activity: ReviewActivity = {
-      date: getLocalDateKey(nowMs),
-      reviewedCount: this.getReviewedToday(nowMs) + 1,
-    };
-
-    localStorage.setItem(ACTIVITY_STORAGE_KEY, JSON.stringify(activity));
-
-    return activity.reviewedCount;
+  saveReview(
+    vocabularyId: string,
+    rating: ReviewRating,
+    nowMs = Date.now(),
+  ): Promise<{
+    review: VocabularyReview;
+    activity: LearningActivity;
+    reviewedToday: number;
+  }> {
+    const range = getReviewDayRange(nowMs);
+    return requestJson(`/api/user/vocabulary?${getRangeQuery(range)}`, {
+      method: "POST",
+      body: JSON.stringify({
+        vocabularyId,
+        rating,
+        eventId: crypto.randomUUID(),
+      }),
+    });
   },
 };

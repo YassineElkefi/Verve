@@ -24,7 +24,21 @@ This project uses [`next/font`](https://nextjs.org/docs/app/building-your-applic
 
 Verve includes a dashboard, courses, vocabulary, revision, progress, achievements, and settings. Settings let learners choose a display name, weekly lesson goal, learning focus, and theme. Weekly lesson goals count completions from Monday through Sunday.
 
-Achievements unlock automatically from lesson completions, vocabulary unlocked and mastered, review activity, learning streaks, and XP. Unlocked achievements and learner preferences are saved in browser storage on this device.
+Achievements unlock automatically from lesson completions, vocabulary unlocked and mastered, review activity, learning streaks, and XP. Account preferences, progress, vocabulary reviews, and achievements are stored in MongoDB. Appearance theme remains a browser-only preference.
+
+## Backend setup
+
+1. Use Node.js 20.19 or newer, start a MongoDB deployment, and copy `.env.example` to `.env.local`.
+2. Set `MONGODB_URI` to the deployment connection string. Optionally set `MONGODB_DB` (defaults to `verve`).
+3. Run `npm run dev`, then create an account at `/register`.
+
+The application creates the required unique and TTL indexes when the database is first used. Keep the MongoDB URI server-only; do not prefix it with `NEXT_PUBLIC_`. The driver connection is reused between requests and uses its defaults until deployment concurrency and connection metrics justify tuning.
+
+Existing browser-stored progress and reviews are not imported automatically; sign-in starts a new account-scoped data set.
+
+Before a public production launch, add deployment-appropriate sign-in rate limits, email verification, and account recovery.
+
+REST endpoints are under `/api/auth` (register, login, logout) and `/api/user` (progress, vocabulary, preferences, achievements). User endpoints require the session cookie. Monitor MongoDB `connections.current` and `connections.totalCreated`, along with request latency, before changing connection-pool settings.
 
 ## Learn More
 

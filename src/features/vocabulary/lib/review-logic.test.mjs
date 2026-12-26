@@ -6,7 +6,7 @@ import {
   getUnlockedVocabulary,
   getVocabularyMasteryStats,
 } from "./review-metrics.ts";
-import { reviewRepository } from "./review-repository.ts";
+import { getReviewDayRange } from "./review-day.ts";
 import { calculateNextReview } from "./review-scheduling.ts";
 
 const now = new Date("2026-01-15T12:00:00.000Z").getTime();
@@ -146,34 +146,19 @@ test("mastery statistics classify cards consistently and cover each card once", 
   assert.equal(stats.new + stats.learning + stats.mastered, 3);
 });
 
-test("daily review activity persists and resets on the next local day", () => {
-  const originalWindow = globalThis.window;
-  const originalLocalStorage = globalThis.localStorage;
-  const values = new Map();
-  globalThis.window = {};
-  globalThis.localStorage = {
-    getItem: (key) => values.get(key) ?? null,
-    setItem: (key, value) => values.set(key, value),
-  };
+test("review day ranges use the learner's local midnight boundaries", () => {
+  const range = getReviewDayRange(now);
+  const start = new Date(range.start);
+  const end = new Date(range.end);
+  const nextRange = getReviewDayRange(end.getTime());
 
-  try {
-    assert.equal(reviewRepository.recordReview(now), 1);
-    assert.equal(reviewRepository.recordReview(now), 2);
-    assert.equal(reviewRepository.getReviewedToday(now), 2);
-    assert.equal(reviewRepository.getReviewedToday(now + 48 * 60 * 60 * 1000), 0);
-  } finally {
-    if (originalWindow === undefined) {
-      delete globalThis.window;
-    } else {
-      globalThis.window = originalWindow;
-    }
-
-    if (originalLocalStorage === undefined) {
-      delete globalThis.localStorage;
-    } else {
-      globalThis.localStorage = originalLocalStorage;
-    }
-  }
+  assert.equal(start.getHours(), 0);
+  assert.equal(start.getMinutes(), 0);
+  assert.equal(end.getHours(), 0);
+  assert.equal(end.getMinutes(), 0);
+  assert.equal(nextRange.start, range.end);
+  assert.ok(end.getTime() - start.getTime() >= 23 * 60 * 60 * 1000);
+  assert.ok(end.getTime() - start.getTime() <= 25 * 60 * 60 * 1000);
 });
 
 const vocabularyItem = {

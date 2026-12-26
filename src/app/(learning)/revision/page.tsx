@@ -55,6 +55,7 @@ function RevisionContent() {
   const {
     dueVocabulary,
     isLoading,
+    error,
     reviewVocabulary,
     totalVocabulary,
     reviewedVocabulary,
@@ -159,6 +160,11 @@ function RevisionContent() {
 
       {currentCard ? (
         <>
+          {error && (
+            <p role="alert" className="rounded-xl bg-danger/10 p-4 text-sm text-danger">
+              {error}
+            </p>
+          )}
           <div className="flex items-center justify-between text-sm">
             <span className="font-medium">
               {dueVocabulary.length} {dueVocabulary.length === 1 ? "word" : "words"} to go

@@ -1,6 +1,7 @@
 "use client";
 
 import {
+  useEffect,
   useCallback,
   useMemo,
   useRef,
@@ -9,7 +10,7 @@ import {
 } from "react";
 
 import { useLearningProgress } from "@/features/progress/hooks/use-learning-progress";
-import { localProgressRepository } from "@/features/progress/lib/local-progress-repository";
+import { progressRepository } from "@/features/progress/lib/progress-repository";
 
 import { germanA1Vocabulary } from "../data/german-a1-vocabulary";
 import { reviewRepository } from "../lib/review-repository";
@@ -43,18 +44,44 @@ function getServerTime() {
 }
 
 export function useVocabularyReview() {
-  const [reviews, setReviews] = useState<VocabularyReviewMap>(() =>
-    reviewRepository.getReviews(),
-  );
+  const [reviews, setReviews] = useState<VocabularyReviewMap>({});
   const reviewsRef = useRef<VocabularyReviewMap>(reviews);
   const now = useSyncExternalStore(
     subscribeToClientTime,
     getClientTime,
     getServerTime,
   );
-  const [reviewedToday, setReviewedToday] = useState(() =>
-    reviewRepository.getReviewedToday(),
-  );
+  const [reviewedToday, setReviewedToday] = useState(0);
+  const [isReviewsLoading, setIsReviewsLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!now) return;
+    let cancelled = false;
+    reviewRepository
+      .load(now)
+      .then((result) => {
+        if (cancelled) return;
+        reviewsRef.current = result.reviews;
+        setReviews(result.reviews);
+        setReviewedToday(result.reviewedToday);
+        setError(null);
+      })
+      .catch((reason: unknown) => {
+        if (cancelled) return;
+        setError(
+          reason instanceof Error
+            ? reason.message
+            : "Your vocabulary reviews could not be loaded.",
+        );
+      })
+      .finally(() => {
+        if (!cancelled) setIsReviewsLoading(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [now]);
 
   const { progress, isLoading: isProgressLoading } =
     useLearningProgress();
@@ -80,29 +107,56 @@ export function useVocabularyReview() {
   const reviewVocabulary = useCallback(
     (vocabularyId: string, rating: ReviewRating) => {
       const currentNow = Date.now();
+      const accountGeneration = progressRepository.getAccountGeneration();
+      const previousReviews = reviewsRef.current;
+      const previousReviewedCount = reviewedToday;
       const nextReview = calculateNextReview(
-        reviewsRef.current[vocabularyId],
+        previousReviews[vocabularyId],
         rating,
         vocabularyId,
         currentNow,
       );
       const updatedReviews = {
-        ...reviewsRef.current,
+        ...previousReviews,
         [vocabularyId]: nextReview,
       };
 
-      reviewRepository.saveReviews(updatedReviews);
       reviewsRef.current = updatedReviews;
       clientTime = currentNow;
       setReviews(updatedReviews);
-      setReviewedToday(reviewRepository.recordReview(currentNow));
-      localProgressRepository.recordActivity({
-        type: "vocabulary_reviewed",
-        vocabularyId,
-        occurredAt: new Date(currentNow).toISOString(),
-      });
+      setReviewedToday((count) => count + 1);
+      setError(null);
+      void reviewRepository
+        .saveReview(vocabularyId, rating, currentNow)
+        .then(({ review, activity, reviewedToday: savedCount }) => {
+          if (
+            accountGeneration !== progressRepository.getAccountGeneration()
+          ) {
+            return;
+          }
+          const savedReviews = { ...reviewsRef.current, [vocabularyId]: review };
+          reviewsRef.current = savedReviews;
+          setReviews(savedReviews);
+          setReviewedToday(savedCount);
+          progressRepository.acceptActivity(activity, accountGeneration);
+        })
+        .catch((reason: unknown) => {
+          if (
+            accountGeneration !== progressRepository.getAccountGeneration()
+          ) {
+            return;
+          }
+          reviewsRef.current = previousReviews;
+          setReviews(previousReviews);
+          setReviewedToday(previousReviewedCount);
+          setError(
+            reason instanceof Error
+              ? reason.message
+              : "Your vocabulary review could not be saved.",
+          );
+        });
     },
-    []
+    [reviewedToday]
   );
 
   const getReview = useCallback(
@@ -130,7 +184,8 @@ export function useVocabularyReview() {
     reviews,
     unlockedVocabulary,
     dueVocabulary,
-    isLoading: isProgressLoading,
+    isLoading: isProgressLoading || isReviewsLoading,
+    error,
     reviewVocabulary,
     getReview,
     getMasteryStatus,

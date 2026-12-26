@@ -11,9 +11,9 @@ export function useUserPreferences() {
     preferencesRepository.getServerSnapshot,
   );
 
-  const savePreferences = useCallback((value: UserPreferences) => {
+  const savePreferences = useCallback(async (value: UserPreferences) => {
     try {
-      preferencesRepository.savePreferences(value);
+      await preferencesRepository.savePreferences(value);
       return true;
     } catch (reason) {
       preferencesRepository.setError(

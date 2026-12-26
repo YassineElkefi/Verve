@@ -5,7 +5,6 @@ import {
   getAchievementStatuses,
   getEligibleAchievementIds,
 } from "./achievements.ts";
-import { achievementRepository } from "./achievement-repository.ts";
 
 test("achievement progress caps at the goal and records unlocked state", () => {
   const statuses = getAchievementStatuses(
@@ -46,40 +45,4 @@ test("eligibility is derived from each metric threshold", () => {
       "rising-star",
     ],
   );
-});
-
-test("achievement unlocks are persisted once and unknown IDs are ignored", () => {
-  const originalWindow = globalThis.window;
-  const originalLocalStorage = globalThis.localStorage;
-  const values = new Map();
-  globalThis.window = {};
-  globalThis.localStorage = {
-    getItem: (key) => values.get(key) ?? null,
-    setItem: (key, value) => values.set(key, value),
-  };
-
-  try {
-    achievementRepository.unlockEligible(["first-steps", "unknown"]);
-    const first = achievementRepository.getSnapshot();
-    achievementRepository.unlockEligible(["first-steps"]);
-    const second = achievementRepository.getSnapshot();
-
-    assert.deepEqual(first.newlyUnlocked.map(({ id }) => id), ["first-steps"]);
-    assert.equal(second.unlocked.length, 1);
-    assert.equal(
-      JSON.parse(values.get("verve-achievements")).length,
-      1,
-    );
-  } finally {
-    if (originalWindow === undefined) {
-      delete globalThis.window;
-    } else {
-      globalThis.window = originalWindow;
-    }
-    if (originalLocalStorage === undefined) {
-      delete globalThis.localStorage;
-    } else {
-      globalThis.localStorage = originalLocalStorage;
-    }
-  }
 });

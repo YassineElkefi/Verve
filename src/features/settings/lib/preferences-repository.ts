@@ -1,15 +1,11 @@
-import type {
-  LearningFocus,
-  UserPreferences,
-} from "../types/preferences";
+import { requestJson } from "@/lib/api-client";
+import type { UserPreferences } from "../types/preferences";
+import {
+  DEFAULT_PREFERENCES,
+  normalizePreferences,
+} from "./preferences-validation";
 
-const STORAGE_KEY = "verve-user-preferences";
-
-export const DEFAULT_PREFERENCES: UserPreferences = {
-  displayName: "Learner",
-  weeklyLessonGoal: 5,
-  learningFocus: "balanced",
-};
+export { DEFAULT_PREFERENCES };
 
 export interface PreferencesSnapshot {
   preferences: UserPreferences;
@@ -22,105 +18,116 @@ const SERVER_SNAPSHOT: PreferencesSnapshot = {
   isLoading: true,
   error: null,
 };
+
 let cachedSnapshot = SERVER_SNAPSHOT;
+let loading: Promise<void> | null = null;
+let accountGeneration = 0;
 const listeners = new Set<() => void>();
 
-function normalizePreferences(value: unknown): UserPreferences {
-  if (!value || typeof value !== "object") {
-    throw new Error("Saved preferences are not valid.");
-  }
+function notifyListeners() {
+  for (const listener of listeners) listener();
+}
 
-  const candidate = value as Partial<UserPreferences>;
-  const learningFocus: LearningFocus =
-    candidate.learningFocus === "lessons" ||
-    candidate.learningFocus === "vocabulary"
-      ? candidate.learningFocus
-      : "balanced";
-  const displayName =
-    typeof candidate.displayName === "string"
-      ? candidate.displayName.trim().slice(0, 30)
-      : DEFAULT_PREFERENCES.displayName;
-  if (!displayName) {
-    throw new Error("Display name is required.");
-  }
-  const weeklyLessonGoal =
-    typeof candidate.weeklyLessonGoal === "number" &&
-    Number.isInteger(candidate.weeklyLessonGoal) &&
-    candidate.weeklyLessonGoal >= 1 &&
-    candidate.weeklyLessonGoal <= 14
-      ? candidate.weeklyLessonGoal
-      : DEFAULT_PREFERENCES.weeklyLessonGoal;
+function updateSnapshot(snapshot: PreferencesSnapshot) {
+  cachedSnapshot = snapshot;
+  notifyListeners();
+}
 
-  return {
-    displayName: displayName || DEFAULT_PREFERENCES.displayName,
-    weeklyLessonGoal,
-    learningFocus,
-  };
+function loadPreferences(): Promise<void> {
+  if (loading) return loading;
+  const generation = accountGeneration;
+  const currentRequest = requestJson<{ preferences: UserPreferences }>(
+    "/api/user/preferences",
+  )
+    .then(({ preferences }) => {
+      if (generation !== accountGeneration) return;
+      cachedSnapshot = {
+        preferences: normalizePreferences(preferences),
+        isLoading: false,
+        error: null,
+      };
+      notifyListeners();
+    })
+    .catch((error: unknown) => {
+      if (generation !== accountGeneration) return;
+      cachedSnapshot = {
+        ...cachedSnapshot,
+        isLoading: false,
+        error:
+          error instanceof Error
+            ? error.message
+            : "Your preferences could not be loaded.",
+      };
+      notifyListeners();
+    })
+    .finally(() => {
+      if (loading === currentRequest) loading = null;
+    });
+  loading = currentRequest;
+  return currentRequest;
 }
 
 export const preferencesRepository = {
   getSnapshot(): PreferencesSnapshot {
-    if (typeof window === "undefined") return SERVER_SNAPSHOT;
-    if (!cachedSnapshot.isLoading) return cachedSnapshot;
-    try {
-      const stored = localStorage.getItem(STORAGE_KEY);
-      cachedSnapshot = {
-        preferences: stored
-          ? normalizePreferences(JSON.parse(stored))
-          : DEFAULT_PREFERENCES,
-        isLoading: false,
-        error: null,
-      };
-    } catch (error) {
-      cachedSnapshot = {
-        preferences: DEFAULT_PREFERENCES,
-        isLoading: false,
-        error:
-          error instanceof SyntaxError
-            ? "Saved preferences could not be read."
-            : error instanceof Error
-              ? error.message
-              : "Your preferences could not be loaded.",
-      };
-    }
-    return cachedSnapshot;
+    return typeof window === "undefined" ? SERVER_SNAPSHOT : cachedSnapshot;
   },
 
   getServerSnapshot(): PreferencesSnapshot {
     return SERVER_SNAPSHOT;
   },
 
-  savePreferences(preferences: UserPreferences): UserPreferences {
+  async savePreferences(preferences: UserPreferences): Promise<UserPreferences> {
     const normalized = normalizePreferences(preferences);
-    if (typeof window !== "undefined") {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(normalized));
+    const previous = cachedSnapshot;
+    const generation = accountGeneration;
+    updateSnapshot({
+      preferences: normalized,
+      isLoading: false,
+      error: null,
+    });
+
+    try {
+      const response = await requestJson<{ preferences: UserPreferences }>(
+        "/api/user/preferences",
+        {
+          method: "PATCH",
+          body: JSON.stringify({ preferences: normalized }),
+        },
+      );
+      if (generation !== accountGeneration) return response.preferences;
+      updateSnapshot({
+        preferences: normalizePreferences(response.preferences),
+        isLoading: false,
+        error: null,
+      });
+      return response.preferences;
+    } catch (error) {
+      if (generation !== accountGeneration) throw error;
+      updateSnapshot({
+        ...previous,
+        isLoading: false,
+        error:
+          error instanceof Error
+            ? error.message
+            : "Your preferences could not be saved.",
+      });
+      throw error;
     }
-    cachedSnapshot = { preferences: normalized, isLoading: false, error: null };
-    for (const listener of listeners) listener();
-    return normalized;
   },
 
   setError(message: string): void {
-    cachedSnapshot = {
-      ...this.getSnapshot(),
-      isLoading: false,
-      error: message,
-    };
-    for (const listener of listeners) listener();
+    updateSnapshot({ ...cachedSnapshot, isLoading: false, error: message });
   },
 
   subscribe(listener: () => void): () => void {
     listeners.add(listener);
-    function syncPreferences(event: StorageEvent) {
-      if (event.key !== STORAGE_KEY && event.key !== null) return;
-      cachedSnapshot = SERVER_SNAPSHOT;
-      preferencesRepository.getSnapshot();
-      for (const subscriber of listeners) subscriber();
-    }
-    window.addEventListener("storage", syncPreferences);
-    return () => {
-      listeners.delete(listener);
-      window.removeEventListener("storage", syncPreferences);
-    };
+    if (cachedSnapshot.isLoading) void loadPreferences();
+    return () => listeners.delete(listener);
+  },
+
+  resetForAccountChange(): void {
+    accountGeneration += 1;
+    loading = null;
+    updateSnapshot(SERVER_SNAPSHOT);
   },
 };

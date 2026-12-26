@@ -19,14 +19,20 @@ export default function SettingsPage() {
     learningFocus: LearningFocus;
   } | null>(null);
   const [saved, setSaved] = useState(false);
+  const [isSaving, setIsSaving] = useState(false);
 
   const formPreferences = draft ?? preferences;
 
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    const didSave = savePreferences(formPreferences);
-    setSaved(didSave);
-    if (didSave) setDraft(null);
+    setIsSaving(true);
+    try {
+      const didSave = await savePreferences(formPreferences);
+      setSaved(didSave);
+      if (didSave) setDraft(null);
+    } finally {
+      setIsSaving(false);
+    }
   }
 
   return (
@@ -83,7 +89,7 @@ export default function SettingsPage() {
                 }}
                 maxLength={30}
                 required
-                disabled={isLoading}
+                disabled={isLoading || isSaving}
                 autoComplete="name"
                 className="w-full rounded-xl border border-border bg-background px-4 py-3 text-sm outline-none transition focus:border-primary focus:ring-4 focus:ring-primary/10 disabled:opacity-60"
               />
@@ -128,7 +134,7 @@ export default function SettingsPage() {
                   });
                   setSaved(false);
                 }}
-                disabled={isLoading}
+                disabled={isLoading || isSaving}
                 className="w-full rounded-xl border border-border bg-background px-4 py-3 text-sm outline-none focus:border-primary focus:ring-4 focus:ring-primary/10"
               >
                 {lessonGoals.map((goal) => (
@@ -167,7 +173,7 @@ export default function SettingsPage() {
                       name="learning-focus"
                       value={value}
                       checked={formPreferences.learningFocus === value}
-                      disabled={isLoading}
+                      disabled={isLoading || isSaving}
                       onChange={() => {
                         setDraft({ ...formPreferences, learningFocus: value });
                         setSaved(false);
@@ -228,7 +234,7 @@ export default function SettingsPage() {
           <div className="flex justify-end">
             <button
               type="submit"
-              disabled={isLoading}
+              disabled={isLoading || isSaving}
               className="min-h-11 w-full rounded-xl bg-primary px-6 py-3 text-sm font-bold text-primary-foreground transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto"
             >
               Save preferences

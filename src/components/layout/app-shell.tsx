@@ -6,11 +6,13 @@ import { usePathname } from "next/navigation";
 import { AppHeader } from "./app-header";
 import { AppSidebar } from "./app-sidebar";
 import { AchievementCelebration } from "@/features/gamification/hooks/use-achievements";
+import { useLearningProgress } from "@/features/progress/hooks/use-learning-progress";
 
 export function AppShell({ children }: { children: ReactNode }) {
   const [mobileOpen, setMobileOpen] = useState(false);
   const pathname = usePathname();
   const shouldReduceMotion = useReducedMotion();
+  const { error: progressError } = useLearningProgress();
   const menuButtonRef = useRef<HTMLButtonElement>(null);
   const closeButtonRef = useRef<HTMLButtonElement>(null);
   const sidebarRef = useRef<HTMLElement>(null);
@@ -74,6 +76,14 @@ export function AppShell({ children }: { children: ReactNode }) {
           transition={{ duration: shouldReduceMotion ? 0 : 0.24 }}
           className="page-canvas mx-auto w-full max-w-[1500px] px-5 py-7 sm:px-8 sm:py-9 lg:px-10"
         >
+          {progressError && (
+            <p
+              role="alert"
+              className="mb-5 rounded-xl border border-danger/30 bg-danger/10 p-3 text-sm text-danger"
+            >
+              {progressError}
+            </p>
+          )}
           {children}
         </motion.main>
       </div>

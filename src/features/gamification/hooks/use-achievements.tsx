@@ -55,9 +55,9 @@ export function useAchievements(): AchievementsValue {
   );
 
   useEffect(() => {
-    if (isProgressLoading || isVocabularyLoading) return;
+    if (isProgressLoading || isVocabularyLoading || snapshot.isLoading) return;
     achievementRepository.unlockEligible(getEligibleAchievementIds(metrics));
-  }, [isProgressLoading, isVocabularyLoading, metrics]);
+  }, [isProgressLoading, isVocabularyLoading, metrics, snapshot.isLoading]);
 
   const dismissCelebration = useCallback(() => {
     const id = snapshot.newlyUnlocked[0]?.id;
