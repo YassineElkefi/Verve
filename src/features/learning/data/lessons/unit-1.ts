@@ -26,6 +26,11 @@ export const germanA1Lesson1 = lesson(
   ],
   "In German, formal greetings often use titles and surnames. With friends, Hallo is natural.",
   "You now know several everyday German greetings and when to use them.",
+  {
+    prompt: "Wie begrüßt du jemanden am Morgen?",
+    instruction: "Greet someone in the morning. A casual Hallo is also accepted.",
+    expectedAnswers: ["Guten Morgen!", "Hallo!"],
+  },
 );
 export const germanA1Lesson2 = lesson(
   "lesson-2", "Wie heißt du? Asking for names", "First steps",
@@ -55,6 +60,11 @@ export const germanA1Lesson2 = lesson(
   ],
   "Du is informal; Sie is formal.",
   "You can now ask someone's name and introduce yourself.",
+  {
+    prompt: "Wie stellst du dich vor?",
+    instruction: "Introduce yourself as Anna.",
+    expectedAnswers: ["Ich heiße Anna.", "Mein Name ist Anna."],
+  },
 );
 export const germanA1Lesson3 = lesson(
   "lesson-3", "The German alphabet", "First steps",
@@ -109,6 +119,11 @@ export const germanA1Lesson3 = lesson(
   ],
   "J sounds like Y, W like V, Ä/Ö/Ü are umlauts, and ß represents ss.",
   "You now know the German alphabet and special characters.",
+  {
+    prompt: "Wie heißt der Buchstabe W auf Deutsch?",
+    instruction: "Say that the German letter W is called Veh.",
+    expectedAnswers: ["W heißt Veh.", "Der Buchstabe W heißt Veh."],
+  },
 );
 export const germanA1Lesson4 = lesson(
   "lesson-4", "Numbers from 0 to 20", "First steps",
@@ -154,6 +169,11 @@ export const germanA1Lesson4 = lesson(
   ],
   "Remember sechzehn, siebzehn and zwanzig.",
   "You can now count from zero to twenty.",
+  {
+    prompt: "Welche Zahl kommt nach sieben?",
+    instruction: "Say the number eight, either by itself or in a short sentence.",
+    expectedAnswers: ["Acht.", "Die Zahl ist acht."],
+  },
 );
 export const germanA1Lesson5 = lesson(
   "lesson-5", "First steps review", "First steps",
@@ -203,6 +223,14 @@ export const germanA1Lesson5 = lesson(
   ],
   "Remember du/Sie, J/W pronunciation, the umlauts, ß and the special number forms.",
   "Excellent! You completed Unit 1 and are ready for Unit 2.",
+  {
+    prompt: "Wie begrüßt du jemanden und sagst deinen Namen?",
+    instruction: "Greet someone and introduce yourself as Anna.",
+    expectedAnswers: [
+      "Hallo, ich heiße Anna.",
+      "Guten Tag, mein Name ist Anna.",
+    ],
+  },
 );
 
 export const germanA1Unit1 = [germanA1Lesson1, germanA1Lesson2, germanA1Lesson3, germanA1Lesson4, germanA1Lesson5] as const;

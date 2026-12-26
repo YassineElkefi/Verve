@@ -47,6 +47,20 @@ export function validateGermanA1Lessons(
     if (content.questions.length === 0) {
       errors.push(`${curriculumLesson.id} has no questions`);
     }
+    if (!content.speakingExercise.prompt.trim()) {
+      errors.push(`${curriculumLesson.id} has no speaking prompt`);
+    }
+    if (!content.speakingExercise.instruction.trim()) {
+      errors.push(`${curriculumLesson.id} has no speaking instruction`);
+    }
+    if (
+      content.speakingExercise.expectedAnswers.length < 2 ||
+      content.speakingExercise.expectedAnswers.some((answer) => !answer.trim())
+    ) {
+      errors.push(
+        `${curriculumLesson.id} must have at least two valid speaking answers`,
+      );
+    }
     if (!content.completionMessage.trim()) {
       errors.push(`${curriculumLesson.id} has no completion message`);
     }

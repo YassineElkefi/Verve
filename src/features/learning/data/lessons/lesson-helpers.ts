@@ -2,6 +2,7 @@ import type {
   LessonContent,
   LessonExplanation,
   LessonQuestion,
+  SpeakingExercise,
 } from "@/features/learning/types/lesson-content";
 import type {
   VocabularyCategory,
@@ -85,6 +86,7 @@ export function lesson(
   questions: LessonQuestion[],
   reminder: string,
   completionMessage: string,
+  speakingExercise: SpeakingExercise,
 ): LessonContent {
   return {
     id,
@@ -95,6 +97,7 @@ export function lesson(
     vocabulary,
     explanations,
     questions,
+    speakingExercise,
     reminder,
     completionMessage,
   };

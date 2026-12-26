@@ -16,6 +16,12 @@ export interface LessonQuestion {
   audioText?: string;
 }
 
+export interface SpeakingExercise {
+  prompt: string;
+  instruction: string;
+  expectedAnswers: string[];
+}
+
 export interface LessonContent {
   id: string;
   courseId: string;
@@ -25,6 +31,7 @@ export interface LessonContent {
   vocabulary: VocabularyItem[];
   explanations: LessonExplanation[];
   questions: LessonQuestion[];
+  speakingExercise: SpeakingExercise;
   completionMessage: string;
   reminder: string;
 }

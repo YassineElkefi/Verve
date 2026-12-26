@@ -27,6 +27,14 @@ export const germanA1Lesson16 = lesson(
   ],
   "Use Wo ist for location and Ich suche for looking for a place.",
   "You can now recognize important places around town.",
+  {
+    prompt: "Wie fragst du nach der Apotheke?",
+    instruction: "Ask where the pharmacy is.",
+    expectedAnswers: [
+      "Wo ist die Apotheke?",
+      "Können Sie mir sagen, wo die Apotheke ist?",
+    ],
+  },
 );
 export const germanA1Lesson17 = lesson(
   "lesson-17", "Asking for directions", "Around town",
@@ -53,6 +61,14 @@ export const germanA1Lesson17 = lesson(
   ],
   "For directions use gehen Sie geradeaus, links or rechts.",
   "You can now ask for and understand basic directions.",
+  {
+    prompt: "Wie gibst du einem Besucher eine Richtung?",
+    instruction: "Tell a visitor to go straight ahead.",
+    expectedAnswers: [
+      "Gehen Sie geradeaus.",
+      "Gehen Sie bitte geradeaus.",
+    ],
+  },
 );
 export const germanA1Lesson18 = lesson(
   "lesson-18", "Food and drinks", "Around town",
@@ -78,6 +94,14 @@ export const germanA1Lesson18 = lesson(
   ],
   "Use ich möchte for polite requests and ich trinke for drinks.",
   "You can now name common foods and drinks.",
+  {
+    prompt: "Was möchtest du trinken?",
+    instruction: "Order a coffee politely.",
+    expectedAnswers: [
+      "Ich möchte einen Kaffee.",
+      "Einen Kaffee, bitte.",
+    ],
+  },
 );
 export const germanA1Lesson19 = lesson(
   "lesson-19", "At a café", "Around town",
@@ -105,6 +129,14 @@ export const germanA1Lesson19 = lesson(
   ],
   "Use Ich möchte ... and bitte for polite café orders.",
   "You can now order a drink or food and ask for the bill.",
+  {
+    prompt: "Wie bittest du im Café um die Rechnung?",
+    instruction: "Ask for the bill politely.",
+    expectedAnswers: [
+      "Die Rechnung, bitte.",
+      "Ich möchte bitte die Rechnung.",
+    ],
+  },
 );
 export const germanA1Lesson20 = lesson(
   "lesson-20", "A1 first conversations", "Around town",
@@ -151,6 +183,14 @@ export const germanA1Lesson20 = lesson(
   ],
   "A first conversation can combine a greeting, a question, a polite request and thanks.",
   "Congratulations! You have completed the A1 German course’s first four units.",
+  {
+    prompt: "Wie fragst du höflich nach dem Bahnhof?",
+    instruction: "Excuse yourself and ask where the train station is.",
+    expectedAnswers: [
+      "Entschuldigung, wo ist der Bahnhof?",
+      "Entschuldigung, wie komme ich zum Bahnhof?",
+    ],
+  },
 );
 
 export const germanA1Unit4 = [germanA1Lesson16, germanA1Lesson17, germanA1Lesson18, germanA1Lesson19, germanA1Lesson20] as const;

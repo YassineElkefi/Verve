@@ -24,6 +24,14 @@ export const germanA1Lesson11 = lesson(
   ],
   "Mein is masculine/neuter; meine is feminine/plural.",
   "You can now introduce close family members and friends.",
+  {
+    prompt: "Wie stellst du deine Mutter vor?",
+    instruction: "Say “This is my mother” or give your mother's name as Eva.",
+    expectedAnswers: [
+      "Das ist meine Mutter.",
+      "Meine Mutter heißt Eva.",
+    ],
+  },
 );
 export const germanA1Lesson12 = lesson(
   "lesson-12", "Days and time", "Everyday life",
@@ -48,6 +56,14 @@ export const germanA1Lesson12 = lesson(
   ],
   "Weekdays are capitalized. Use am Montag and Es ist ... Uhr.",
   "You can now name weekdays and tell simple times.",
+  {
+    prompt: "Was machst du am Mittwoch?",
+    instruction: "Say that you have German on Wednesday.",
+    expectedAnswers: [
+      "Am Mittwoch habe ich Deutsch.",
+      "Ich habe am Mittwoch Deutsch.",
+    ],
+  },
 );
 export const germanA1Lesson13 = lesson(
   "lesson-13", "Daily routines", "Everyday life",
@@ -76,6 +92,14 @@ export const germanA1Lesson13 = lesson(
   ],
   "Use um before clock times and jeden Tag for daily routines.",
   "You can now describe a simple daily routine.",
+  {
+    prompt: "Wann stehst du auf?",
+    instruction: "Say that you get up at seven o'clock.",
+    expectedAnswers: [
+      "Ich stehe um sieben Uhr auf.",
+      "Um sieben Uhr stehe ich auf.",
+    ],
+  },
 );
 export const germanA1Lesson14 = lesson(
   "lesson-14", "Common verbs", "Everyday life",
@@ -101,6 +125,11 @@ export const germanA1Lesson14 = lesson(
   ],
   "Regular present forms follow ich/du/er patterns; irregular verbs such as essen and lesen need practice.",
   "Great! You know several useful everyday verbs.",
+  {
+    prompt: "Was lernst du?",
+    instruction: "Say that you learn German.",
+    expectedAnswers: ["Ich lerne Deutsch.", "Ich lerne die deutsche Sprache."],
+  },
 );
 export const germanA1Lesson15 = lesson(
   "lesson-15", "Everyday life review", "Everyday life",
@@ -140,6 +169,14 @@ export const germanA1Lesson15 = lesson(
   ],
   "Review mein/meine, am weekdays and subject-verb agreement in routine sentences.",
   "Well done! Unit 3 is complete.",
+  {
+    prompt: "Wie stellst du dich kurz vor?",
+    instruction: "Introduce yourself as Mia and say you are 20 years old.",
+    expectedAnswers: [
+      "Ich bin Mia und ich bin zwanzig Jahre alt.",
+      "Mein Name ist Mia und ich bin zwanzig Jahre alt.",
+    ],
+  },
 );
 
 export const germanA1Unit3 = [germanA1Lesson11, germanA1Lesson12, germanA1Lesson13, germanA1Lesson14, germanA1Lesson15] as const;

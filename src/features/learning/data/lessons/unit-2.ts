@@ -26,6 +26,11 @@ export const germanA1Lesson6 = lesson(
   ],
   "Ich bin gives identity; Ich wohne in gives a place; Ich arbeite als gives a profession.",
   "Great! You can now introduce yourself with a name, place and occupation.",
+  {
+    prompt: "Was sagst du, wenn dich jemand nach deinem Wohnort fragt?",
+    instruction: "Say that you live in Berlin.",
+    expectedAnswers: ["Ich wohne in Berlin.", "Ich lebe in Berlin."],
+  },
 );
 export const germanA1Lesson7 = lesson(
   "lesson-7", "Countries and nationalities", "About yourself",
@@ -51,6 +56,11 @@ export const germanA1Lesson7 = lesson(
   ],
   "Ich komme aus asks or gives origin; Ich bin plus an adjective gives nationality.",
   "Excellent! You can now say where you are from and describe your nationality.",
+  {
+    prompt: "Woher kommst du?",
+    instruction: "Say that you come from Morocco.",
+    expectedAnswers: ["Ich komme aus Marokko.", "Ich stamme aus Marokko."],
+  },
 );
 export const germanA1Lesson8 = lesson(
   "lesson-8", "Welche Sprachen sprichst du?", "About yourself",
@@ -75,6 +85,14 @@ export const germanA1Lesson8 = lesson(
   ],
   "Use Ich spreche ... for languages and ein bisschen for a basic level.",
   "Good work! You can now talk about the languages you speak.",
+  {
+    prompt: "Welche Sprachen sprichst du?",
+    instruction: "Say that you speak a little German.",
+    expectedAnswers: [
+      "Ich spreche ein bisschen Deutsch.",
+      "Ich kann ein bisschen Deutsch sprechen.",
+    ],
+  },
 );
 export const germanA1Lesson9 = lesson(
   "lesson-9", "Personal pronouns", "About yourself",
@@ -105,6 +123,11 @@ export const germanA1Lesson9 = lesson(
   ],
   "Remember all eight forms: ich, du, er, sie, es, wir, ihr and Sie. Lowercase sie means she or they; capitalized Sie means formal you.",
   "Excellent! You can now recognize the main personal pronouns and match them to sentences.",
+  {
+    prompt: "Was sagt ihr über euch?",
+    instruction: "Say that you learn German, using wir.",
+    expectedAnswers: ["Wir lernen Deutsch.", "Wir studieren Deutsch."],
+  },
 );
 export const germanA1Lesson10 = lesson(
   "lesson-10", "About yourself review", "About yourself",
@@ -141,6 +164,14 @@ export const germanA1Lesson10 = lesson(
   ],
   "Combine Ich bin, Ich komme aus and Ich spreche to describe yourself clearly.",
   "Brilliant! Unit 2 is complete. You can now introduce and describe yourself.",
+  {
+    prompt: "Was kannst du auf Deutsch sagen?",
+    instruction: "Say that you speak a little German.",
+    expectedAnswers: [
+      "Ich spreche ein bisschen Deutsch.",
+      "Ich kann ein bisschen Deutsch sprechen.",
+    ],
+  },
 );
 
 export const germanA1Unit2 = [germanA1Lesson6, germanA1Lesson7, germanA1Lesson8, germanA1Lesson9, germanA1Lesson10] as const;

@@ -84,11 +84,14 @@ export function LessonPlayer({ lesson }: LessonPlayerProps) {
 
   const vocabulary = lesson.vocabulary;
   const questions = lesson.questions;
+  const speakingExercise = lesson.speakingExercise;
 
   const currentVocabulary = vocabulary[vocabularyIndex];
-  const speakingVocabulary = vocabulary[0];
   const currentQuestion = questions[questionIndex];
   const listeningText = currentQuestion?.audioText;
+  const transcriptMatchesSpeakingAnswer = speakingExercise.expectedAnswers.some(
+    (answer) => normalizeSpeech(transcript) === normalizeSpeech(answer),
+  );
 
   const isCorrect = selectedAnswer === currentQuestion?.correct;
 
@@ -608,7 +611,7 @@ export function LessonPlayer({ lesson }: LessonPlayerProps) {
         )}
 
         {/* SPEAK */}
-        {stage === "speak" && speakingVocabulary && (
+        {stage === "speak" && (
           <motion.section
             key="speak"
             initial={shouldReduceMotion ? false : { opacity: 0, y: 12 }}
@@ -638,15 +641,15 @@ export function LessonPlayer({ lesson }: LessonPlayerProps) {
                 German prompt
               </p>
               <p className="mt-3 text-xl font-bold">
-                Wie sagt man das auf Deutsch?
+                {speakingExercise.prompt}
               </p>
               <p className="mt-2 text-sm text-muted">
-                Say this in German: “{speakingVocabulary.english}”
+                {speakingExercise.instruction}
               </p>
               <button
                 type="button"
                 disabled={!isSupported}
-                onClick={() => speak("Wie sagt man das auf Deutsch?")}
+                onClick={() => speak(speakingExercise.prompt)}
                 className="mx-auto mt-4 inline-flex items-center gap-2 rounded-xl border border-border px-4 py-2.5 text-sm font-semibold text-primary transition hover:bg-primary/5 disabled:cursor-not-allowed disabled:opacity-40"
                 title={
                   isSupported
@@ -705,10 +708,9 @@ export function LessonPlayer({ lesson }: LessonPlayerProps) {
                 </p>
                 <p className="mt-2 text-sm font-semibold">“{transcript}”</p>
                 <p className="mt-2 text-sm leading-6 text-muted">
-                  {normalizeSpeech(transcript) ===
-                  normalizeSpeech(speakingVocabulary.german)
-                    ? "This transcript matches the model answer. Recognition can still mishear speech, so use it as a rough guide."
-                    : "Compare this transcript with the model answer. Recognition can mishear speech and doesn’t assess pronunciation."}
+                  {transcriptMatchesSpeakingAnswer
+                    ? "This transcript matches one of the expected answers. Recognition can still mishear speech, so use it as a rough guide."
+                    : "Compare this transcript with the expected answers. Recognition can mishear speech and doesn’t assess pronunciation."}
                 </p>
               </div>
             )}
@@ -722,15 +724,16 @@ export function LessonPlayer({ lesson }: LessonPlayerProps) {
                 className="inline-flex items-center gap-2 rounded-lg px-1 py-2 text-sm font-semibold text-primary hover:underline"
               >
                 <Eye size={16} />
-                {showSpeakingAnswer ? "Hide model answer" : "Show model answer"}
+                {showSpeakingAnswer
+                  ? "Hide expected answers"
+                  : "Show expected answers"}
               </button>
               {showSpeakingAnswer && (
-                <p className="mt-2 rounded-xl border border-border p-4 text-lg font-bold">
-                  {speakingVocabulary.german}
-                  <span className="ml-2 text-sm font-medium text-muted">
-                    {speakingVocabulary.pronunciation}
-                  </span>
-                </p>
+                <ul className="mt-2 space-y-2 rounded-xl border border-border p-4 text-lg font-bold">
+                  {speakingExercise.expectedAnswers.map((answer) => (
+                    <li key={answer}>{answer}</li>
+                  ))}
+                </ul>
               )}
             </div>
 
