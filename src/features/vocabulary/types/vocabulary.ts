@@ -9,7 +9,13 @@ export type VocabularyCategory =
   | "food"
   | "travel"
   | "daily-life"
-  | "alphabet";
+  | "alphabet"
+  | "work"
+  | "opinions"
+  | "society"
+  | "academic"
+  | "culture"
+  | "grammar";
 
 export interface VocabularyItem {
   id: string;

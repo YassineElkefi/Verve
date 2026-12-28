@@ -1,5 +1,14 @@
+import {
+  cefrLevels,
+  countryBySlug,
+  getCourseId,
+  getCourseLevel,
+  getCourseLanguageSlug,
+} from "../../learning/data/countries.ts";
+import type { CefrLevel } from "@/features/learning/types/course";
 import type {
   LearningFocus,
+  PlacedLevels,
   UserPreferences,
 } from "../types/preferences";
 
@@ -10,6 +19,7 @@ export const DEFAULT_PREFERENCES: UserPreferences = {
   weeklyLessonGoal: 5,
   learningFocus: "balanced",
   activeCourseId: DEFAULT_ACTIVE_COURSE_ID,
+  placedLevels: {},
 };
 
 export function normalizePreferences(value: unknown): UserPreferences {
@@ -46,5 +56,36 @@ export function normalizePreferences(value: unknown): UserPreferences {
       ? candidateCourseId
       : DEFAULT_PREFERENCES.activeCourseId;
 
-  return { displayName, weeklyLessonGoal, learningFocus, activeCourseId };
+  const placedLevels: PlacedLevels = {};
+  if (candidate.placedLevels && typeof candidate.placedLevels === "object") {
+    for (const [slug, level] of Object.entries(candidate.placedLevels)) {
+      if (
+        countryBySlug[slug] &&
+        typeof level === "string" &&
+        cefrLevels.includes(level as CefrLevel)
+      ) {
+        placedLevels[slug] = level as CefrLevel;
+      }
+    }
+  }
+
+  // A saved active course can never sit below that language's placement floor.
+  const activeSlug = getCourseLanguageSlug(activeCourseId);
+  const activeLevel = getCourseLevel(activeCourseId);
+  const placedFloor = activeSlug ? placedLevels[activeSlug] : undefined;
+  const resolvedActiveCourseId =
+    activeSlug &&
+    activeLevel &&
+    placedFloor &&
+    cefrLevels.indexOf(activeLevel) < cefrLevels.indexOf(placedFloor)
+      ? getCourseId(activeSlug, placedFloor)
+      : activeCourseId;
+
+  return {
+    displayName,
+    weeklyLessonGoal,
+    learningFocus,
+    activeCourseId: resolvedActiveCourseId,
+    placedLevels,
+  };
 }

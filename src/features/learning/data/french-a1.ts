@@ -3,7 +3,7 @@ import {
   type LanguageCourseSeed,
 } from "./language-course-builder.ts";
 
-const frenchA1Seed: LanguageCourseSeed = {
+export const frenchA1Seed: LanguageCourseSeed = {
   id: "french-a1",
   language: "French",
   languageCode: "fr-FR",

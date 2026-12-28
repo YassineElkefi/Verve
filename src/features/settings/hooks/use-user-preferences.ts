@@ -25,5 +25,9 @@ export function useUserPreferences() {
     }
   }, []);
 
-  return { ...snapshot, savePreferences };
+  const applyPreferences = useCallback((value: UserPreferences) => {
+    preferencesRepository.applyPreferences(value);
+  }, []);
+
+  return { ...snapshot, savePreferences, applyPreferences };
 }

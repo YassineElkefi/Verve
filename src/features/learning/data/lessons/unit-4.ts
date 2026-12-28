@@ -1,7 +1,7 @@
-import { lesson, selectVocabulary, vocab } from "./lesson-helpers";
-import { germanA1Unit1 } from "./unit-1";
-import { germanA1Unit2 } from "./unit-2";
-import { germanA1Unit3 } from "./unit-3";
+import { lesson, selectVocabulary, vocab } from "./lesson-helpers.ts";
+import { germanA1Unit1 } from "./unit-1.ts";
+import { germanA1Unit2 } from "./unit-2.ts";
+import { germanA1Unit3 } from "./unit-3.ts";
 
 export const germanA1Lesson16 = lesson(
   "lesson-16", "Places in town", "Around town",

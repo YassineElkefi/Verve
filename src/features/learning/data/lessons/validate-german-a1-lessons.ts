@@ -1,4 +1,4 @@
-import { germanA1Course } from "@/features/learning/data/german-a1";
+import { germanA1Course } from "../german-a1.ts";
 import type { LessonContent } from "@/features/learning/types/lesson-content";
 import type { VocabularyItem } from "@/features/vocabulary/types/vocabulary";
 

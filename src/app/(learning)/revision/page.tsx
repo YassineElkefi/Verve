@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import Link from "next/link";
 import {
   ArrowRight,
@@ -54,8 +54,11 @@ const ratings: {
   },
 ];
 
-function RevisionContent() {
-  const activeCourse = useActiveCourse();
+function RevisionContent({
+  activeCourse,
+}: {
+  activeCourse: ReturnType<typeof useActiveCourse>;
+}) {
   const course = activeCourse.course;
   const shouldReduceMotion = useReducedMotion();
   const {
@@ -74,13 +77,6 @@ function RevisionContent() {
   const [showAnswer, setShowAnswer] = useState(false);
   const [sessionReviewed, setSessionReviewed] = useState(0);
   const [sessionTotal, setSessionTotal] = useState<number | null>(null);
-
-  useEffect(() => {
-    stop();
-    setShowAnswer(false);
-    setSessionReviewed(0);
-    setSessionTotal(null);
-  }, [activeCourse.activeCourseId, stop]);
 
   const currentCard = dueVocabulary[0];
 
@@ -404,9 +400,13 @@ function RevisionContent() {
 }
 
 export default function RevisionPage() {
+  const activeCourse = useActiveCourse();
   return (
     <AppShell>
-      <RevisionContent />
+      <RevisionContent
+        key={activeCourse.activeCourseId}
+        activeCourse={activeCourse}
+      />
     </AppShell>
   );
 }

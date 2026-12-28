@@ -39,24 +39,20 @@ Whether you're starting from zero or looking to improve your existing skills, Ve
 
 ## 🌍 Languages
 
-Verve currently offers five playable A1 courses:
+Verve offers **36 playable courses** — six countries × six CEFR tiers (A1–C2):
 
-| Language | Available content |
-|---|---|
-| 🇩🇪 German | A1 — Complete course |
-| 🇫🇷 French | A1 — Complete course |
-| 🇬🇧 English | A1 — Complete course |
-| 🇪🇸 Spanish | A1 — Complete course |
-| 🇷🇺 Russian | A1 — Complete course |
-| 🇮🇹 Italian | A1 — Complete course |
+| Country | Language | Available content |
+|---|---|---|
+| 🇩🇪 Germany | German | A1 – C2 (complete) |
+| 🇪🇸 Spain | Spanish | A1 – C2 (complete) |
+| 🇫🇷 France | French | A1 – C2 (complete) |
+| 🇮🇹 Italy | Italian | A1 – C2 (complete) |
+| 🇬🇧 United Kingdom | English | A1 – C2 (complete) |
+| 🇷🇺 Russia | Russian | A1 – C2 (complete) |
 
-Each A1 course includes **20 lessons organized into 4 units**, providing a structured introduction to the language.
+Every course includes **20 lessons organized into 4 units**, with CEFR-aligned vocabulary, grammar checks, reading and listening comprehension, and speaking tasks. German A1 is handcrafted; the remaining courses are built from structured, language-specific content banks.
 
-Additional courses are available as previews:
-
-- 🇩🇪 German A2, B1, B2, C1 and C2.
-
-The course architecture is designed to support additional languages and proficiency levels without duplicating the entire learning experience.
+Courses are selected **by country**, and each country keeps its own independent A1–C2 progress, vocabulary, and placement.
 
 ---
 
@@ -81,7 +77,8 @@ Everything reflects your actual learning activity rather than hardcoded demonstr
 
 Learn through carefully organized courses and interactive lessons.
 
-- Multiple languages and proficiency levels.
+- Six country-based language paths, each with all six CEFR tiers (A1–C2).
+- Country and tier selectors, with independent progress for every language.
 - Structured courses with units and lessons.
 - Interactive, multi-stage lesson experiences.
 - Vocabulary introduction and comprehension.
@@ -134,7 +131,7 @@ The system prioritizes words that need reinforcement, helping you retain vocabul
 
 Not everyone starts at the same level.
 
-Verve includes a German placement test designed to estimate your CEFR starting level.
+Verve includes a **6-band placement test for every language** (24 questions per language, 4 per CEFR band).
 
 The assessment covers:
 
@@ -143,7 +140,7 @@ The assessment covers:
 - Reading comprehension.
 - Everyday language usage.
 
-Your results are saved to your account so your learning journey can reflect your assessed proficiency.
+Passing a band requires at least 3 of 4 correct at that band and every preceding band. Your result is saved to your account, sets your active course to the recommended CEFR tier (for example, `spanish-b1`), and hides all tiers below your placed level. You can retake the test at any time to update your placement.
 
 ### 📈 Progress & Statistics
 
@@ -298,7 +295,8 @@ The REST API is organized into two main groups:
 |---|---|---|
 | `/api/user/progress` | GET / PUT | Retrieve or update learning progress |
 | `/api/user/vocabulary` | GET / PUT | Retrieve or update vocabulary data |
-| `/api/user/preferences` | GET / PUT | Retrieve or update user preferences |
+| `/api/user/preferences` | GET / PATCH | Retrieve or update user preferences |
+| `/api/user/placement-test` | GET / POST | Retrieve or submit placement results and update the active tier |
 | `/api/user/achievements` | GET | Retrieve unlocked achievements |
 
 All `/api/user` endpoints require an authenticated session cookie.
@@ -373,6 +371,7 @@ Create your account at `/register` and start learning!
 | `npm run build` | Build the application for production |
 | `npm run start` | Start the production server |
 | `npm run lint` | Run linting |
+| `npm test` | Run unit tests |
 
 ---
 
@@ -408,7 +407,7 @@ Verve is an evolving project, and there's plenty more to explore.
 Areas of continued development include:
 
 - Improving lesson content and curriculum quality.
-- Expanding language and proficiency-level coverage.
+- Expanding country and language coverage.
 - Making speaking exercises more interactive.
 - Improving conversational practice.
 - Enhancing vocabulary retention and revision.

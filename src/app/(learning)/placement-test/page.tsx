@@ -11,25 +11,28 @@ import {
 } from "lucide-react";
 
 import { AppShell } from "@/components/layout/app-shell";
-import {
-  ActiveCourseSwitcher,
-  useActiveCourse,
-} from "@/features/learning/components/active-course-switcher";
+import { useActiveCourse } from "@/features/learning/components/active-course-switcher";
 import {
   evaluateCoursePlacement,
   getCoursePlacementQuestions,
 } from "@/features/learning/data/course-placement-tests";
 import {
+  cefrLevelNames,
+  countries,
+  getCourseId,
+} from "@/features/learning/data/countries";
+import {
   type PlacementAnswers,
   type PlacementResult,
 } from "@/features/learning/data/placement-test";
 import { requestJson } from "@/lib/api-client";
+import type { UserPreferences } from "@/features/settings/types/preferences";
 
 export default function PlacementTestPage() {
   const activeCourse = useActiveCourse();
   return (
     <PlacementTestSession
-      key={activeCourse.activeCourseId}
+      key={activeCourse.country.languageSlug}
       activeCourse={activeCourse}
     />
   );
@@ -40,8 +43,9 @@ function PlacementTestSession({
 }: {
   activeCourse: ReturnType<typeof useActiveCourse>;
 }) {
-  const course = activeCourse.course;
-  const questions = getCoursePlacementQuestions(activeCourse.activeCourseId) ?? [];
+  const country = activeCourse.country;
+  const entryCourseId = getCourseId(country.languageSlug, "A1");
+  const questions = getCoursePlacementQuestions(entryCourseId) ?? [];
   const [questionIndex, setQuestionIndex] = useState(0);
   const [selectedAnswer, setSelectedAnswer] = useState<number | null>(null);
   const [answers, setAnswers] = useState<PlacementAnswers>({});
@@ -56,16 +60,19 @@ function PlacementTestSession({
     setIsSaving(true);
     setSaveError(null);
     try {
-      await requestJson<{ result: PlacementResult }>(
-        "/api/user/placement-test",
-        {
-          method: "POST",
-          body: JSON.stringify({
-            courseId: activeCourse.activeCourseId,
-            answers: testAnswers,
-          }),
-        },
-      );
+      const response = await requestJson<{
+        result: PlacementResult;
+        preferences?: UserPreferences;
+      }>("/api/user/placement-test", {
+        method: "POST",
+        body: JSON.stringify({
+          language: country.languageSlug,
+          answers: testAnswers,
+        }),
+      });
+      if (response.preferences) {
+        activeCourse.applyPreferences(response.preferences);
+      }
       setIsSaved(true);
     } catch (error) {
       setSaveError(
@@ -85,7 +92,7 @@ function PlacementTestSession({
     setAnswers(nextAnswers);
 
     if (questionIndex === questions.length - 1) {
-      setResult(evaluateCoursePlacement(activeCourse.activeCourseId, nextAnswers));
+      setResult(evaluateCoursePlacement(entryCourseId, nextAnswers));
       void saveResult(nextAnswers);
       return;
     }
@@ -119,54 +126,85 @@ function PlacementTestSession({
             PLACEMENT TEST
           </div>
           <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">
-            Find your {course.language} level
+            Find your {country.language} level
           </h1>
           <p className="mt-2 text-sm text-muted">
-            {course.id === "german-a1"
-              ? "Answer 24 short questions across grammar, vocabulary, reading and everyday language."
-              : `Check your familiarity with ${course.language} A1 using questions from your course lessons. Higher levels are not assessed yet.`}
+            Answer 24 short questions across A1–C2, covering grammar, vocabulary,
+            reading and everyday language. You will be placed directly in the
+            right CEFR tier.
           </p>
         </header>
 
-        <ActiveCourseSwitcher
-          activeCourseId={activeCourse.activeCourseId}
-          isLoading={activeCourse.isLoading}
-          hasLoaded={activeCourse.hasLoaded}
-          isSaving={activeCourse.isSaving}
-          error={activeCourse.error}
-          onChange={(courseId) => void activeCourse.selectCourse(courseId)}
-        />
-
-        {!activeCourse.hasLoaded ? (
-          <div className="verve-card p-8 text-center text-sm text-muted" role="status">
-            {activeCourse.isLoading
-              ? "Loading your selected language..."
-              : "Your selected course could not be loaded. Try refreshing the page."}
+        <section aria-label="Choose a country">
+          <p className="mb-2 text-[10px] font-bold tracking-widest text-muted">
+            CHOOSE A COUNTRY TO ASSESS
+          </p>
+          <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+            {countries.map((option) => {
+              const isCurrent = option.id === country.id;
+              const placed = activeCourse.placedLevels[option.languageSlug];
+              return (
+                <button
+                  key={option.id}
+                  type="button"
+                  disabled={activeCourse.isSaving}
+                  aria-pressed={isCurrent}
+                  onClick={() =>
+                    void activeCourse.selectCountry(option.languageSlug)
+                  }
+                  className={`flex min-h-14 items-center gap-2.5 rounded-xl border px-3 py-2 text-left transition disabled:opacity-60 ${
+                    isCurrent
+                      ? "border-primary/40 bg-primary/10"
+                      : "border-border bg-surface hover:border-primary/30"
+                  }`}
+                >
+                  <span className="text-xl" aria-hidden="true">
+                    {option.flag}
+                  </span>
+                  <span className="min-w-0 flex-1">
+                    <span className="block truncate text-xs font-bold">
+                      {option.name}
+                    </span>
+                    <span className="block truncate text-[11px] text-muted">
+                      {placed
+                        ? `Currently ${placed} · ${cefrLevelNames[placed]}`
+                        : "Not assessed yet"}
+                    </span>
+                  </span>
+                </button>
+              );
+            })}
           </div>
-        ) : result ? (
+        </section>
+
+        {result ? (
           <section className="verve-card p-6 text-center sm:p-10">
             <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-primary/10 text-primary">
               <CheckCircle2 size={32} />
             </div>
             <p className="mt-5 text-xs font-bold tracking-widest text-primary">
-              {course.id === "german-a1"
-                ? "YOUR ESTIMATED LEVEL"
-                : "YOUR A1 COURSE CHECK"}
+              YOUR ESTIMATED {country.language.toUpperCase()} LEVEL
             </p>
             <p className="mt-2 text-5xl font-extrabold">{result.level}</p>
+            <p className="text-sm font-semibold text-muted">
+              {cefrLevelNames[result.level]}
+            </p>
             <p className="mx-auto mt-3 max-w-md text-sm leading-6 text-muted">
               You answered {result.correct} of {result.total} questions
-              correctly.{" "}
-              {course.id === "german-a1"
-                ? "Level estimates require at least 3 of 4 correct at each preceding level. This is a starting estimate, not an official certification."
-                : `This check covers ${course.language} A1 course content only. It does not estimate levels above A1.`}
+              correctly. Levels require at least 3 of 4 correct at every
+              preceding band. This is a starting estimate, not an official
+              certification.
             </p>
 
             <div className="mx-auto mt-6 grid max-w-xl grid-cols-2 gap-2 sm:grid-cols-3">
               {result.scores.map(({ level, correct, total }) => (
                 <div
                   key={level}
-                  className="rounded-xl border border-border bg-background p-3"
+                  className={`rounded-xl border p-3 ${
+                    level === result.level
+                      ? "border-primary/40 bg-primary/10"
+                      : "border-border bg-background"
+                  }`}
                 >
                   <p className="text-xs font-bold">CEFR {level}</p>
                   <p className="mt-1 text-xs text-muted">
@@ -183,11 +221,15 @@ function PlacementTestSession({
             )}
             {isSaved && (
               <p role="status" className="mt-5 text-sm font-semibold text-primary">
-                Your placement result is saved to your account.
+                Your {country.language} placement is saved. Tiers below CEFR{" "}
+                {result.level} are now hidden.
               </p>
             )}
             {saveError && (
-              <div role="alert" className="mt-5 rounded-xl bg-danger/10 p-4 text-sm text-danger">
+              <div
+                role="alert"
+                className="mt-5 rounded-xl bg-danger/10 p-4 text-sm text-danger"
+              >
                 <p>{saveError}</p>
                 <button
                   type="button"
@@ -205,7 +247,7 @@ function PlacementTestSession({
                 href="/courses"
                 className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-primary px-5 py-3 text-sm font-bold text-white"
               >
-                Return to courses
+                Start {country.language} {result.level}
                 <ArrowRight size={16} />
               </Link>
               <button
@@ -276,7 +318,7 @@ function PlacementTestSession({
           </section>
         ) : (
           <p role="alert" className="rounded-xl bg-danger/10 p-4 text-sm text-danger">
-            No placement questions are available for {course.language}.
+            No placement questions are available for {country.language}.
           </p>
         )}
       </div>

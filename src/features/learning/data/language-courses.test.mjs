@@ -34,7 +34,7 @@ test("each new A1 course has four complete units with playable lessons", () => {
         assert.ok(content.vocabulary.length >= 3);
         assert.ok(content.explanations.length > 0);
         assert.ok(content.speakingExercise.expectedAnswers.length > 0);
-        assert.equal(content.questions.length, lesson.type === "review" ? 10 : 3);
+        assert.equal(content.questions.length, lesson.type === "review" ? 10 : 6);
         for (const question of content.questions) {
           assert.ok(question.options[question.correct]);
         }

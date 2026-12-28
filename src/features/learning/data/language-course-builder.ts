@@ -1,10 +1,18 @@
 import type {
+  CefrLevel,
   CourseCurriculum,
   CourseLesson,
   CourseUnit,
 } from "@/features/learning/types/course";
-import type { LessonContent, LessonQuestion } from "@/features/learning/types/lesson-content";
-import type { VocabularyCategory, VocabularyItem } from "@/features/vocabulary/types/vocabulary";
+import type {
+  LessonContent,
+  LessonExplanation,
+  LessonQuestion,
+} from "@/features/learning/types/lesson-content";
+import type {
+  VocabularyCategory,
+  VocabularyItem,
+} from "@/features/vocabulary/types/vocabulary";
 
 export interface LanguageLessonSeed {
   title: string;
@@ -16,10 +24,20 @@ export interface LanguageLessonSeed {
   speakingPrompt: string;
 }
 
+/** [prompt, four options, index of the correct option, explanation] */
+export type GrammarQuestionSeed = [
+  string,
+  [string, string, string, string],
+  number,
+  string,
+];
+
 export interface LanguageUnitSeed {
   title: string;
   description: string;
+  canDo?: string;
   lessons: LanguageLessonSeed[];
+  grammarChecks?: GrammarQuestionSeed[];
 }
 
 export interface LanguageCourseSeed {
@@ -29,6 +47,7 @@ export interface LanguageCourseSeed {
   flag: string;
   title: string;
   description: string;
+  level?: CefrLevel;
   units: LanguageUnitSeed[];
 }
 
@@ -61,22 +80,28 @@ export function buildLanguageCourse(seed: LanguageCourseSeed): BuiltLanguageCour
     throw new Error(`${seed.id} contains incomplete lesson data.`);
   }
 
+  const level: CefrLevel = seed.level ?? "A1";
+  const allLessons = seed.units.flatMap((unit) => unit.lessons);
   const meanings = [
-    ...new Set(seed.units.flatMap((unit) => unit.lessons.flatMap((lesson) =>
-      lesson.terms.map(([, translation]) => translation),
-    ))),
+    ...new Set(allLessons.flatMap((lesson) => lesson.terms.map(([, translation]) => translation))),
   ];
-  if (meanings.length < 4) {
-    throw new Error(`${seed.id} needs at least four distinct vocabulary meanings.`);
+  const terms = [
+    ...new Set(allLessons.flatMap((lesson) => lesson.terms.map(([term]) => term))),
+  ];
+  const translations = [
+    ...new Set(allLessons.map((lesson) => lesson.exampleTranslation)),
+  ];
+  if (meanings.length < 6 || terms.length < 6 || translations.length < 4) {
+    throw new Error(`${seed.id} needs a broader phrase and example collection.`);
   }
 
   const lessonContent: Record<string, LessonContent> = {};
   let questionNumber = 0;
-  const units: CourseUnit[] = seed.units.map((unit, unitIndex) => ({
-    id: `unit-${unitIndex + 1}`,
-    title: unit.title,
-    description: unit.description,
-    lessons: unit.lessons.map((lessonSeed, lessonIndex) => {
+  const units: CourseUnit[] = seed.units.map((unit, unitIndex) => {
+    const unitVocabulary: VocabularyItem[] = [];
+    const grammarChecks = unit.grammarChecks ?? [];
+
+    const lessons: CourseLesson[] = unit.lessons.map((lessonSeed, lessonIndex) => {
       const lessonNumber = unitIndex * 5 + lessonIndex + 1;
       const id = `lesson-${lessonNumber}`;
       const type = lessonIndex === 4 ? "review" : "lesson";
@@ -88,26 +113,35 @@ export function buildLanguageCourse(seed: LanguageCourseSeed): BuiltLanguageCour
         type,
         status: "available",
       };
-      const vocabulary: VocabularyItem[] = lessonSeed.terms.map(
-        ([term, translation, category], termIndex) => ({
-          id: `${seed.id}-${id}-word-${termIndex + 1}`,
-          courseId: seed.id,
-          lessonId: id,
-          term,
-          translation,
-          languageCode: seed.languageCode,
-          example: lessonSeed.example,
-          exampleTranslation: lessonSeed.exampleTranslation,
-          category,
-        }),
-      );
-      const questions = buildQuestions(
+      // Review lessons recycle canonical vocabulary from earlier lessons in the unit
+      // so spaced-repetition cards are never duplicated.
+      const vocabulary: VocabularyItem[] =
+        type === "review"
+          ? unitVocabulary.filter((_, index) => index % 2 === 0).slice(0, 8)
+          : lessonSeed.terms.map(([term, translation, category], termIndex) => ({
+              id: `${seed.id}-${id}-word-${termIndex + 1}`,
+              courseId: seed.id,
+              lessonId: id,
+              term,
+              translation,
+              languageCode: seed.languageCode,
+              example: lessonSeed.example,
+              exampleTranslation: lessonSeed.exampleTranslation,
+              category,
+            }));
+
+      const questions = buildQuestions({
         vocabulary,
         meanings,
-        type === "review" ? 10 : vocabulary.length,
-        () => questionNumber++,
-        lessonSeed.example,
-      );
+        terms,
+        translations,
+        count: type === "review" ? 10 : 6,
+        nextQuestionNumber: () => questionNumber++,
+        example: lessonSeed.example,
+        exampleTranslation: lessonSeed.exampleTranslation,
+        grammarChecks,
+        language: seed.language,
+      });
 
       lessonContent[id] = {
         id,
@@ -116,14 +150,7 @@ export function buildLanguageCourse(seed: LanguageCourseSeed): BuiltLanguageCour
         unitTitle: unit.title,
         introduction: lessonSeed.description,
         vocabulary,
-        explanations: [
-          {
-            title: lessonSeed.focus,
-            subtitle: `A1 · ${seed.language}`,
-            description: lessonSeed.description,
-            example: lessonSeed.example,
-          },
-        ],
+        explanations: buildExplanations(lessonSeed, unit, level, seed.language),
         questions,
         speakingExercise: {
           prompt: lessonSeed.speakingPrompt,
@@ -134,9 +161,17 @@ export function buildLanguageCourse(seed: LanguageCourseSeed): BuiltLanguageCour
         reminder: lessonSeed.focus,
       };
 
+      if (type !== "review") unitVocabulary.push(...vocabulary);
       return lesson;
-    }),
-  }));
+    });
+
+    return {
+      id: `unit-${unitIndex + 1}`,
+      title: unit.title,
+      description: unit.description,
+      lessons,
+    };
+  });
 
   return {
     curriculum: {
@@ -144,7 +179,7 @@ export function buildLanguageCourse(seed: LanguageCourseSeed): BuiltLanguageCour
       language: seed.language,
       languageCode: seed.languageCode,
       flag: seed.flag,
-      level: "A1",
+      level,
       title: seed.title,
       description: seed.description,
       units,
@@ -153,35 +188,205 @@ export function buildLanguageCourse(seed: LanguageCourseSeed): BuiltLanguageCour
   };
 }
 
-function buildQuestions(
-  vocabulary: VocabularyItem[],
-  meanings: string[],
-  count: number,
-  nextQuestionNumber: () => number,
-  audioText: string,
-): LessonQuestion[] {
-  return Array.from({ length: count }, (_, index) => {
-    const item = vocabulary[index % vocabulary.length];
-    const distractors = meanings.filter(
-      (meaning) => meaning !== item.translation,
-    );
-    const offset = nextQuestionNumber() % distractors.length;
-    const options = Array.from({ length: 3 }, (_, distractorIndex) =>
-      distractors[(offset + distractorIndex) % distractors.length],
-    );
-    const correct = (index + Math.floor(index / vocabulary.length)) % 4;
-    options.splice(correct, 0, item.translation);
-
-    return {
-      prompt:
-        index === 0
-          ? "Listen to the phrase. What does it mean?"
-          : `What does “${item.term}” mean?`,
-      options,
-      correct,
-      explanation: `“${item.term}” means “${item.translation}.”`,
-      ...(index === 0 ? { audioText } : {}),
-    };
-  });
+function buildExplanations(
+  lessonSeed: LanguageLessonSeed,
+  unit: LanguageUnitSeed,
+  level: CefrLevel,
+  language: string,
+): LessonExplanation[] {
+  return [
+    {
+      title: lessonSeed.focus,
+      subtitle: `CEFR ${level} · ${language}`,
+      description: lessonSeed.description,
+      example: lessonSeed.example,
+    },
+    {
+      title: "How it works",
+      subtitle: "Grammar & usage",
+      description:
+        unit.canDo ??
+        `Use this language in context to express yourself clearly at CEFR ${level} level.`,
+      example: lessonSeed.example,
+    },
+    {
+      title: "In conversation",
+      subtitle: "Meaning in context",
+      description: `“${lessonSeed.example}” means “${lessonSeed.exampleTranslation}”. Notice how the key expressions fit together naturally.`,
+      example: lessonSeed.example,
+    },
+  ];
 }
 
+interface QuestionBuildInput {
+  vocabulary: readonly VocabularyItem[];
+  meanings: readonly string[];
+  terms: readonly string[];
+  translations: readonly string[];
+  count: number;
+  nextQuestionNumber: () => number;
+  example: string;
+  exampleTranslation: string;
+  grammarChecks: readonly GrammarQuestionSeed[];
+  language: string;
+}
+
+function buildQuestions(input: QuestionBuildInput): LessonQuestion[] {
+  const {
+    vocabulary,
+    meanings,
+    terms,
+    translations,
+    count,
+    nextQuestionNumber,
+    example,
+    exampleTranslation,
+    grammarChecks,
+    language,
+  } = input;
+
+  const questions: LessonQuestion[] = [];
+  const usedPrompts = new Set<string>();
+
+  function addUnique(question: LessonQuestion) {
+    if (usedPrompts.has(question.prompt)) return;
+    usedPrompts.add(question.prompt);
+    questions.push(question);
+  }
+
+  function pickDistractors(
+    pool: readonly string[],
+    correct: string,
+    offset: number,
+    amount = 3,
+  ): string[] {
+    const candidates = pool.filter((value) => value !== correct);
+    const chosen: string[] = [];
+    for (let index = 0; index < candidates.length && chosen.length < amount; index++) {
+      const candidate = candidates[(offset + index) % candidates.length];
+      if (!chosen.includes(candidate)) chosen.push(candidate);
+    }
+    return chosen;
+  }
+
+  function withCorrect(
+    correct: string,
+    distractors: readonly string[],
+    offset: number,
+  ): { options: string[]; correct: number } {
+    const position = offset % 4;
+    const options = [...distractors.slice(0, 3)];
+    options.splice(position, 0, correct);
+    return { options, correct: position };
+  }
+
+  // 1. Listening comprehension
+  const first = vocabulary[0];
+  if (first) {
+    const { options, correct } = withCorrect(
+      first.translation,
+      pickDistractors(meanings, first.translation, nextQuestionNumber()),
+      nextQuestionNumber(),
+    );
+    addUnique({
+      prompt: "Listen to the phrase. What does it mean?",
+      audioText: example,
+      options,
+      correct,
+      explanation: `“${first.term}” means “${first.translation}.”`,
+    });
+  }
+
+  // 2-4. Vocabulary, translation and sentence completion
+  for (let index = 0; index < vocabulary.length && questions.length < count; index++) {
+    const item = vocabulary[index];
+    const rotation = nextQuestionNumber();
+
+    const meaningOptions = withCorrect(
+      item.translation,
+      pickDistractors(meanings, item.translation, rotation),
+      rotation + index,
+    );
+    addUnique({
+      prompt: `What does “${item.term}” mean?`,
+      options: meaningOptions.options,
+      correct: meaningOptions.correct,
+      explanation: `“${item.term}” means “${item.translation}.”`,
+    });
+
+    const termOptions = withCorrect(
+      item.term,
+      pickDistractors(terms, item.term, rotation + 1),
+      rotation + index + 1,
+    );
+    addUnique({
+      prompt: `How do you say “${item.translation}” in ${language}?`,
+      options: termOptions.options,
+      correct: termOptions.correct,
+      explanation: `“${item.translation}” is “${item.term}” in ${language}.`,
+    });
+
+    const gapPrompt = example.toLocaleLowerCase().includes(item.term.toLocaleLowerCase())
+      ? `Complete the sentence: “${example.replace(
+          new RegExp(escapeRegExp(item.term), "i"),
+          "______",
+        )}”`
+      : `Which expression belongs to “${example}”?`;
+    const gapOptions = withCorrect(
+      item.term,
+      pickDistractors(terms, item.term, rotation + 2),
+      rotation + index + 2,
+    );
+    addUnique({
+      prompt: gapPrompt,
+      options: gapOptions.options,
+      correct: gapOptions.correct,
+      explanation: `“${example}” means “${exampleTranslation}” and uses “${item.term}.”`,
+    });
+  }
+
+  // 5. Authored grammar / usage check
+  for (let index = 0; index < grammarChecks.length && questions.length < count; index++) {
+    const [prompt, options, correct, explanation] = grammarChecks[index];
+    addUnique({ prompt, options: [...options], correct, explanation });
+  }
+
+  // 6. Reading comprehension
+  const readingOptions = withCorrect(
+    exampleTranslation,
+    pickDistractors(translations, exampleTranslation, nextQuestionNumber()),
+    nextQuestionNumber(),
+  );
+  addUnique({
+    prompt: `Read carefully: “${example}” — what does it mean?`,
+    options: readingOptions.options,
+    correct: readingOptions.correct,
+    explanation: `“${example}” translates as “${exampleTranslation}.”`,
+  });
+
+  // Fill remaining review slots with cycling vocabulary checks.
+  let cycle = 0;
+  while (questions.length < count && vocabulary.length > 0) {
+    const item = vocabulary[cycle % vocabulary.length];
+    const rotation = nextQuestionNumber();
+    const options = withCorrect(
+      item.translation,
+      pickDistractors(meanings, item.translation, rotation),
+      rotation + cycle,
+    );
+    addUnique({
+      prompt: `Review: what does “${item.term}” mean?`,
+      options: options.options,
+      correct: options.correct,
+      explanation: `“${item.term}” means “${item.translation}.”`,
+    });
+    cycle += 1;
+    if (cycle > vocabulary.length * 3) break;
+  }
+
+  return questions.slice(0, count);
+}
+
+function escapeRegExp(value: string): string {
+  return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}

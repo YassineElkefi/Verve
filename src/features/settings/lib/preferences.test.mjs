@@ -15,6 +15,7 @@ test("preferences are normalized and an empty display name is rejected", () => {
     weeklyLessonGoal: 7,
     learningFocus: "lessons",
     activeCourseId: "german-a1",
+    placedLevels: {},
   });
   assert.throws(
     () =>
@@ -45,4 +46,17 @@ test("active course selection persists and missing legacy selections default to 
     }).activeCourseId,
     "german-a1",
   );
+});
+
+test("placement floors are preserved and lift an active course below the placed tier", () => {
+  const normalized = normalizePreferences({
+    displayName: "Sam",
+    weeklyLessonGoal: 5,
+    learningFocus: "balanced",
+    activeCourseId: "spanish-a1",
+    placedLevels: { spanish: "B1", german: "C1", invalid: "A2", french: "X1" },
+  });
+
+  assert.equal(normalized.activeCourseId, "spanish-b1");
+  assert.deepEqual(normalized.placedLevels, { spanish: "B1", german: "C1" });
 });

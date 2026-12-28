@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { motion, useReducedMotion } from "framer-motion";
 import {
   Brain,
@@ -22,8 +22,11 @@ import {
 import { useVocabularyReview } from "@/features/vocabulary/hooks/use-vocabulary-review";
 import { useLanguageSpeech } from "@/features/learning/hooks/use-german-speech";
 
-export default function VocabularyPage() {
-  const activeCourse = useActiveCourse();
+function VocabularyContent({
+  activeCourse,
+}: {
+  activeCourse: ReturnType<typeof useActiveCourse>;
+}) {
   const course = activeCourse.course;
   const [search, setSearch] = useState("");
   const [selectedCategory, setSelectedCategory] = useState("all");
@@ -55,11 +58,6 @@ export default function VocabularyPage() {
     ],
     [courseVocabulary],
   );
-
-  useEffect(() => {
-    setSearch("");
-    setSelectedCategory("all");
-  }, [activeCourse.activeCourseId]);
 
   const unlockedIds = useMemo(
     () => new Set(unlockedVocabulary.map((item) => item.id)),
@@ -462,5 +460,15 @@ export default function VocabularyPage() {
         </div>
       </div>
     </AppShell>
+  );
+}
+
+export default function VocabularyPage() {
+  const activeCourse = useActiveCourse();
+  return (
+    <VocabularyContent
+      key={activeCourse.activeCourseId}
+      activeCourse={activeCourse}
+    />
   );
 }

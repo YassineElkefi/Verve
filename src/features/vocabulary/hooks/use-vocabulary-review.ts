@@ -58,10 +58,12 @@ export function useVocabularyReview(courseId = "german-a1") {
   useEffect(() => {
     if (!now) return;
     let cancelled = false;
-    setIsReviewsLoading(true);
-    setError(null);
-    reviewRepository
-      .load(courseId, now)
+    Promise.resolve()
+      .then(() => {
+        setIsReviewsLoading(true);
+        setError(null);
+        return reviewRepository.load(courseId, now);
+      })
       .then((result) => {
         if (cancelled) return;
         reviewsRef.current = result.reviews;

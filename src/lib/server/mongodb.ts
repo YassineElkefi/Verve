@@ -56,7 +56,7 @@ async function ensureIndexes(database: Db): Promise<void> {
         { unique: true },
       ),
       database.collection("placement_results").createIndex(
-        { userId: 1, language: 1 },
+        { userId: 1, languageSlug: 1 },
         { unique: true },
       ),
     ])

@@ -20,6 +20,7 @@ import {
   useActiveCourse,
 } from "@/features/learning/components/active-course-switcher";
 import { getRegisteredLesson } from "@/features/learning/data/course-registry";
+import { cefrLevelNames, countries } from "@/features/learning/data/countries";
 import { useLearningProgress } from "@/features/progress/hooks/use-learning-progress";
 import { getCourseProgress } from "@/features/progress/lib/progress-metrics";
 
@@ -93,7 +94,8 @@ export default function CoursesPage() {
             </h1>
 
             <p className="mt-2 text-sm text-muted">
-              Explore your learning path and continue building your skills.
+              Choose a country to learn its language, then work through your CEFR
+              tiers at your own pace.
             </p>
           </motion.div>
           <div className="flex flex-wrap items-end gap-3">
@@ -114,6 +116,92 @@ export default function CoursesPage() {
             </Link>
           </div>
         </div>
+
+        {activeCourse.hasLoaded && (
+          <section className="space-y-4" aria-label="Choose a country and level">
+            <div>
+              <p className="mb-2 text-[10px] font-bold tracking-widest text-muted">
+                LEARN A LANGUAGE BY COUNTRY
+              </p>
+              <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-6">
+                {countries.map((option) => {
+                  const isCurrent = option.id === activeCourse.country.id;
+                  const placed = activeCourse.placedLevels[option.languageSlug];
+                  return (
+                    <button
+                      key={option.id}
+                      type="button"
+                      disabled={activeCourse.isSaving}
+                      aria-pressed={isCurrent}
+                      onClick={() =>
+                        void activeCourse.selectCountry(option.languageSlug)
+                      }
+                      className={`flex min-h-16 items-center gap-2.5 rounded-2xl border px-3 py-2.5 text-left transition disabled:opacity-60 ${
+                        isCurrent
+                          ? "border-primary/40 bg-primary/10 shadow-sm"
+                          : "border-border bg-surface hover:border-primary/30 hover:bg-background"
+                      }`}
+                    >
+                      <span className="text-2xl" aria-hidden="true">
+                        {option.flag}
+                      </span>
+                      <span className="min-w-0 flex-1">
+                        <span className="block truncate text-xs font-bold">
+                          {option.name}
+                        </span>
+                        <span className="block truncate text-[11px] text-muted">
+                          {placed ? `Placed ${placed}` : option.language}
+                        </span>
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            <div>
+              <p className="mb-2 text-[10px] font-bold tracking-widest text-muted">
+                {activeCourse.country.language.toUpperCase()} CEFR TIERS
+              </p>
+              <div className="flex flex-wrap gap-2">
+                {activeCourse.visibleLevels.map((level) => {
+                  const isCurrent = course.level === level;
+                  return (
+                    <button
+                      key={level}
+                      type="button"
+                      disabled={activeCourse.isSaving}
+                      aria-pressed={isCurrent}
+                      onClick={() => void activeCourse.selectLevel(level)}
+                      className={`inline-flex min-h-10 items-center gap-2 rounded-xl border px-3.5 py-2 text-xs font-bold transition disabled:opacity-60 ${
+                        isCurrent
+                          ? "border-primary bg-primary text-white"
+                          : "border-border bg-surface text-muted hover:border-primary/40 hover:text-foreground"
+                      }`}
+                    >
+                      <span>{level}</span>
+                      <span className="font-medium opacity-80">
+                        {cefrLevelNames[level]}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+              {activeCourse.placedLevel && (
+                <p className="mt-2 text-xs text-muted">
+                  Your placement placed you at CEFR {activeCourse.placedLevel} in{" "}
+                  {activeCourse.country.language}, so lower tiers are hidden.{" "}
+                  <Link
+                    href="/placement-test"
+                    className="font-semibold text-primary underline"
+                  >
+                    Retake the placement test
+                  </Link>
+                </p>
+              )}
+            </div>
+          </section>
+        )}
 
         {!activeCourse.hasLoaded ? (
           <div className="verve-card p-8 text-center text-sm text-muted" role="status">
@@ -174,7 +262,7 @@ export default function CoursesPage() {
 
                 <span className="flex items-center gap-2">
                   <Sparkles size={15} />
-                  {course.language} · beginner
+                  {course.language} · CEFR {course.level} {cefrLevelNames[course.level ?? "A1"]}
                 </span>
               </div>
 
@@ -221,7 +309,10 @@ export default function CoursesPage() {
           </motion.div>
 
           <div className="grid grid-cols-2 divide-x divide-border sm:grid-cols-4">
-            <CourseMetric label="Course level" value={`${course.level} Beginner`} />
+            <CourseMetric
+              label="Course level"
+              value={`${course.level} ${cefrLevelNames[course.level ?? "A1"]}`}
+            />
             <CourseMetric
               label="Units"
               value={String(course.units.length)}

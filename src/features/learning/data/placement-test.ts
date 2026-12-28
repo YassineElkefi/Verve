@@ -246,11 +246,11 @@ export const MINIMUM_CORRECT_PER_LEVEL = 3;
 
 export function evaluatePlacement(
   answers: PlacementAnswers,
+  bank: readonly PlacementQuestion[] = placementQuestions,
+  languageSlug = "german",
 ): PlacementResult {
   const scores = cefrBands.map((level) => {
-    const questions = placementQuestions.filter(
-      (question) => question.band === level,
-    );
+    const questions = bank.filter((question) => question.band === level);
     return {
       level,
       correct: questions.filter(
@@ -271,7 +271,7 @@ export function evaluatePlacement(
     correct: scores.reduce((total, score) => total + score.correct, 0),
     total: scores.reduce((total, score) => total + score.total, 0),
     scores,
-    recommendedCourseId: `german-${level.toLowerCase()}`,
+    recommendedCourseId: `${languageSlug}-${level.toLowerCase()}`,
   };
 }
 

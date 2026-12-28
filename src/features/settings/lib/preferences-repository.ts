@@ -120,6 +120,15 @@ export const preferencesRepository = {
     }
   },
 
+  applyPreferences(preferences: UserPreferences): void {
+    updateSnapshot({
+      preferences: normalizePreferences(preferences),
+      isLoading: false,
+      hasLoaded: true,
+      error: null,
+    });
+  },
+
   setError(message: string): void {
     updateSnapshot({ ...cachedSnapshot, isLoading: false, error: message });
   },

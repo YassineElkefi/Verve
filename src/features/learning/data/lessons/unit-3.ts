@@ -1,4 +1,4 @@
-import { lesson, selectVocabulary, vocab } from "./lesson-helpers";
+import { lesson, selectVocabulary, vocab } from "./lesson-helpers.ts";
 
 export const germanA1Lesson11 = lesson(
   "lesson-11", "Family and friends", "Everyday life",
