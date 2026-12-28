@@ -1,4 +1,6 @@
 import type { CefrLevel } from "@/features/learning/types/course";
+import { cefrLevels } from "./countries.ts";
+import { generatedConversationScenarios } from "./conversations/index.ts";
 
 export interface ConversationTurn {
   prompt: string;
@@ -45,7 +47,7 @@ export function isAcceptedConversationAnswer(
   );
 }
 
-export const conversationScenarios: ConversationScenario[] = [
+const handcraftedConversationScenarios: ConversationScenario[] = [
   {
     id: "cafe",
     title: "At the café",
@@ -542,4 +544,38 @@ export const conversationScenarios: ConversationScenario[] = [
     ],
   },
 ];
+
+export const conversationScenarios: ConversationScenario[] = [
+  ...handcraftedConversationScenarios,
+  ...generatedConversationScenarios,
+];
+
+/** Scenario library for a language and CEFR tier (exact level by default). */
+export function getConversationScenarios(
+  languageCode: string,
+  level?: CefrLevel,
+  allowedLevels?: readonly CefrLevel[],
+): ConversationScenario[] {
+  return conversationScenarios.filter(
+    (scenario) =>
+      scenario.languageCode === languageCode &&
+      (!level || scenario.level === level) &&
+      (!allowedLevels || allowedLevels.includes(scenario.level)),
+  );
+}
+
+/** Levels with authored conversation practice for a language. */
+export function getAvailableConversationLevels(
+  languageCode: string,
+  allowedLevels?: readonly CefrLevel[],
+): CefrLevel[] {
+  const levels = new Set(
+    conversationScenarios
+      .filter((scenario) => scenario.languageCode === languageCode)
+      .map((scenario) => scenario.level),
+  );
+  return cefrLevels.filter(
+    (level) => levels.has(level) && (!allowedLevels || allowedLevels.includes(level)),
+  );
+}
 

@@ -83,6 +83,8 @@ Learn through carefully organized courses and interactive lessons.
 - Interactive, multi-stage lesson experiences.
 - Vocabulary introduction and comprehension.
 - Practice exercises and knowledge checks.
+- Every answer option is spoken aloud when selected, in the right language voice.
+- Animated success bursts, confetti, trophy badges, and XP count-ups on completion.
 - Automatic lesson completion tracking.
 - XP rewards based on performance.
 
@@ -90,11 +92,12 @@ Learn through carefully organized courses and interactive lessons.
 
 Practice using your target language in conversational contexts.
 
-- Language-specific conversation experiences.
-- Practical everyday expressions.
-- Interactive speaking exercises.
-- Browser-based speech capabilities where supported.
-- Language-aware speech recognition and synthesis.
+- Dedicated scenarios for **all six languages at every CEFR level (A1–C2)**.
+- Conversations follow your active tier, so B1 learners practise B1 dialogue instead of A1.
+- Practical everyday expressions up to formal debates and ethical discussions.
+- Interactive speaking exercises with browser speech recognition where supported.
+- Natural neural voice playback for partner prompts, examples, and your own replies.
+- Animated feedback and completion celebrations.
 
 The goal is to move beyond memorizing words and start using them naturally.
 
@@ -220,7 +223,7 @@ Your progress and preferences are persisted through the backend using MongoDB.
 Verve aims to make learning feel rewarding rather than overwhelming.
 
 - A clean, modern interface.
-- Playful gamification and rewarding interactions.
+- Playful gamification and rewarding interactions (success bursts, confetti, trophy badges), with reduced-motion support.
 - Light and dark themes.
 - Responsive layouts.
 - Consistent language-specific learning experiences.
@@ -255,14 +258,14 @@ Verve is built using modern web technologies with a focus on maintainability, sc
 | Next.js Route Handlers | REST API endpoints |
 | [MongoDB](https://www.mongodb.com/) | Persistent data storage |
 | [MongoDB Node.js Driver](https://www.mongodb.com/docs/drivers/node/current/) | Database connectivity |
+| [node-edge-tts](https://www.npmjs.com/package/node-edge-tts) | Free neural text-to-speech voices |
 | HTTP-only session cookies | Authenticated user sessions |
 
-### Browser Capabilities
+### Speech & Browser Capabilities
 
-Verve also uses browser-supported capabilities where available:
-
-- Speech recognition.
-- Speech synthesis.
+- **Neural text-to-speech** via [node-edge-tts](https://www.npmjs.com/package/node-edge-tts) and Microsoft Edge's free online neural voices (no API key), served through `/api/tts` with curated voices for German, Spanish, French, Italian, English (`en-GB`/`en-US`), and Russian, plus in-memory audio caching and automatic retry.
+- Automatic browser `speechSynthesis` fallback if the neural service is unavailable.
+- Browser speech recognition where supported.
 - Local appearance preferences.
 
 ---
@@ -300,6 +303,12 @@ The REST API is organized into two main groups:
 | `/api/user/achievements` | GET | Retrieve unlocked achievements |
 
 All `/api/user` endpoints require an authenticated session cookie.
+
+**Speech — `/api/tts`**
+
+| Endpoint | Method | Description |
+|---|---|---|
+| `/api/tts?lang=<code>&text=<text>` | GET | Stream neural speech audio (`audio/mpeg`) for supported course languages; public, with a browser speech-synthesis fallback on failure |
 
 ---
 

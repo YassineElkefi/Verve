@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
 import {
@@ -19,10 +19,16 @@ import {
   X,
 } from "lucide-react";
 
+import {
+  CompletionBadge,
+  ConfettiCelebration,
+  SuccessBurst,
+} from "@/features/learning/components/celebration";
 import { useLearningProgress } from "@/features/progress/hooks/use-learning-progress";
 import { useLanguageSpeech } from "@/features/learning/hooks/use-german-speech";
 import { useSpeechRecognition } from "@/features/learning/hooks/use-german-speech-recognition";
 import type { LessonContent } from "@/features/learning/types/lesson-content";
+import type { VocabularyItem } from "@/features/vocabulary/types/vocabulary";
 
 type Stage = "learn" | "understand" | "practice" | "speak" | "complete";
 
@@ -30,6 +36,15 @@ interface LessonPlayerProps {
   lesson: LessonContent;
   languageName: string;
 }
+
+const completionCheer: Record<string, string> = {
+  German: "Sehr gut! 🎉",
+  Spanish: "¡Muy bien! 🎉",
+  French: "Très bien ! 🎉",
+  Italian: "Benissimo! 🎉",
+  English: "Well done! 🎉",
+  Russian: "Отлично! 🎉",
+};
 
 const stages: Stage[] = [
   "learn",
@@ -53,6 +68,41 @@ function normalizeSpeech(text: string, languageCode: string) {
     .replace(/[^\p{L}\p{N}\s]/gu, " ")
     .trim()
     .replace(/\s+/g, " ");
+}
+
+const TARGET_SCRIPT_MARKERS: Record<string, RegExp> = {
+  "de-DE": /[äöüß]/i,
+  "es-ES": /[ñáéíóúü¿¡]/i,
+  "fr-FR": /[àâçéèêëîïôùûœ]/i,
+  "it-IT": /[àèéìíîòóùú]/i,
+  "ru-RU": /[а-яё]/i,
+};
+
+/** Speak target-language options in the course voice and English glosses in English. */
+function getOptionSpeechLanguage(
+  option: string,
+  lessonLanguageCode: string,
+  vocabulary: readonly VocabularyItem[],
+): string {
+  if (lessonLanguageCode.startsWith("en")) return "en-GB";
+  const normalized = option.trim().toLocaleLowerCase(lessonLanguageCode);
+  const terms = vocabulary.map((item) =>
+    item.term.toLocaleLowerCase(lessonLanguageCode),
+  );
+  const meanings = vocabulary.map((item) => item.translation.toLocaleLowerCase("en-GB"));
+  if (terms.includes(normalized)) return lessonLanguageCode;
+  if (meanings.includes(normalized)) return "en-GB";
+  if (TARGET_SCRIPT_MARKERS[lessonLanguageCode]?.test(option)) {
+    return lessonLanguageCode;
+  }
+  const termWords = new Set(
+    terms.flatMap((term) => term.split(/[^\p{L}]+/u).filter((word) => word.length > 2)),
+  );
+  const optionWords = normalized.split(/[^\p{L}]+/u);
+  if (optionWords.some((word) => word.length > 2 && termWords.has(word))) {
+    return lessonLanguageCode;
+  }
+  return "en-GB";
 }
 
 export function LessonPlayer({ lesson, languageName }: LessonPlayerProps) {
@@ -101,6 +151,24 @@ export function LessonPlayer({ lesson, languageName }: LessonPlayerProps) {
 
   const progress = ((stages.indexOf(stage) + 1) / stages.length) * 100;
   const correctAnswers = answers.filter(Boolean).length;
+  const [xpDisplay, setXpDisplay] = useState(0);
+
+  const earnedXp = correctAnswers * 10;
+  const displayedXp =
+    shouldReduceMotion || earnedXp === 0 ? earnedXp : xpDisplay;
+
+  useEffect(() => {
+    if (stage !== "complete" || shouldReduceMotion || earnedXp === 0) return;
+    const start = performance.now();
+    let frame = 0;
+    const tick = (now: number) => {
+      const ratio = Math.min(1, (now - start) / 850);
+      setXpDisplay(Math.round(earnedXp * (1 - Math.pow(1 - ratio, 3))));
+      if (ratio < 1) frame = requestAnimationFrame(tick);
+    };
+    frame = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(frame);
+  }, [stage, earnedXp, shouldReduceMotion]);
 
   function checkAnswer() {
     if (selectedAnswer === null || checked || !currentQuestion) return;
@@ -128,6 +196,7 @@ export function LessonPlayer({ lesson, languageName }: LessonPlayerProps) {
   function finishLesson() {
     stopSpeech();
     resetRecognition();
+    setXpDisplay(0);
     const score = answers.filter(Boolean).length;
 
     completeLesson({
@@ -151,6 +220,7 @@ export function LessonPlayer({ lesson, languageName }: LessonPlayerProps) {
   function restartLesson() {
     stopSpeech();
     resetRecognition();
+    setXpDisplay(0);
     setStage("learn");
     setVocabularyIndex(0);
     setShowSpeakingAnswer(false);
@@ -525,21 +595,37 @@ export function LessonPlayer({ lesson, languageName }: LessonPlayerProps) {
                 return (
                   <motion.button
                     key={option}
+                    type="button"
                     disabled={checked}
-                    onClick={() => setSelectedAnswer(index)}
+                    onClick={() => {
+                      setSelectedAnswer(index);
+                      if (isSupported) {
+                        void speak(
+                          option,
+                          getOptionSpeechLanguage(option, languageCode, vocabulary),
+                        );
+                      }
+                    }}
                     whileHover={
                       shouldReduceMotion || checked ? undefined : { x: 3 }
                     }
                     whileTap={
                       shouldReduceMotion || checked ? undefined : { scale: 0.99 }
                     }
+                    animate={
+                      shouldReduceMotion || !incorrect
+                        ? undefined
+                        : { x: [0, -6, 5, -3, 0] }
+                    }
+                    transition={{ duration: 0.35 }}
+                    aria-label={`Option ${String.fromCharCode(65 + index)}: ${option}`}
                     className={`flex w-full items-center gap-3 rounded-xl border p-4 text-left text-sm font-semibold transition ${
                       correct
                         ? "border-emerald-500 bg-emerald-500/10 text-emerald-600"
                         : incorrect
                           ? "border-red-500 bg-red-500/10 text-red-500"
                           : selected
-                            ? "border-primary bg-primary/5"
+                            ? "border-primary bg-primary/5 ring-2 ring-primary/20"
                             : "border-border hover:border-primary/50 hover:bg-background"
                     }`}
                   >
@@ -549,6 +635,13 @@ export function LessonPlayer({ lesson, languageName }: LessonPlayerProps) {
 
                     <span className="flex-1">{option}</span>
 
+                    {selected && !checked && (
+                      <Volume2
+                        size={16}
+                        className={`shrink-0 text-primary ${isSpeaking ? "animate-pulse" : ""}`}
+                        aria-hidden="true"
+                      />
+                    )}
                     {correct && <Check size={18} />}
                     {incorrect && <X size={18} />}
                   </motion.button>
@@ -558,29 +651,38 @@ export function LessonPlayer({ lesson, languageName }: LessonPlayerProps) {
 
             {checked && (
               <motion.div
-                initial={shouldReduceMotion ? false : { opacity: 0, y: 8 }}
-                animate={{ opacity: 1, y: 0 }}
-                className={`mt-6 rounded-xl p-4 ${
+                key={isCorrect ? "correct" : "incorrect"}
+                initial={
+                  shouldReduceMotion
+                    ? false
+                    : { opacity: 0, y: 8, scale: isCorrect ? 0.97 : 1 }
+                }
+                animate={{ opacity: 1, y: 0, scale: 1 }}
+                transition={{ type: "spring", stiffness: 400, damping: 26 }}
+                className={`mt-6 flex items-start gap-3 rounded-xl p-4 ${
                   isCorrect ? "bg-emerald-500/10" : "bg-amber-500/10"
                 }`}
               >
-                <div className="flex items-center gap-2 text-sm font-bold">
-                  {isCorrect ? (
-                    <>
-                      <CheckCircle2 size={18} className="text-emerald-500" />
-                      Correct answer!
-                    </>
-                  ) : (
-                    <>
-                      <Lightbulb size={18} className="text-amber-500" />
-                      Not quite! Let&apos;s learn from it.
-                    </>
-                  )}
-                </div>
+                {isCorrect && <SuccessBurst compact />}
+                <div className="min-w-0 flex-1">
+                  <div className="flex items-center gap-2 text-sm font-bold">
+                    {isCorrect ? (
+                      <>
+                        <CheckCircle2 size={18} className="text-emerald-500" />
+                        Correct answer!
+                      </>
+                    ) : (
+                      <>
+                        <Lightbulb size={18} className="text-amber-500" />
+                        Not quite! Let&apos;s learn from it.
+                      </>
+                    )}
+                  </div>
 
-                <p className="mt-2 text-sm leading-6 text-muted">
-                  {currentQuestion.explanation}
-                </p>
+                  <p className="mt-2 text-sm leading-6 text-muted">
+                    {currentQuestion.explanation}
+                  </p>
+                </div>
               </motion.div>
             )}
 
@@ -767,96 +869,101 @@ export function LessonPlayer({ lesson, languageName }: LessonPlayerProps) {
         {stage === "complete" && (
           <motion.section
             key="complete"
-            initial={shouldReduceMotion ? false : { opacity: 0, y: 12 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: shouldReduceMotion ? 0 : 0.3 }}
-            className="verve-card px-6 py-12 text-center sm:px-12"
+            initial={shouldReduceMotion ? false : { opacity: 0, y: 12, scale: 0.98 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            transition={{ duration: shouldReduceMotion ? 0 : 0.4 }}
+            className="verve-card relative overflow-hidden px-6 py-12 text-center sm:px-12"
           >
-            <motion.div
-              initial={shouldReduceMotion ? false : { scale: 0.7, rotate: -12 }}
-              animate={{ scale: 1, rotate: 0 }}
-              transition={{
-                type: "spring",
-                stiffness: 220,
-                damping: 16,
-              }}
-              className="relative mx-auto flex h-20 w-20 items-center justify-center rounded-3xl bg-gradient-to-br from-primary/20 to-accent/20 text-primary"
-            >
-              <CheckCircle2 size={40} />
-              {!shouldReduceMotion && (
-                <motion.span
-                  aria-hidden="true"
-                  animate={{ rotate: [0, 12, -8, 0], scale: [1, 1.08, 1] }}
-                  transition={{
-                    duration: 2.4,
-                    repeat: Infinity,
-                    ease: "easeInOut",
-                  }}
-                  className="absolute -right-3 -top-3 text-accent"
+            <ConfettiCelebration />
+
+            <div className="relative z-10">
+              <CompletionBadge />
+
+              <motion.p
+                initial={shouldReduceMotion ? false : { opacity: 0, y: 6 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: 0.15 }}
+                className="mt-7 text-xs font-bold tracking-widest text-primary"
+              >
+                LESSON COMPLETED
+              </motion.p>
+
+              <motion.h2
+                initial={shouldReduceMotion ? false : { opacity: 0, y: 10, scale: 0.94 }}
+                animate={{ opacity: 1, y: 0, scale: 1 }}
+                transition={{ type: "spring", stiffness: 300, damping: 18, delay: 0.2 }}
+                className="mt-3 text-3xl font-extrabold"
+              >
+                {completionCheer[languageName] ?? "Well done! 🎉"}
+              </motion.h2>
+
+              <p className="mx-auto mt-3 max-w-md text-sm leading-6 text-muted">
+                {lesson.completionMessage}
+              </p>
+
+              <div className="mx-auto mt-8 grid max-w-lg grid-cols-1 gap-3 sm:grid-cols-3">
+                {[
+                  {
+                    label: "Correct answers",
+                    value: `${correctAnswers}/${questions.length}`,
+                    className: "bg-background",
+                    valueClassName: "text-2xl font-bold text-primary",
+                  },
+                  {
+                    label: "Expressions learned",
+                    value: `${vocabulary.length}`,
+                    className: "bg-background",
+                    valueClassName: "text-2xl font-bold",
+                  },
+                  {
+                    label: "You earned it!",
+                    value: `+${displayedXp} XP`,
+                    className: "border border-amber-500/15 bg-amber-500/5",
+                    valueClassName:
+                      "text-2xl font-extrabold text-amber-600 dark:text-amber-300",
+                  },
+                ].map((stat, index) => (
+                  <motion.div
+                    key={stat.label}
+                    initial={shouldReduceMotion ? false : { opacity: 0, y: 12 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{
+                      type: "spring",
+                      stiffness: 320,
+                      damping: 22,
+                      delay: 0.25 + index * 0.08,
+                    }}
+                    whileHover={shouldReduceMotion ? undefined : { y: -3 }}
+                    className={`rounded-2xl p-5 ${stat.className}`}
+                  >
+                    <p className={stat.valueClassName}>{stat.value}</p>
+                    <p className="mt-1 text-xs text-muted">{stat.label}</p>
+                  </motion.div>
+                ))}
+              </div>
+
+              <motion.div
+                initial={shouldReduceMotion ? false : { opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: 0.5 }}
+                className="mx-auto mt-8 flex max-w-sm flex-col gap-3"
+              >
+                <Link
+                  href="/courses"
+                  className="flex items-center justify-center gap-2 rounded-xl bg-primary px-5 py-3.5 text-sm font-bold text-white transition hover:opacity-90"
                 >
-                  <Sparkles size={23} />
-                </motion.span>
-              )}
-            </motion.div>
+                  Back to course
+                  <ArrowRight size={17} />
+                </Link>
 
-            <p className="mt-7 text-xs font-bold tracking-widest text-primary">
-              LESSON COMPLETED
-            </p>
-
-            <h2 className="mt-3 text-3xl font-extrabold">
-              Sehr gut! 🎉
-            </h2>
-
-            <p className="mx-auto mt-3 max-w-md text-sm leading-6 text-muted">
-              {lesson.completionMessage}
-            </p>
-
-            <div className="mx-auto mt-8 grid max-w-lg grid-cols-1 gap-3 sm:grid-cols-3">
-              <motion.div
-                whileHover={shouldReduceMotion ? undefined : { y: -3 }}
-                className="rounded-2xl bg-background p-5"
-              >
-                <p className="text-2xl font-bold text-primary">
-                  {correctAnswers}/{questions.length}
-                </p>
-                <p className="mt-1 text-xs text-muted">Correct answers</p>
+                <button
+                  onClick={restartLesson}
+                  className="flex items-center justify-center gap-2 rounded-xl border border-border px-5 py-3.5 text-sm font-semibold text-muted transition hover:bg-background"
+                >
+                  <RotateCcw size={16} />
+                  Practice again
+                </button>
               </motion.div>
-
-              <motion.div
-                whileHover={shouldReduceMotion ? undefined : { y: -3 }}
-                className="rounded-2xl bg-background p-5"
-              >
-                <p className="text-2xl font-bold">{vocabulary.length}</p>
-                <p className="mt-1 text-xs text-muted">Expressions learned</p>
-              </motion.div>
-
-              <motion.div
-                whileHover={shouldReduceMotion ? undefined : { y: -3 }}
-                className="rounded-2xl border border-amber-500/15 bg-amber-500/5 p-5"
-              >
-                <p className="text-2xl font-extrabold text-amber-600 dark:text-amber-300">
-                  +{correctAnswers * 10} XP
-                </p>
-                <p className="mt-1 text-xs text-muted">You earned it!</p>
-              </motion.div>
-            </div>
-
-            <div className="mx-auto mt-8 flex max-w-sm flex-col gap-3">
-              <Link
-                href="/courses"
-                className="flex items-center justify-center gap-2 rounded-xl bg-primary px-5 py-3.5 text-sm font-bold text-white transition hover:opacity-90"
-              >
-                Back to course
-                <ArrowRight size={17} />
-              </Link>
-
-              <button
-                onClick={restartLesson}
-                className="flex items-center justify-center gap-2 rounded-xl border border-border px-5 py-3.5 text-sm font-semibold text-muted transition hover:bg-background"
-              >
-                <RotateCcw size={16} />
-                Practice again
-              </button>
             </div>
           </motion.section>
         )}

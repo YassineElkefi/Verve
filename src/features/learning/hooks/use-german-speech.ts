@@ -1,7 +1,20 @@
-
 "use client";
 
-import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from "react";
+
+export type SpeechEngine = "neural" | "browser";
+
+interface PlaybackController {
+  stop: () => void;
+}
+
+let activePlayback: PlaybackController | null = null;
 
 function subscribeToSpeechSupport() {
   return () => {};
@@ -10,124 +23,190 @@ function subscribeToSpeechSupport() {
 function getSpeechSupportSnapshot() {
   return (
     typeof window !== "undefined" &&
-    "speechSynthesis" in window &&
-    "SpeechSynthesisUtterance" in window
+    ("Audio" in window || "speechSynthesis" in window)
   );
+}
+
+function getServerSpeechSupport() {
+  return false;
+}
+
+function getBrowserVoice(languageCode: string): SpeechSynthesisVoice | undefined {
+  if (typeof window === "undefined" || !("speechSynthesis" in window)) {
+    return undefined;
+  }
+  const voices = window.speechSynthesis.getVoices();
+  const target = languageCode.toLowerCase();
+  const prefix = target.split("-")[0];
+  return (
+    voices.find((voice) => voice.lang.toLowerCase().replace("_", "-") === target) ??
+    voices.find((voice) =>
+      voice.lang.toLowerCase().replace("_", "-").startsWith(prefix),
+    )
+  );
+}
+
+function speakWithBrowser(text: string, languageCode: string) {
+  if (typeof window === "undefined" || !("speechSynthesis" in window)) return false;
+  const synthesis = window.speechSynthesis;
+  synthesis.cancel();
+  const utterance = new SpeechSynthesisUtterance(text);
+  utterance.lang = languageCode;
+  utterance.rate = 0.92;
+  const voice = getBrowserVoice(languageCode);
+  if (voice) {
+    utterance.voice = voice;
+    utterance.lang = voice.lang;
+  }
+  synthesis.speak(utterance);
+  return true;
 }
 
 export function useLanguageSpeech(languageCode: string) {
   const isSupported = useSyncExternalStore(
     subscribeToSpeechSupport,
     getSpeechSupportSnapshot,
-    () => false,
+    getServerSpeechSupport,
   );
   const [isSpeaking, setIsSpeaking] = useState(false);
-
-  useEffect(() => {
-    if (!isSupported) return;
-
-    const synthesis = window.speechSynthesis;
-    const loadVoices = () => {
-      synthesis.getVoices();
-    };
-
-    synthesis.addEventListener("voiceschanged", loadVoices);
-    loadVoices();
-
-    return () => {
-      synthesis.removeEventListener("voiceschanged", loadVoices);
-      synthesis.cancel();
-    };
-  }, [isSupported]);
-
-  const speak = useCallback(
-    (text: string) => {
-      if (!isSupported || !text.trim()) return;
-
-      const synthesis = window.speechSynthesis;
-      synthesis.cancel();
-
-      const letterNames: Record<string, string> = {
-        A: "Ah",
-        B: "Beh",
-        C: "Tseh",
-        D: "Deh",
-        E: "Eh",
-        F: "Eff",
-        G: "Geh",
-        H: "Ha",
-        I: "Ee",
-        J: "Jott",
-        K: "Ka",
-        L: "Ell",
-        M: "Emm",
-        N: "Enn",
-        O: "Oh",
-        P: "Pe",
-        Q: "Ku",
-        R: "Err",
-        S: "Ess",
-        T: "Te",
-        U: "Uh",
-        V: "Fau",
-        W: "We",
-        X: "Iks",
-        Y: "Upsilon",
-        Z: "Tset",
-        Ä: "Ähm",
-        Ö: "Öhm",
-        Ü: "Ühm",
-        ß: "Es-tset",
-      };
-      const trimmedText = text.trim();
-      const spokenText =
-        languageCode.toLowerCase().startsWith("de") && trimmedText.length === 1
-          ? (letterNames[trimmedText.toUpperCase()] ?? trimmedText)
-          : trimmedText;
-
-      const utterance = new SpeechSynthesisUtterance(spokenText);
-      utterance.lang = languageCode;
-      utterance.rate = 0.75;
-      utterance.pitch = 1;
-
-      const voices = synthesis.getVoices();
-      const languagePrefix = languageCode.split("-")[0].toLowerCase();
-      const languageVoice =
-        voices.find(
-          (voice) =>
-            voice.lang.toLowerCase().replace("_", "-") === languageCode.toLowerCase(),
-        ) ??
-        voices.find((voice) =>
-          voice.lang.toLowerCase().replace("_", "-").startsWith(languagePrefix),
-        );
-
-      if (languageVoice) {
-        utterance.voice = languageVoice;
-        utterance.lang = languageVoice.lang;
-      }
-
-      utterance.onstart = () => setIsSpeaking(true);
-      utterance.onend = () => setIsSpeaking(false);
-      utterance.onerror = () => setIsSpeaking(false);
-
-      synthesis.speak(utterance);
-    },
-    [isSupported, languageCode],
-  );
+  const [engine, setEngine] = useState<SpeechEngine | null>(null);
+  const mountedRef = useRef(true);
+  const controllerRef = useRef<PlaybackController | null>(null);
 
   const stop = useCallback(() => {
-    if (typeof window === "undefined" || !("speechSynthesis" in window)) return;
-
-    window.speechSynthesis.cancel();
-    setIsSpeaking(false);
+    const playback = activePlayback;
+    if (playback) {
+      playback.stop();
+      activePlayback = null;
+    }
+    controllerRef.current = null;
+    if (typeof window !== "undefined" && "speechSynthesis" in window) {
+      window.speechSynthesis.cancel();
+    }
+    if (mountedRef.current) {
+      setIsSpeaking(false);
+      setEngine(null);
+    }
   }, []);
 
-  return {
-    speak,
-    stop,
-    isSpeaking,
-    isSupported,
-  };
+  useEffect(() => {
+    mountedRef.current = true;
+    return () => {
+      mountedRef.current = false;
+      const playback = activePlayback;
+      if (playback && playback === controllerRef.current) {
+        playback.stop();
+        activePlayback = null;
+      }
+      controllerRef.current = null;
+    };
+  }, []);
+
+  const speak = useCallback(
+    async (text: string, speechLanguageCode = languageCode) => {
+      const trimmed = text.trim();
+      if (!trimmed || typeof window === "undefined") return;
+
+      stop();
+
+      let cancelled = false;
+      let audio: HTMLAudioElement | null = null;
+      let objectUrl: string | null = null;
+      const abortController = new AbortController();
+
+      const controller: PlaybackController = {
+        stop: () => {
+          cancelled = true;
+          abortController.abort();
+          if (audio) {
+            audio.pause();
+            audio.src = "";
+          }
+          if (objectUrl) URL.revokeObjectURL(objectUrl);
+          if (typeof window !== "undefined" && "speechSynthesis" in window) {
+            window.speechSynthesis.cancel();
+          }
+        },
+      };
+      activePlayback = controller;
+      controllerRef.current = controller;
+
+      const finish = () => {
+        if (cancelled || activePlayback !== controller) return;
+        activePlayback = null;
+        controllerRef.current = null;
+        if (mountedRef.current) {
+          setIsSpeaking(false);
+          setEngine(null);
+        }
+      };
+
+      const fallbackToBrowser = () => {
+        if (cancelled || activePlayback !== controller) return;
+        if (!speakWithBrowser(trimmed, speechLanguageCode)) {
+          finish();
+          return;
+        }
+        if (mountedRef.current) {
+          setIsSpeaking(true);
+          setEngine("browser");
+        }
+        // Browser speech synthesis has no reliable completion event across engines.
+        // Poll until speech finishes or another playback takes over.
+        const poll = window.setInterval(() => {
+          if (cancelled || activePlayback !== controller) {
+            window.clearInterval(poll);
+            return;
+          }
+          if (!window.speechSynthesis.speaking) {
+            window.clearInterval(poll);
+            finish();
+          }
+        }, 250);
+      };
+
+      if (mountedRef.current) {
+        setIsSpeaking(true);
+        setEngine("neural");
+      }
+
+      try {
+        const response = await fetch(
+          `/api/tts?lang=${encodeURIComponent(speechLanguageCode)}&text=${encodeURIComponent(trimmed)}`,
+          { signal: abortController.signal },
+        );
+        if (!response.ok) throw new Error("Neural speech unavailable");
+        const blob = await response.blob();
+        if (cancelled || activePlayback !== controller) return;
+
+        objectUrl = URL.createObjectURL(blob);
+        audio = new Audio(objectUrl);
+        audio.onended = () => {
+          if (objectUrl) URL.revokeObjectURL(objectUrl);
+          objectUrl = null;
+          finish();
+        };
+        audio.onerror = () => {
+          if (objectUrl) URL.revokeObjectURL(objectUrl);
+          objectUrl = null;
+          fallbackToBrowser();
+        };
+
+        try {
+          await audio.play();
+        } catch {
+          fallbackToBrowser();
+        }
+      } catch {
+        if (!cancelled && activePlayback === controller) {
+          fallbackToBrowser();
+        }
+      }
+    },
+    [languageCode, stop],
+  );
+
+  return { speak, stop, isSupported, isSpeaking, engine };
 }
 
 export function useGermanSpeech() {
