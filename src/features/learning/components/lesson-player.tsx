@@ -27,6 +27,7 @@ import {
 import { useLearningProgress } from "@/features/progress/hooks/use-learning-progress";
 import { useLanguageSpeech } from "@/features/learning/hooks/use-german-speech";
 import { useSpeechRecognition } from "@/features/learning/hooks/use-german-speech-recognition";
+import { shuffleQuestionOptions } from "@/lib/shuffle-options";
 import type { LessonContent } from "@/features/learning/types/lesson-content";
 import type { VocabularyItem } from "@/features/vocabulary/types/vocabulary";
 
@@ -137,9 +138,14 @@ export function LessonPlayer({ lesson, languageName }: LessonPlayerProps) {
   const vocabulary = lesson.vocabulary;
   const questions = lesson.questions;
   const speakingExercise = lesson.speakingExercise;
+  // Randomize answer order once per lesson/attempt so it stays stable while answering.
+  const [shuffledQuestions, setShuffledQuestions] = useState(() =>
+    shuffleQuestionOptions(questions),
+  );
 
   const currentVocabulary = vocabulary[vocabularyIndex];
-  const currentQuestion = questions[questionIndex];
+  const currentEntry = shuffledQuestions[questionIndex];
+  const currentQuestion = currentEntry?.question;
   const listeningText = currentQuestion?.audioText;
   const transcriptMatchesSpeakingAnswer = speakingExercise.expectedAnswers.some(
     (answer) =>
@@ -211,6 +217,7 @@ export function LessonPlayer({ lesson, languageName }: LessonPlayerProps) {
   }
 
   function restartPractice() {
+    setShuffledQuestions(shuffleQuestionOptions(questions));
     setQuestionIndex(0);
     setSelectedAnswer(null);
     setChecked(false);
@@ -586,10 +593,11 @@ export function LessonPlayer({ lesson, languageName }: LessonPlayerProps) {
             </div>
 
             <div className="mt-7 space-y-3">
-              {currentQuestion.options.map((option, index) => {
-                const selected = selectedAnswer === index;
+              {currentEntry.options.map((option, index) => {
+                const originalIndex = currentEntry.originalIndices[index];
+                const selected = selectedAnswer === originalIndex;
                 const correct =
-                  checked && index === currentQuestion.correct;
+                  checked && originalIndex === currentQuestion.correct;
                 const incorrect = checked && selected && !isCorrect;
 
                 return (
@@ -598,7 +606,7 @@ export function LessonPlayer({ lesson, languageName }: LessonPlayerProps) {
                     type="button"
                     disabled={checked}
                     onClick={() => {
-                      setSelectedAnswer(index);
+                      setSelectedAnswer(originalIndex);
                       if (isSupported) {
                         void speak(
                           option,
@@ -619,7 +627,7 @@ export function LessonPlayer({ lesson, languageName }: LessonPlayerProps) {
                     }
                     transition={{ duration: 0.35 }}
                     aria-label={`Option ${String.fromCharCode(65 + index)}: ${option}`}
-                    className={`flex w-full items-center gap-3 rounded-xl border p-4 text-left text-sm font-semibold transition ${
+                    className={`flex w-full items-center gap-3 rounded-xl border p-4 text-start text-sm font-semibold transition ${
                       correct
                         ? "border-emerald-500 bg-emerald-500/10 text-emerald-600"
                         : incorrect

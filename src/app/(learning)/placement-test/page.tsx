@@ -26,6 +26,7 @@ import {
   type PlacementResult,
 } from "@/features/learning/data/placement-test";
 import { requestJson } from "@/lib/api-client";
+import { shuffleQuestionOptions } from "@/lib/shuffle-options";
 import type { UserPreferences } from "@/features/settings/types/preferences";
 
 export default function PlacementTestPage() {
@@ -45,7 +46,11 @@ function PlacementTestSession({
 }) {
   const country = activeCourse.country;
   const entryCourseId = getCourseId(country.languageSlug, "A1");
-  const questions = getCoursePlacementQuestions(entryCourseId) ?? [];
+  const rawQuestions = getCoursePlacementQuestions(entryCourseId) ?? [];
+  // Shuffle once per test session, then again on retake.
+  const [questions, setQuestions] = useState(() =>
+    shuffleQuestionOptions(rawQuestions),
+  );
   const [questionIndex, setQuestionIndex] = useState(0);
   const [selectedAnswer, setSelectedAnswer] = useState<number | null>(null);
   const [answers, setAnswers] = useState<PlacementAnswers>({});
@@ -54,7 +59,8 @@ function PlacementTestSession({
   const [isSaved, setIsSaved] = useState(false);
   const [saveError, setSaveError] = useState<string | null>(null);
 
-  const question = questions[questionIndex];
+  const entry = questions[questionIndex];
+  const question = entry?.question;
 
   async function saveResult(testAnswers: PlacementAnswers) {
     setIsSaving(true);
@@ -102,6 +108,7 @@ function PlacementTestSession({
   }
 
   function restart() {
+    setQuestions(shuffleQuestionOptions(rawQuestions));
     setQuestionIndex(0);
     setSelectedAnswer(null);
     setAnswers({});
@@ -287,21 +294,24 @@ function PlacementTestSession({
             )}
 
             <div className="mt-6 grid gap-3">
-              {question.options.map((option, index) => (
-                <button
-                  key={option}
-                  type="button"
-                  onClick={() => setSelectedAnswer(index)}
-                  aria-pressed={selectedAnswer === index}
-                  className={`min-h-12 rounded-xl border px-4 py-3 text-left text-sm font-semibold transition ${
-                    selectedAnswer === index
-                      ? "border-primary bg-primary/10 text-primary"
-                      : "border-border hover:border-primary/40 hover:bg-background"
-                  }`}
-                >
-                  {option}
-                </button>
-              ))}
+              {entry.options.map((option, index) => {
+                const originalIndex = entry.originalIndices[index];
+                return (
+                  <button
+                    key={option}
+                    type="button"
+                    onClick={() => setSelectedAnswer(originalIndex)}
+                    aria-pressed={selectedAnswer === originalIndex}
+                    className={`min-h-12 rounded-xl border px-4 py-3 text-start text-sm font-semibold transition ${
+                      selectedAnswer === originalIndex
+                        ? "border-primary bg-primary/10 text-primary"
+                        : "border-border hover:border-primary/40 hover:bg-background"
+                    }`}
+                  >
+                    {option}
+                  </button>
+                );
+              })}
             </div>
 
             <button
