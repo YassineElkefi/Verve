@@ -160,3 +160,21 @@ a {
     transition-duration: 0.01ms !important;
   }
 }
+
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 280ms;
+  animation-timing-function: ease-in-out;
+}
+
+html[data-locale-swap] *,
+html[data-locale-swap] *::before,
+html[data-locale-swap] *::after {
+  transition: none !important;
+}
+
+html[data-theme-swap]::view-transition-old(root),
+html[data-theme-swap]::view-transition-new(root) {
+  animation-duration: 400ms;
+  animation-timing-function: ease;
+}

@@ -62,7 +62,7 @@ export function AppHeader({
   }
 
   return (
-    <header className="sticky top-0 z-30 flex h-[76px] items-center justify-between border-b border-border bg-surface/90 px-5 backdrop-blur-xl sm:px-8">
+    <header className="locale-transition-surface sticky top-0 z-30 flex h-[76px] items-center justify-between border-b border-border bg-surface/90 px-5 backdrop-blur-xl sm:px-8">      
       <div className="flex items-center gap-3">
         <button
           ref={menuButtonRef}

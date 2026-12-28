@@ -1,18 +1,25 @@
+
 "use client";
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { motion, useReducedMotion } from "framer-motion";
 import { usePathname } from "next/navigation";
+
 import { AppHeader } from "./app-header";
 import { AppSidebar } from "./app-sidebar";
 import { AchievementCelebration } from "@/features/gamification/hooks/use-achievements";
 import { useLearningProgress } from "@/features/progress/hooks/use-learning-progress";
+import { useLocale } from "@/providers/locale-provider";
 
 export function AppShell({ children }: { children: ReactNode }) {
   const [mobileOpen, setMobileOpen] = useState(false);
+
   const pathname = usePathname();
   const shouldReduceMotion = useReducedMotion();
+
   const { error: progressError } = useLearningProgress();
+  const { isLocaleTransitioning } = useLocale();
+
   const menuButtonRef = useRef<HTMLButtonElement>(null);
   const closeButtonRef = useRef<HTMLButtonElement>(null);
   const sidebarRef = useRef<HTMLElement>(null);
@@ -22,29 +29,40 @@ export function AppShell({ children }: { children: ReactNode }) {
     if (mobileOpen) {
       wasMobileOpen.current = true;
       closeButtonRef.current?.focus();
+
       const handleNavigationKeys = (event: KeyboardEvent) => {
         if (event.key === "Escape") {
           setMobileOpen(false);
           return;
         }
+
         if (event.key !== "Tab") return;
 
         const focusable = sidebarRef.current?.querySelectorAll<HTMLElement>(
           'a[href], button:not([disabled])',
         );
+
         if (!focusable?.length) return;
+
         const first = focusable[0];
         const last = focusable[focusable.length - 1];
+
         if (event.shiftKey && document.activeElement === first) {
           event.preventDefault();
           last.focus();
-        } else if (!event.shiftKey && document.activeElement === last) {
+        } else if (
+          !event.shiftKey &&
+          document.activeElement === last
+        ) {
           event.preventDefault();
           first.focus();
         }
       };
+
       window.addEventListener("keydown", handleNavigationKeys);
-      return () => window.removeEventListener("keydown", handleNavigationKeys);
+
+      return () =>
+        window.removeEventListener("keydown", handleNavigationKeys);
     }
 
     if (wasMobileOpen.current) {
@@ -54,7 +72,12 @@ export function AppShell({ children }: { children: ReactNode }) {
   }, [mobileOpen]);
 
   return (
-    <div className="min-h-screen bg-background">
+    <div
+      data-locale-transitioning={
+        isLocaleTransitioning ? "true" : "false"
+      }
+      className="min-h-screen bg-background"
+    >
       <AppSidebar
         mobileOpen={mobileOpen}
         onClose={() => setMobileOpen(false)}
@@ -73,8 +96,10 @@ export function AppShell({ children }: { children: ReactNode }) {
           key={pathname}
           initial={shouldReduceMotion ? false : { opacity: 0, y: 8 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: shouldReduceMotion ? 0 : 0.24 }}
-          className="page-canvas mx-auto w-full max-w-[1500px] px-5 py-7 sm:px-8 sm:py-9 lg:px-10"
+          transition={{
+            duration: shouldReduceMotion ? 0 : 0.24,
+          }}
+          className="page-canvas locale-transition-surface mx-auto w-full max-w-[1500px] px-5 py-7 sm:px-8 sm:py-9 lg:px-10"
         >
           {progressError && (
             <p
@@ -84,9 +109,11 @@ export function AppShell({ children }: { children: ReactNode }) {
               {progressError}
             </p>
           )}
+
           {children}
         </motion.main>
       </div>
+
       <AchievementCelebration />
     </div>
   );

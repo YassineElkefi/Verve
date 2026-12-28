@@ -78,11 +78,10 @@ export function AppSidebar({
         aria-modal={mobileOpen || undefined}
         aria-label={t("nav.primaryNavigation")}
         data-open={mobileOpen ? "true" : "false"}
-        className={`verve-sidebar fixed inset-y-0 start-0 z-50 flex w-[260px] flex-col border-e border-border bg-surface transition-transform duration-300 lg:visible lg:translate-x-0 ${
+        className={`verve-sidebar locale-transition-surface fixed inset-y-0 start-0 z-50 flex w-[260px] flex-col border-e border-border bg-surface transition-transform duration-300 lg:visible lg:translate-x-0 ${
           mobileOpen
             ? "visible translate-x-0"
-            : "invisible -translate-x-full"
-        }`}
+            : "invisible -translate-x-full max-lg:rtl:translate-x-full"        }`}
       >
         <div className="flex h-[76px] items-center justify-between border-b border-border px-6">
           <Link href="/dashboard" className="flex items-center gap-2">
@@ -167,8 +166,8 @@ export function AppSidebar({
                         {active && (
                           <motion.span
                             layoutId={
-                              shouldReduceMotion ? undefined : "active-nav-dot"
-                            }
+                              shouldReduceMotion ? undefined : "active-nav-dot"}
+                            layoutDependency={pathname}
                             transition={{
                               type: "spring",
                               stiffness: 500,

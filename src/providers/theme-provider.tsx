@@ -6,15 +6,18 @@ import {
   useContext,
   useEffect,
   useSyncExternalStore,
+  MouseEvent,
   type ReactNode,
 } from "react";
+
+import { flushSync } from "react-dom";
 
 type Theme = "light" | "dark";
 
 interface ThemeContextValue {
   theme: Theme;
   setTheme: (theme: Theme) => void;
-  toggleTheme: () => void;
+toggleTheme: () => void;
 }
 
 const ThemeContext = createContext<ThemeContextValue | undefined>(undefined);
@@ -48,6 +51,35 @@ function saveTheme(theme: Theme) {
   for (const listener of listeners) listener();
 }
 
+let activeTransition: ViewTransition | null = null;
+
+function changeTheme(next: Theme) {
+  if (next === getThemeSnapshot()) return;
+
+  const root = document.documentElement;
+  const apply = () => {
+    root.dataset.themeSwap = "";
+    flushSync(() => saveTheme(next));
+    root.classList.toggle("dark", next === "dark");
+  };
+  const cleanUp = () => delete root.dataset.themeSwap;
+
+  const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  if (reduceMotion || typeof document.startViewTransition !== "function") {
+    apply();
+    requestAnimationFrame(() => requestAnimationFrame(cleanUp));
+    return;
+  }
+
+  const transition = document.startViewTransition(apply);
+  activeTransition = transition;
+
+  transition.finished.finally(() => {
+    if (activeTransition === transition) cleanUp();
+  });
+}
+
 export function ThemeProvider({ children }: { children: ReactNode }) {
   const theme = useSyncExternalStore(
     subscribeToTheme,
@@ -60,11 +92,11 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
   }, [theme]);
 
   const setTheme = useCallback((newTheme: Theme) => {
-    saveTheme(newTheme);
+    changeTheme(newTheme);
   }, []);
 
   const toggleTheme = useCallback(() => {
-    saveTheme(getThemeSnapshot() === "light" ? "dark" : "light");
+    changeTheme(getThemeSnapshot() === "light" ? "dark" : "light");
   }, []);
 
   return (
