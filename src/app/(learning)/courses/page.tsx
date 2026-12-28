@@ -15,6 +15,7 @@ import {
 } from "lucide-react";
 
 import { AppShell } from "@/components/layout/app-shell";
+import { useLocale } from "@/providers/locale-provider";
 import {
   ActiveCourseSwitcher,
   useActiveCourse,
@@ -26,6 +27,7 @@ import { getCourseProgress } from "@/features/progress/lib/progress-metrics";
 
 export default function CoursesPage() {
   const shouldReduceMotion = useReducedMotion();
+  const { t } = useLocale();
   const activeCourse = useActiveCourse();
   const { progress, isLoading, isLessonCompleted } =
     useLearningProgress();
@@ -64,10 +66,10 @@ export default function CoursesPage() {
     : `/learn/${course.id}/lesson-1`;
 
   const featuredLessonLabel = nextAvailableLesson
-    ? "Continue learning"
+    ? t("courses.continueLearning")
     : latestCompletedLesson
-      ? "Review latest lesson"
-      : "Start learning";
+      ? t("courses.reviewLatest")
+      : t("courses.startLearning");
 
   return (
     <AppShell>
@@ -80,22 +82,23 @@ export default function CoursesPage() {
           >
             <div className="mb-3 inline-flex items-center gap-2 rounded-full bg-primary/10 px-3 py-1.5 text-xs font-bold text-primary">
               <GraduationCap size={16} />
-              YOUR COURSES
+              {t("courses.yourCourses")}
             </div>
 
             <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">
               {!activeCourse.hasLoaded
                 ? activeCourse.isLoading
-                  ? "Loading your saved course..."
-                  : "Your saved course could not be loaded."
+                  ? t("courses.loadingSaved")
+                  : t("courses.loadError")
                 : completedLessons === 0
-                  ? `Your ${course.language} adventure starts here`
-                  : "Pick up where you left off"}
+                  ? t("courses.adventureStarts", {
+                      language: course.language,
+                    })
+                  : t("courses.pickUp")}
             </h1>
 
             <p className="mt-2 text-sm text-muted">
-              Choose a country to learn its language, then work through your CEFR
-              tiers at your own pace.
+              {t("courses.intro")}
             </p>
           </motion.div>
           <div className="flex flex-wrap items-end gap-3">
@@ -111,17 +114,20 @@ export default function CoursesPage() {
               href="/placement-test"
               className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-primary/20 px-3 py-2 text-xs font-bold text-primary transition hover:bg-primary/5"
             >
-              Find my level
-              <ArrowRight size={14} />
+              {t("courses.findMyLevel")}
+              <ArrowRight size={14} className="rtl-flip" />
             </Link>
           </div>
         </div>
 
         {activeCourse.hasLoaded && (
-          <section className="space-y-4" aria-label="Choose a country and level">
+          <section
+            className="space-y-4"
+            aria-label={t("courses.chooseCountryLevel")}
+          >
             <div>
               <p className="mb-2 text-[10px] font-bold tracking-widest text-muted">
-                LEARN A LANGUAGE BY COUNTRY
+                {t("courses.byCountry")}
               </p>
               <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-6">
                 {countries.map((option) => {
@@ -136,7 +142,7 @@ export default function CoursesPage() {
                       onClick={() =>
                         void activeCourse.selectCountry(option.languageSlug)
                       }
-                      className={`flex min-h-16 items-center gap-2.5 rounded-2xl border px-3 py-2.5 text-left transition disabled:opacity-60 ${
+                      className={`flex min-h-16 items-center gap-2.5 rounded-2xl border px-3 py-2.5 text-start transition disabled:opacity-60 ${
                         isCurrent
                           ? "border-primary/40 bg-primary/10 shadow-sm"
                           : "border-border bg-surface hover:border-primary/30 hover:bg-background"
@@ -150,7 +156,9 @@ export default function CoursesPage() {
                           {option.name}
                         </span>
                         <span className="block truncate text-[11px] text-muted">
-                          {placed ? `Placed ${placed}` : option.language}
+                          {placed
+                            ? t("courses.placed", { level: placed })
+                            : option.language}
                         </span>
                       </span>
                     </button>
@@ -161,7 +169,9 @@ export default function CoursesPage() {
 
             <div>
               <p className="mb-2 text-[10px] font-bold tracking-widest text-muted">
-                {activeCourse.country.language.toUpperCase()} CEFR TIERS
+                {t("courses.cefrTiers", {
+                  language: activeCourse.country.language,
+                })}
               </p>
               <div className="flex flex-wrap gap-2">
                 {activeCourse.visibleLevels.map((level) => {
@@ -189,13 +199,15 @@ export default function CoursesPage() {
               </div>
               {activeCourse.placedLevel && (
                 <p className="mt-2 text-xs text-muted">
-                  Your placement placed you at CEFR {activeCourse.placedLevel} in{" "}
-                  {activeCourse.country.language}, so lower tiers are hidden.{" "}
+                  {t("courses.placementNotice", {
+                    level: activeCourse.placedLevel,
+                    language: activeCourse.country.language,
+                  })}{" "}
                   <Link
                     href="/placement-test"
                     className="font-semibold text-primary underline"
                   >
-                    Retake the placement test
+                    {t("courses.retakePlacement")}
                   </Link>
                 </p>
               )}
@@ -206,8 +218,8 @@ export default function CoursesPage() {
         {!activeCourse.hasLoaded ? (
           <div className="verve-card p-8 text-center text-sm text-muted" role="status">
             {activeCourse.isLoading
-              ? "Loading your course and saved progress..."
-              : "Your saved course could not be loaded. Try refreshing the page."}
+              ? t("courses.loadingProgress")
+              : t("courses.loadErrorHint")}
           </div>
         ) : (
           <>
@@ -218,12 +230,12 @@ export default function CoursesPage() {
             transition={{ duration: shouldReduceMotion ? 0 : 0.35 }}
             className="relative overflow-hidden bg-[#173F32] p-6 text-white sm:p-9"
           >
-            <div className="pointer-events-none absolute -right-16 -top-24 h-72 w-72 rounded-full border-[40px] border-white/[0.05]" />
+            <div className="pointer-events-none absolute -end-16 -top-24 h-72 w-72 rounded-full border-[40px] border-white/[0.05]" />
             <motion.div
               aria-hidden="true"
               animate={shouldReduceMotion ? undefined : { rotate: 360 }}
               transition={{ duration: 42, repeat: Infinity, ease: "linear" }}
-              className="pointer-events-none absolute right-10 top-8 hidden text-amber-300/80 sm:block"
+              className="pointer-events-none absolute end-10 top-8 hidden text-amber-300/80 sm:block"
             >
               <Sparkles size={25} />
             </motion.div>
@@ -237,7 +249,7 @@ export default function CoursesPage() {
                 </span>
 
                 <span className="rounded-full bg-emerald-400/15 px-3 py-1.5 text-xs font-bold text-emerald-200">
-                  YOUR ACTIVE COURSE
+                  {t("courses.activeCourse")}
                 </span>
               </div>
 
@@ -252,12 +264,12 @@ export default function CoursesPage() {
               <div className="mt-7 flex flex-wrap gap-5 text-xs text-emerald-100">
                 <span className="flex items-center gap-2">
                   <BookOpen size={15} />
-                  {totalLessons} lessons
+                  {t("common.lessons", { count: totalLessons })}
                 </span>
 
                 <span className="flex items-center gap-2">
                   <GraduationCap size={15} />
-                  {course.units.length} units
+                  {t("common.units", { count: course.units.length })}
                 </span>
 
                 <span className="flex items-center gap-2">
@@ -268,7 +280,7 @@ export default function CoursesPage() {
 
               {isLoading ? (
                 <span className="mt-8 inline-flex items-center gap-2 rounded-xl bg-white/20 px-5 py-3 text-sm font-bold text-white">
-                  Loading your next lesson...
+                  {t("courses.loadingNextLesson")}
                 </span>
               ) : (
                 <Link
@@ -277,13 +289,13 @@ export default function CoursesPage() {
                 >
                   <Play size={16} fill="currentColor" />
                   {featuredLessonLabel}
-                  <ArrowRight size={16} />
+                  <ArrowRight size={16} className="rtl-flip" />
                 </Link>
               )}
 
               <div className="mt-7 max-w-md">
                 <div className="flex items-center justify-between text-xs text-emerald-100">
-                  <span>Overall course progress</span>
+                  <span>{t("courses.overallProgress")}</span>
                   <span className="font-bold">
                     {isLoading ? "—" : `${courseProgress}%`}
                   </span>
@@ -292,7 +304,10 @@ export default function CoursesPage() {
                 <div
                   className="mt-2 h-2 overflow-hidden rounded-full bg-white/15"
                   role="progressbar"
-                  aria-label={`${course.language} ${course.level} course progress`}
+                  aria-label={t("courses.courseProgressAria", {
+                    language: course.language,
+                    level: course.level,
+                  })}
                   aria-valuemin={0}
                   aria-valuemax={100}
                   aria-valuenow={isLoading ? 0 : courseProgress}
@@ -310,30 +325,36 @@ export default function CoursesPage() {
 
           <div className="grid grid-cols-2 divide-x divide-border sm:grid-cols-4">
             <CourseMetric
-              label="Course level"
+              label={t("courses.courseLevel")}
               value={`${course.level} ${cefrLevelNames[course.level ?? "A1"]}`}
             />
             <CourseMetric
-              label="Units"
+              label={t("courses.units")}
               value={String(course.units.length)}
             />
             <CourseMetric
-              label="Lessons completed"
+              label={t("courses.lessonsCompleted")}
               value={
                 isLoading ? "—" : `${completedLessons}/${totalLessons}`
               }
             />
-            <CourseMetric label="Learning mode" value="Self-paced" />
+            <CourseMetric
+              label={t("courses.learningMode")}
+              value={t("courses.selfPaced")}
+            />
           </div>
         </section>
 
         <section className="space-y-5">
           <div>
             <h2 className="text-lg font-bold">
-              {course.language} {course.level} learning path
+              {t("courses.learningPath", {
+                language: course.language,
+                level: course.level,
+              })}
             </h2>
             <p className="mt-1 text-sm text-muted">
-              Complete each lesson to unlock the next one.
+              {t("courses.completeToUnlock")}
             </p>
           </div>
 
@@ -363,7 +384,7 @@ export default function CoursesPage() {
 
                     <div className="min-w-0 flex-1">
                       <p className="text-[10px] font-bold tracking-widest text-primary">
-                        UNIT {index + 1}
+                        {t("courses.unit", { number: index + 1 })}
                       </p>
 
                       <h3 className="mt-1 font-bold">{unit.title}</h3>
@@ -382,8 +403,11 @@ export default function CoursesPage() {
                       )}
 
                       {isLoading
-                        ? `${unit.lessons.length} lessons`
-                        : `${unitCompleted}/${unit.lessons.length} completed`}
+                        ? t("common.lessons", { count: unit.lessons.length })
+                        : t("courses.unitCompleted", {
+                            completed: unitCompleted,
+                            total: unit.lessons.length,
+                          })}
                     </div>
                   </div>
 
@@ -458,37 +482,37 @@ export default function CoursesPage() {
 
                           <div className="hidden items-center gap-1.5 text-xs text-muted sm:flex">
                             <Clock3 size={13} />
-                            {lesson.duration} min
+                            {t("common.minutes", { count: lesson.duration })}
                           </div>
 
                           {isLoading ? (
                             <span className="shrink-0 rounded-lg bg-background px-3 py-2 text-[10px] font-semibold text-muted">
-                              Loading...
+                              {t("common.loading")}
                             </span>
                           ) : isCompleted ? (
                             <Link
                               href={`/learn/${course.id}/${lesson.id}`}
                               className="flex shrink-0 items-center gap-1.5 rounded-lg bg-primary/10 px-3 py-2 text-xs font-bold text-primary transition hover:bg-primary/20"
                             >
-                              Review
-                              <ArrowRight size={14} />
+                              {t("common.review")}
+                              <ArrowRight size={14} className="rtl-flip" />
                             </Link>
                           ) : isAvailable ? (
                             <Link
                               href={`/learn/${course.id}/${lesson.id}`}
                               className="flex shrink-0 items-center gap-1.5 rounded-lg bg-primary px-3 py-2 text-xs font-bold text-white transition hover:bg-primary/90"
                             >
-                              Start
-                              <ArrowRight size={14} />
+                              {t("common.start")}
+                              <ArrowRight size={14} className="rtl-flip" />
                             </Link>
                           ) : isLocked ? (
                             <span className="flex shrink-0 items-center gap-1.5 rounded-lg bg-background px-3 py-2 text-[10px] font-semibold text-muted">
                               <Lock size={12} />
-                              Locked
+                              {t("courses.locked")}
                             </span>
                           ) : (
                             <span className="shrink-0 rounded-lg bg-background px-3 py-2 text-[10px] font-semibold text-muted">
-                              Available soon
+                              {t("courses.availableSoon")}
                             </span>
                           )}
                         </motion.div>
@@ -513,13 +537,13 @@ export default function CoursesPage() {
           </motion.div>
 
           <p className="mt-3 text-sm font-semibold">
-            A little progress every day adds up.
+            {t("courses.dailyProgress")}
           </p>
 
           <p className="mt-1 text-xs text-muted">
             {completedLessons > 0
-              ? `You've completed ${completedLessons} lesson${completedLessons === 1 ? "" : "s"}. Keep it up!`
-              : `Your ${course.language} learning journey starts with the first lesson.`}
+              ? t("courses.completedCount", { count: completedLessons })
+              : t("courses.journeyBegins", { language: course.language })}
           </p>
         </motion.div>
           </>

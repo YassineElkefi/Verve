@@ -16,6 +16,7 @@ test("preferences are normalized and an empty display name is rejected", () => {
     learningFocus: "lessons",
     activeCourseId: "german-a1",
     placedLevels: {},
+    locale: "en",
   });
   assert.throws(
     () =>
@@ -59,4 +60,17 @@ test("placement floors are preserved and lift an active course below the placed 
 
   assert.equal(normalized.activeCourseId, "spanish-b1");
   assert.deepEqual(normalized.placedLevels, { spanish: "B1", german: "C1" });
+});
+
+test("supported UI locales persist and unsupported locales default to English", () => {
+  for (const locale of ["en", "fr", "ar", "es"]) {
+    assert.equal(
+      normalizePreferences({ displayName: "Sam", locale }).locale,
+      locale,
+    );
+  }
+  assert.equal(
+    normalizePreferences({ displayName: "Sam", locale: "de" }).locale,
+    "en",
+  );
 });

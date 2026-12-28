@@ -5,9 +5,12 @@ import { useState } from "react";
 import { Menu, Moon, Sun, Bell, LogOut } from "lucide-react";
 import { usePathname, useRouter } from "next/navigation";
 import { useTheme } from "@/providers/theme-provider";
+import { useLocale } from "@/providers/locale-provider";
 import { useUserPreferences } from "@/features/settings/hooks/use-user-preferences";
+import { LocaleSwitcher } from "./locale-switcher";
 import { requestJson } from "@/lib/api-client";
 import { resetAccountData } from "@/lib/account-client";
+import type { MessageKey } from "@/lib/i18n/dictionary";
 
 interface AppHeaderProps {
   onMenuClick: () => void;
@@ -15,28 +18,35 @@ interface AppHeaderProps {
   menuButtonRef: React.RefObject<HTMLButtonElement | null>;
 }
 
+const titleKeys: Record<string, MessageKey> = {
+  "/dashboard": "header.title.dashboard",
+  "/courses": "header.title.courses",
+  "/vocabulary": "header.title.vocabulary",
+  "/revision": "header.title.revision",
+  "/conversations": "header.title.conversations",
+  "/placement-test": "header.title.placement-test",
+  "/progress": "header.title.progress",
+  "/achievements": "header.title.achievements",
+  "/settings": "header.title.settings",
+};
+
 export function AppHeader({
   onMenuClick,
   mobileMenuOpen,
   menuButtonRef,
 }: AppHeaderProps) {
   const { theme, toggleTheme } = useTheme();
+  const { t } = useLocale();
   const { preferences } = useUserPreferences();
   const [signOutError, setSignOutError] = useState<string | null>(null);
   const pathname = usePathname();
   const router = useRouter();
   const shouldReduceMotion = useReducedMotion();
-  const pageTitle = pathname.startsWith("/learn/")
-    ? "Lesson room"
-    : {
-        "/dashboard": "Dashboard",
-        "/courses": "My courses",
-        "/vocabulary": "Vocabulary",
-        "/revision": "Revision",
-        "/progress": "My progress",
-        "/achievements": "Achievements",
-        "/settings": "Settings",
-      }[pathname] ?? "Your learning space";
+  const pageTitle = t(
+    pathname.startsWith("/learn/")
+      ? "header.title.lesson"
+      : (titleKeys[pathname] ?? "header.title.default"),
+  );
 
   async function signOut() {
     setSignOutError(null);
@@ -46,7 +56,7 @@ export function AppHeader({
       router.replace("/login");
     } catch (error) {
       setSignOutError(
-        error instanceof Error ? error.message : "Could not sign out.",
+        error instanceof Error ? error.message : t("header.couldNotSignOut"),
       );
     }
   }
@@ -57,7 +67,7 @@ export function AppHeader({
         <button
           ref={menuButtonRef}
           onClick={onMenuClick}
-          aria-label="Open navigation"
+          aria-label={t("nav.openNavigation")}
           aria-expanded={mobileMenuOpen}
           aria-controls="app-navigation"
           className="rounded-xl p-2 text-muted transition hover:bg-background lg:hidden"
@@ -66,20 +76,25 @@ export function AppHeader({
         </button>
 
         <div>
-          <p className="text-xs font-medium text-muted">YOUR LEARNING SPACE</p>
+          <p className="text-xs font-medium text-muted">
+            {t("nav.yourLearningSpace")}
+          </p>
           <h2 className="text-sm font-bold sm:text-base">{pageTitle}</h2>
         </div>
       </div>
 
-      <div className="flex items-center gap-2 sm:gap-4">
+      <div className="flex items-center gap-2 sm:gap-3">
         {signOutError && (
           <span role="alert" className="max-w-40 text-xs text-danger">
             {signOutError}
           </span>
         )}
+        <div className="hidden sm:block">
+          <LocaleSwitcher compact />
+        </div>
         <motion.button
           onClick={toggleTheme}
-          aria-label="Toggle theme"
+          aria-label={t("nav.toggleTheme")}
           whileHover={shouldReduceMotion ? undefined : { rotate: 12, scale: 1.05 }}
           whileTap={shouldReduceMotion ? undefined : { scale: 0.92 }}
           className="flex h-10 w-10 items-center justify-center rounded-xl border border-border text-muted transition hover:bg-background hover:text-foreground"
@@ -88,13 +103,13 @@ export function AppHeader({
         </motion.button>
 
         <motion.button
-          aria-label="Notifications"
+          aria-label={t("nav.notifications")}
           whileHover={shouldReduceMotion ? undefined : { y: -2 }}
           whileTap={shouldReduceMotion ? undefined : { scale: 0.92 }}
           className="relative flex h-10 w-10 items-center justify-center rounded-xl border border-border text-muted transition hover:bg-background hover:text-foreground"
         >
           <Bell size={18} />
-          <span className="absolute right-2 top-2 h-2 w-2 rounded-full border-2 border-surface bg-primary" />
+          <span className="absolute end-2 top-2 h-2 w-2 rounded-full border-2 border-surface bg-primary" />
         </motion.button>
 
         <div className="hidden h-8 w-px bg-border sm:block" />
@@ -103,18 +118,20 @@ export function AppHeader({
           <div className="flex h-9 w-9 items-center justify-center rounded-full bg-primary/10 text-sm font-bold text-primary">
             {preferences.displayName.charAt(0).toUpperCase()}
           </div>
-          <div className="hidden text-left sm:block">
+          <div className="hidden text-start sm:block">
             <p className="max-w-32 truncate text-xs font-bold">
               {preferences.displayName}
             </p>
-            <p className="text-[10px] text-muted">Linguistic Enthusiast</p>
+            <p className="text-[10px] text-muted">
+              {t("nav.linguisticEnthusiast")}
+            </p>
           </div>
         </div>
         <button
           type="button"
           onClick={signOut}
-          aria-label="Sign out"
-          title="Sign out"
+          aria-label={t("nav.signOut")}
+          title={t("nav.signOut")}
           className="flex h-10 w-10 items-center justify-center rounded-xl border border-border text-muted transition hover:bg-background hover:text-foreground"
         >
           <LogOut size={18} />

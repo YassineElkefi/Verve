@@ -26,6 +26,7 @@ import { registeredCourses } from "@/features/learning/data/course-registry";
 import { DEFAULT_ACTIVE_COURSE_ID } from "@/features/settings/lib/preferences-validation";
 import type { PlacedLevels } from "@/features/settings/types/preferences";
 import { useUserPreferences } from "@/features/settings/hooks/use-user-preferences";
+import { useLocale } from "@/providers/locale-provider";
 
 const dropdownVariants = {
   hidden: {
@@ -192,6 +193,7 @@ export function ActiveCourseSwitcher({
   onChange: (courseId: string) => void;
 }) {
   const shouldReduceMotion = useReducedMotion();
+  const { t } = useLocale();
   const [isOpen, setIsOpen] = useState(false);
   const [activeIndex, setActiveIndex] = useState(0);
 
@@ -327,7 +329,7 @@ export function ActiveCourseSwitcher({
         id="active-course-label"
         className="mb-2 block text-sm font-semibold"
       >
-        Currently studying
+        {t("switcher.currentlyStudying")}
       </label>
 
       <motion.button
@@ -344,7 +346,7 @@ export function ActiveCourseSwitcher({
         whileHover={shouldReduceMotion || !hasLoaded ? undefined : { y: -1 }}
         whileTap={shouldReduceMotion ? undefined : { scale: 0.985 }}
         transition={{ type: "spring", stiffness: 400, damping: 25 }}
-        className="group flex min-h-14 w-full items-center gap-3 rounded-2xl border border-primary/15 bg-surface px-4 py-3 text-left shadow-sm transition-colors hover:border-primary/40 hover:shadow-md focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-primary/15 disabled:cursor-wait disabled:opacity-60"
+        className="group flex min-h-14 w-full items-center gap-3 rounded-2xl border border-primary/15 bg-surface px-4 py-3 text-start shadow-sm transition-colors hover:border-primary/40 hover:shadow-md focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-primary/15 disabled:cursor-wait disabled:opacity-60"
       >
         <motion.span
           key={selectedCourse.id}
@@ -361,14 +363,14 @@ export function ActiveCourseSwitcher({
             {hasLoaded
               ? selectedCourse.language
               : isLoading
-                ? "Loading your course..."
-                : "Course unavailable"}
+                ? t("switcher.loadingCourse")
+                : t("switcher.courseUnavailable")}
           </span>
 
           <span className="mt-0.5 block text-xs text-muted">
             {hasLoaded
               ? `CEFR ${selectedCourse.level} · ${cefrLevelNames[selectedCourse.level ?? "A1"]}`
-              : "Your learning path"}
+              : t("switcher.yourLearningPath")}
           </span>
         </span>
 
@@ -399,7 +401,7 @@ export function ActiveCourseSwitcher({
             style={{ transformOrigin: "top center" }}
           >
             <p className="mb-2 px-1 text-[10px] font-bold tracking-widest text-muted">
-              CHOOSE A COUNTRY
+              {t("switcher.chooseCountry")}
             </p>
             <div className="grid grid-cols-3 gap-1.5">
               {countries.map((option) => {
@@ -429,7 +431,7 @@ export function ActiveCourseSwitcher({
             </div>
 
             <p className="mb-2 mt-4 px-1 text-[10px] font-bold tracking-widest text-muted">
-              {country.language.toUpperCase()} LEVELS
+              {t("switcher.levels", { language: country.language })}
             </p>
             <div
               role="listbox"
@@ -458,7 +460,7 @@ export function ActiveCourseSwitcher({
                       onChange(curriculum.id);
                       closeDropdown();
                     }}
-                    className={`relative flex min-h-12 w-full items-center gap-3 overflow-hidden rounded-xl px-3 py-2 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/30 ${
+                    className={`relative flex min-h-12 w-full items-center gap-3 overflow-hidden rounded-xl px-3 py-2 text-start transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/30 ${
                       isSelected
                         ? "text-foreground"
                         : "text-muted hover:bg-background hover:text-foreground"
@@ -501,8 +503,10 @@ export function ActiveCourseSwitcher({
 
             {placedLevel && (
               <p className="mt-3 px-1 text-[11px] text-muted">
-                Placed at CEFR {placedLevel} — lower tiers are hidden for{" "}
-                {country.language}.
+                {t("switcher.placedNotice", {
+                  level: placedLevel,
+                  language: country.language,
+                })}
               </p>
             )}
           </motion.div>
@@ -518,7 +522,7 @@ export function ActiveCourseSwitcher({
             className="mt-2 text-xs text-muted"
             role="status"
           >
-            Saving your course selection...
+            {t("switcher.savingSelection")}
           </motion.p>
         )}
 

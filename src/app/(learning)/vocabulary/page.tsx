@@ -21,12 +21,20 @@ import {
 } from "@/features/learning/components/active-course-switcher";
 import { useVocabularyReview } from "@/features/vocabulary/hooks/use-vocabulary-review";
 import { useLanguageSpeech } from "@/features/learning/hooks/use-german-speech";
+import { useLocale } from "@/providers/locale-provider";
+
+const masteryLabels = {
+  new: "vocabulary.new",
+  learning: "vocabulary.learning",
+  mastered: "vocabulary.mastered",
+} as const;
 
 function VocabularyContent({
   activeCourse,
 }: {
   activeCourse: ReturnType<typeof useActiveCourse>;
 }) {
+  const { t } = useLocale();
   const course = activeCourse.course;
   const [search, setSearch] = useState("");
   const [selectedCategory, setSelectedCategory] = useState("all");
@@ -45,7 +53,7 @@ function VocabularyContent({
 
   const categories = useMemo(
     () => [
-      { id: "all", label: "All words" },
+      { id: "all", label: t("vocabulary.allWords") },
       ...Array.from(new Set(courseVocabulary.map((item) => item.category)))
         .sort()
         .map((category) => ({
@@ -56,7 +64,7 @@ function VocabularyContent({
             .join(" "),
         })),
     ],
-    [courseVocabulary],
+    [courseVocabulary, t],
   );
 
   const unlockedIds = useMemo(
@@ -104,8 +112,8 @@ function VocabularyContent({
           />
           <div className="verve-card p-8 text-center text-sm text-muted" role="status">
             {activeCourse.isLoading
-              ? "Loading your selected language..."
-              : "Your selected course could not be loaded. Try refreshing the page."}
+              ? t("vocabulary.loadingSelected")
+              : t("vocabulary.loadErrorHint")}
           </div>
         </div>
       </AppShell>
@@ -130,13 +138,13 @@ function VocabularyContent({
           transition={{ duration: shouldReduceMotion ? 0 : 0.4 }}
           className="relative isolate overflow-hidden rounded-[2rem] bg-[#173F32] p-6 text-white shadow-lg shadow-emerald-950/10 sm:p-9"
         >
-          <div className="pointer-events-none absolute -right-16 -top-20 -z-10 h-64 w-64 rounded-full border-[35px] border-white/[0.05]" />
-          <div className="pointer-events-none absolute -bottom-40 right-1/3 -z-10 h-64 w-64 rounded-full border-[35px] border-white/[0.04]" />
+          <div className="pointer-events-none absolute -end-16 -top-20 -z-10 h-64 w-64 rounded-full border-[35px] border-white/[0.05]" />
+          <div className="pointer-events-none absolute -bottom-40 end-1/3 -z-10 h-64 w-64 rounded-full border-[35px] border-white/[0.04]" />
           <motion.div
             aria-hidden="true"
             animate={shouldReduceMotion ? undefined : { rotate: 360 }}
             transition={{ duration: 36, repeat: Infinity, ease: "linear" }}
-            className="pointer-events-none absolute right-8 top-8 hidden text-amber-300/80 sm:block"
+            className="pointer-events-none absolute end-8 top-8 hidden text-amber-300/80 sm:block"
           >
             <Sparkles size={28} />
           </motion.div>
@@ -145,15 +153,13 @@ function VocabularyContent({
             <div className="max-w-xl">
               <div className="mb-4 inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1.5 text-xs font-bold tracking-wide text-emerald-100">
                 <Sparkles size={14} />
-                YOUR WORD GARDEN
+                {t("vocabulary.tag")}
               </div>
               <h1 className="text-3xl font-extrabold leading-tight tracking-tight sm:text-4xl">
-                Your {course.language} is
-                <br className="hidden sm:block" /> growing, one word at a time.
+                {t("vocabulary.heroTitle", { language: course.language })}
               </h1>
               <p className="mt-3 max-w-lg text-sm leading-6 text-emerald-100/80 sm:text-base">
-                Every new word is a little win. Explore your collection and
-                watch your {course.language} skills bloom.
+                {t("vocabulary.heroBody", { language: course.language })}
               </p>
             </div>
 
@@ -161,7 +167,7 @@ function VocabularyContent({
               <div className="flex items-center justify-between gap-3">
                 <div className="flex items-center gap-2 text-sm font-semibold text-emerald-50">
                   <Sprout size={18} className="text-emerald-300" />
-                  Words unlocked
+                  {t("vocabulary.wordsUnlocked")}
                 </div>
                 <span className="text-sm font-bold text-amber-200">
                   {isLoading ? "—" : `${unlockedProgress}%`}
@@ -170,7 +176,7 @@ function VocabularyContent({
               <div
                 className="mt-4 h-3 overflow-hidden rounded-full bg-white/15"
                 role="progressbar"
-                aria-label="Vocabulary unlocked"
+                aria-label={t("vocabulary.vocabularyUnlocked")}
                 aria-valuemin={0}
                 aria-valuemax={100}
                 aria-valuenow={isLoading ? 0 : unlockedProgress}
@@ -187,8 +193,11 @@ function VocabularyContent({
               </div>
               <p className="mt-3 text-xs text-emerald-100/75">
                 {isLoading
-                  ? "Gathering your words..."
-                  : `${unlockedVocabulary.length} of ${courseVocabulary.length} words in your collection`}
+                  ? t("vocabulary.gathering")
+                  : t("vocabulary.wordsInCollection", {
+                      unlocked: unlockedVocabulary.length,
+                      total: courseVocabulary.length,
+                    })}
               </p>
             </div>
           </div>
@@ -197,27 +206,27 @@ function VocabularyContent({
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
           {[
             {
-              label: "New",
+              label: t("vocabulary.new"),
               count: masteryStats.new,
-              detail: "Ready to practise",
+              detail: t("vocabulary.readyToPractise"),
               icon: Sparkles,
               color:
                 "bg-amber-100 text-amber-700 dark:bg-amber-300/15 dark:text-amber-300",
               hover: "hover:border-amber-400/60",
             },
             {
-              label: "Learning",
+              label: t("vocabulary.learning"),
               count: masteryStats.learning,
-              detail: "Getting stronger",
+              detail: t("vocabulary.gettingStronger"),
               icon: Brain,
               color:
                 "bg-sky-100 text-sky-700 dark:bg-sky-300/15 dark:text-sky-300",
               hover: "hover:border-sky-400/60",
             },
             {
-              label: "Mastered",
+              label: t("vocabulary.mastered"),
               count: masteryStats.mastered,
-              detail: "Look at you go!",
+              detail: t("vocabulary.lookAtYouGo"),
               icon: Trophy,
               color:
                 "bg-emerald-100 text-emerald-700 dark:bg-emerald-300/15 dark:text-emerald-300",
@@ -255,30 +264,34 @@ function VocabularyContent({
           <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
             <div>
               <h2 className="text-xl font-bold tracking-tight">
-                Find your next word
+                {t("vocabulary.findNextWord")}
               </h2>
               <p className="mt-1 text-sm text-muted">
-                Search your collection or pick a topic to explore.
+                {t("vocabulary.searchHint")}
               </p>
             </div>
             <span className="inline-flex items-center gap-2 rounded-full bg-surface-elevated px-3 py-1.5 text-xs font-semibold text-muted">
               <Languages size={15} />
-              {categoryCount} topics
+              {t("vocabulary.topics", { count: categoryCount })}
             </span>
           </div>
 
           <div className="relative">
             <Search
               size={18}
-              className="absolute left-4 top-1/2 -translate-y-1/2 text-muted"
+              className="absolute start-4 top-1/2 -translate-y-1/2 text-muted"
             />
             <input
               type="search"
               value={search}
               onChange={(event) => setSearch(event.target.value)}
-              placeholder={`Search ${course.language} words or translations...`}
-              aria-label={`Search ${course.language} vocabulary or translations`}
-              className="w-full rounded-2xl border border-border bg-surface py-3.5 pl-11 pr-4 text-sm outline-none transition focus:border-primary focus:ring-4 focus:ring-primary/10"
+              placeholder={t("vocabulary.searchWords", {
+                language: course.language,
+              })}
+              aria-label={t("vocabulary.searchAria", {
+                language: course.language,
+              })}
+              className="w-full rounded-2xl border border-border bg-surface py-3.5 ps-11 pe-4 text-sm outline-none transition focus:border-primary focus:ring-4 focus:ring-primary/10"
             />
           </div>
 
@@ -311,15 +324,14 @@ function VocabularyContent({
           <div className="mb-4 flex items-end justify-between gap-3">
             <div>
               <h2 className="text-xl font-bold tracking-tight">
-                Your collection
+                {t("vocabulary.yourCollection")}
               </h2>
               <p className="mt-1 text-sm text-muted">
-                Keep showing up and these words will stick.
+                {t("vocabulary.keepShowingUp")}
               </p>
             </div>
             <span className="shrink-0 rounded-full bg-surface-elevated px-3 py-1.5 text-sm font-semibold text-muted">
-              {filteredVocabulary.length}{" "}
-              {filteredVocabulary.length === 1 ? "word" : "words"}
+              {t("vocabulary.wordCount", { count: filteredVocabulary.length })}
             </span>
           </div>
 
@@ -369,15 +381,19 @@ function VocabularyContent({
                           }
                           aria-label={
                             isUnlocked
-                              ? `Listen to ${item.term}`
-                              : `${item.term} is locked`
+                              ? t("vocabulary.listenTo", { term: item.term })
+                              : t("vocabulary.termLocked", { term: item.term })
                           }
                           title={
                             !isUnlocked
-                              ? "Unlock this word to hear its pronunciation"
+                              ? t("vocabulary.unlockToHear")
                               : isSupported
-                                ? `Listen in ${course.language}`
-                                : `${course.language} audio is not supported by this browser`
+                                ? t("vocabulary.listenIn", {
+                                    language: course.language,
+                                  })
+                                : t("lesson.audioUnsupported", {
+                                    language: course.language,
+                                  })
                           }
                           className="rounded-xl border border-border p-2 text-primary transition hover:bg-primary/10 disabled:cursor-not-allowed disabled:text-muted disabled:opacity-50"
                         >
@@ -401,17 +417,16 @@ function VocabularyContent({
                           }`}
                         >
                           {mastery
-                            ? mastery.charAt(0).toUpperCase() + mastery.slice(1)
-                            : "Locked"}
+                            ? t(masteryLabels[mastery])
+                            : t("vocabulary.locked")}
                         </span>
                       </div>
                     </div>
 
                     <p className="mt-4 text-sm text-muted">
-                      Pronunciation:{" "}
-                      <span className="font-medium text-foreground">
-                        {item.pronunciation}
-                      </span>
+                      {t("vocabulary.pronunciation", {
+                        pronunciation: item.pronunciation ?? "",
+                      })}
                     </p>
 
                     <div className="mt-4 rounded-xl bg-muted/50 p-4">
@@ -435,13 +450,15 @@ function VocabularyContent({
               </div>
               <p className="mt-5 text-lg font-bold">
                 {search || selectedCategory !== "all"
-                  ? "No words match your filters"
-                  : "Your first words are waiting"}
+                  ? t("vocabulary.noMatches")
+                  : t("vocabulary.firstWordsWaiting")}
               </p>
               <p className="mx-auto mt-2 max-w-sm text-sm text-muted">
                 {search || selectedCategory !== "all"
-                  ? "Try another search or topic, or clear your filters to see the full collection."
-                  : `Finish a ${course.language} lesson to add new words to your collection.`}
+                  ? t("vocabulary.noMatchesHint")
+                  : t("vocabulary.finishLessonHint", {
+                      language: course.language,
+                    })}
               </p>
               {(search || selectedCategory !== "all") && (
                 <button
@@ -452,7 +469,7 @@ function VocabularyContent({
                   }}
                   className="mt-5 min-h-11 rounded-xl border border-border px-4 py-2.5 text-sm font-semibold transition hover:bg-background"
                 >
-                  Clear search and filters
+                  {t("vocabulary.clearFilters")}
                 </button>
               )}
             </div>

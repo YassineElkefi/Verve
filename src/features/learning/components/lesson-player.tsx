@@ -27,7 +27,8 @@ import {
 import { useLearningProgress } from "@/features/progress/hooks/use-learning-progress";
 import { useLanguageSpeech } from "@/features/learning/hooks/use-german-speech";
 import { useSpeechRecognition } from "@/features/learning/hooks/use-german-speech-recognition";
-import { shuffleQuestionOptions } from "@/lib/shuffle-options";
+import { useShuffledQuestions } from "../hooks/use-shuffled-questions";
+import { useLocale } from "@/providers/locale-provider";
 import type { LessonContent } from "@/features/learning/types/lesson-content";
 import type { VocabularyItem } from "@/features/vocabulary/types/vocabulary";
 
@@ -55,12 +56,12 @@ const stages: Stage[] = [
   "complete",
 ];
 
-const stageLabels: Record<Stage, string> = {
-  learn: "Learn",
-  understand: "Understand",
-  practice: "Practice",
-  speak: "Speak",
-  complete: "Complete",
+const stageKeys: Record<Stage, "lesson.stage.learn" | "lesson.stage.understand" | "lesson.stage.practice" | "lesson.stage.speak" | "lesson.stage.complete"> = {
+  learn: "lesson.stage.learn",
+  understand: "lesson.stage.understand",
+  practice: "lesson.stage.practice",
+  speak: "lesson.stage.speak",
+  complete: "lesson.stage.complete",
 };
 
 function normalizeSpeech(text: string, languageCode: string) {
@@ -107,6 +108,7 @@ function getOptionSpeechLanguage(
 }
 
 export function LessonPlayer({ lesson, languageName }: LessonPlayerProps) {
+  const { t } = useLocale();
   const shouldReduceMotion = useReducedMotion();
   const [stage, setStage] = useState<Stage>("learn");
   const [vocabularyIndex, setVocabularyIndex] = useState(0);
@@ -138,10 +140,9 @@ export function LessonPlayer({ lesson, languageName }: LessonPlayerProps) {
   const vocabulary = lesson.vocabulary;
   const questions = lesson.questions;
   const speakingExercise = lesson.speakingExercise;
-  // Randomize answer order once per lesson/attempt so it stays stable while answering.
-  const [shuffledQuestions, setShuffledQuestions] = useState(() =>
-    shuffleQuestionOptions(questions),
-  );
+  // Randomize answer order on the client once per lesson/attempt so it stays stable while answering.
+  const { shuffled: shuffledQuestions, reshuffle } =
+    useShuffledQuestions(questions);
 
   const currentVocabulary = vocabulary[vocabularyIndex];
   const currentEntry = shuffledQuestions[questionIndex];
@@ -217,7 +218,7 @@ export function LessonPlayer({ lesson, languageName }: LessonPlayerProps) {
   }
 
   function restartPractice() {
-    setShuffledQuestions(shuffleQuestionOptions(questions));
+    reshuffle();
     setQuestionIndex(0);
     setSelectedAnswer(null);
     setChecked(false);
@@ -248,17 +249,18 @@ export function LessonPlayer({ lesson, languageName }: LessonPlayerProps) {
     return (
       <div className="mx-auto max-w-[900px]">
         <div className="verve-card p-8 text-center">
-          <h1 className="text-xl font-bold">Lesson content unavailable</h1>
+          <h1 className="text-xl font-bold">
+            {t("lesson.contentUnavailable")}
+          </h1>
           <p className="mt-2 text-sm text-muted">
-            This lesson needs at least one vocabulary item and one practice
-            question.
+            {t("lesson.contentUnavailableBody")}
           </p>
           <Link
             href="/courses"
             className="mt-6 inline-flex items-center gap-2 rounded-xl bg-primary px-5 py-3 text-sm font-bold text-white"
           >
-            Back to courses
-            <ArrowRight size={17} />
+            {t("lesson.backToCourses")}
+            <ArrowRight size={17} className="rtl-flip" />
           </Link>
         </div>
       </div>
@@ -274,8 +276,8 @@ export function LessonPlayer({ lesson, languageName }: LessonPlayerProps) {
             href="/courses"
             className="flex items-center gap-2 text-sm font-medium text-muted transition hover:text-foreground"
           >
-            <ArrowLeft size={17} />
-            Back to course
+            <ArrowLeft size={17} className="rtl-flip" />
+            {t("lesson.backToCourse")}
           </Link>
 
           <span className="rounded-full bg-primary/10 px-3 py-1.5 text-xs font-bold text-primary">
@@ -313,7 +315,7 @@ export function LessonPlayer({ lesson, languageName }: LessonPlayerProps) {
                           : "bg-background text-muted"
                     }`}
                   >
-                    {stageLabels[item]}
+                    {t(stageKeys[item])}
                   </motion.span>
                 );
               })}
@@ -348,11 +350,11 @@ export function LessonPlayer({ lesson, languageName }: LessonPlayerProps) {
             <div className="verve-card p-6 sm:p-8">
               <div className="mb-6">
                 <span className="text-xs font-bold tracking-wider text-primary">
-                  PART 1 · VOCABULARY
+                  {t("lesson.partVocabulary")}
                 </span>
 
                 <h2 className="mt-2 text-xl font-bold">
-                  Let&apos;s learn some new words!
+                  {t("lesson.learnTitle")}
                 </h2>
 
                 <p className="mt-2 text-sm leading-6 text-muted">
@@ -362,7 +364,7 @@ export function LessonPlayer({ lesson, languageName }: LessonPlayerProps) {
 
               <div className="rounded-2xl bg-background p-6 text-center sm:p-10">
                 <p className="text-xs font-semibold uppercase tracking-wider text-muted">
-                  {languageName} expression
+                  {t("lesson.expression", { language: languageName })}
                 </p>
 
                 <h3 className="mt-5 text-3xl font-extrabold tracking-tight sm:text-4xl">
@@ -373,11 +375,17 @@ export function LessonPlayer({ lesson, languageName }: LessonPlayerProps) {
                   type="button"
                   disabled={!isSupported}
                   onClick={() => speak(currentVocabulary.term)}
-                  aria-label={`Listen to ${currentVocabulary.term}`}
+                  aria-label={t("lesson.listenToTerm", {
+                    term: currentVocabulary.term,
+                  })}
                   title={
                     isSupported
-                      ? `Listen in ${languageName}`
-                      : `${languageName} audio is not supported by this browser`
+                      ? t("lesson.listenInLanguage", {
+                          language: languageName,
+                        })
+                      : t("lesson.audioUnsupported", {
+                          language: languageName,
+                        })
                   }
                   className="mx-auto mt-4 flex h-10 w-10 items-center justify-center rounded-full bg-primary/10 text-primary transition hover:bg-primary/20 disabled:cursor-not-allowed disabled:opacity-40"
                 >
@@ -393,7 +401,9 @@ export function LessonPlayer({ lesson, languageName }: LessonPlayerProps) {
 
                 {currentVocabulary.pronunciation && (
                   <div className="mx-auto mt-5 w-fit rounded-full border border-border px-4 py-2 text-xs text-muted">
-                    Pronunciation: {currentVocabulary.pronunciation}
+                    {t("lesson.pronunciation", {
+                      pronunciation: currentVocabulary.pronunciation,
+                    })}
                   </div>
                 )}
 
@@ -406,8 +416,8 @@ export function LessonPlayer({ lesson, languageName }: LessonPlayerProps) {
                       type="button"
                       disabled={!isSupported}
                       onClick={() => speak(currentVocabulary.example)}
-                      aria-label="Listen to the example sentence"
-                      title="Listen to the example"
+                      aria-label={t("lesson.listenToExample")}
+                      title={t("lesson.listenToExampleShort")}
                       className="mt-[-2px] shrink-0 rounded-lg p-1.5 text-primary transition hover:bg-primary/10 disabled:opacity-40"
                     >
                       <Volume2 size={16} />
@@ -425,7 +435,7 @@ export function LessonPlayer({ lesson, languageName }: LessonPlayerProps) {
                   onClick={() => setVocabularyIndex((i) => i - 1)}
                   className="rounded-xl border border-border px-4 py-2.5 text-sm font-semibold text-muted transition hover:bg-background disabled:opacity-30"
                 >
-                  Previous
+                  {t("common.previous")}
                 </button>
 
                 <span className="text-xs font-semibold text-muted">
@@ -443,9 +453,9 @@ export function LessonPlayer({ lesson, languageName }: LessonPlayerProps) {
                   className="flex items-center gap-2 rounded-xl bg-primary px-4 py-2.5 text-sm font-bold text-white transition hover:opacity-90"
                 >
                   {vocabularyIndex === vocabulary.length - 1
-                    ? "Continue"
-                    : "Next"}
-                  <ArrowRight size={16} />
+                    ? t("common.continue")
+                    : t("common.next")}
+                  <ArrowRight size={16} className="rtl-flip" />
                 </button>
               </div>
             </div>
@@ -464,15 +474,15 @@ export function LessonPlayer({ lesson, languageName }: LessonPlayerProps) {
           >
             <div className="verve-card p-6 sm:p-8">
               <span className="text-xs font-bold tracking-wider text-primary">
-                PART 2 · UNDERSTAND
+                {t("lesson.partUnderstand")}
               </span>
 
               <h2 className="mt-2 text-xl font-bold">
-                Let&apos;s understand what you&apos;ve learned.
+                {t("lesson.understandTitle")}
               </h2>
 
               <p className="mt-2 text-sm leading-6 text-muted">
-                Review the explanations and examples below.
+                {t("lesson.understandBody")}
               </p>
 
               <div className="mt-7 space-y-4">
@@ -502,7 +512,7 @@ export function LessonPlayer({ lesson, languageName }: LessonPlayerProps) {
               <div className="mt-7 rounded-2xl border border-amber-500/20 bg-amber-500/5 p-4">
                 <div className="flex items-center gap-2 text-sm font-bold">
                   <Lightbulb size={17} className="text-amber-500" />
-                  Remember this
+                  {t("lesson.rememberThis")}
                 </div>
 
                 <p className="mt-2 text-sm leading-6 text-muted">
@@ -514,8 +524,8 @@ export function LessonPlayer({ lesson, languageName }: LessonPlayerProps) {
                 onClick={() => setStage("practice")}
                 className="mt-7 flex w-full items-center justify-center gap-2 rounded-xl bg-primary px-5 py-3.5 text-sm font-bold text-white transition hover:opacity-90"
               >
-                Start practice
-                <ArrowRight size={17} />
+                {t("lesson.startPractice")}
+                <ArrowRight size={17} className="rtl-flip" />
               </button>
             </div>
           </motion.section>
@@ -533,11 +543,14 @@ export function LessonPlayer({ lesson, languageName }: LessonPlayerProps) {
           >
             <div className="flex items-center justify-between">
               <span className="text-xs font-bold tracking-wider text-primary">
-                PART 3 · PRACTICE
+                {t("lesson.partPractice")}
               </span>
 
               <span className="text-xs font-semibold text-muted">
-                Question {questionIndex + 1} of {questions.length}
+                {t("lesson.questionOf", {
+                  current: questionIndex + 1,
+                  total: questions.length,
+                })}
               </span>
             </div>
 
@@ -552,14 +565,14 @@ export function LessonPlayer({ lesson, languageName }: LessonPlayerProps) {
 
               <p className="mt-2 text-sm text-muted">
                 {listeningText
-                  ? "Listen carefully, then choose the correct answer."
-                  : "Choose the correct answer."}
+                  ? t("lesson.listenAndChoose")
+                  : t("lesson.chooseAnswer")}
               </p>
 
               {listeningText && (
                 <div className="mt-5 flex flex-col items-center rounded-2xl border border-primary/20 bg-primary/5 p-5 text-center">
                   <span className="text-xs font-bold tracking-wider text-primary">
-                    LISTENING PRACTICE
+                    {t("lesson.listeningPractice")}
                   </span>
                   <button
                     type="button"
@@ -567,13 +580,13 @@ export function LessonPlayer({ lesson, languageName }: LessonPlayerProps) {
                     onClick={() => speak(listeningText)}
                     aria-label={
                       isSpeaking
-                        ? `Replay the ${languageName} audio`
-                        : `Listen to the ${languageName} audio`
+                        ? t("lesson.replayAudio", { language: languageName })
+                        : t("lesson.listenToAudio", { language: languageName })
                     }
                     title={
                       isSupported
-                        ? `Play the ${languageName} audio`
-                        : "Audio playback is unavailable in this browser"
+                        ? t("lesson.playAudio", { language: languageName })
+                        : t("lesson.audioUnavailable")
                     }
                     className="mt-3 flex items-center gap-2 rounded-xl bg-primary px-5 py-3 text-sm font-bold text-white transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40"
                   >
@@ -581,11 +594,13 @@ export function LessonPlayer({ lesson, languageName }: LessonPlayerProps) {
                       size={18}
                       className={isSpeaking ? "animate-pulse" : ""}
                     />
-                    {isSpeaking ? "Replay audio" : "Play audio"}
+                    {isSpeaking
+                      ? t("lesson.replayButton")
+                      : t("lesson.playButton")}
                   </button>
                   {!isSupported && (
                     <p className="mt-2 text-xs text-muted">
-                      Audio playback is unavailable in this browser.
+                      {t("lesson.audioUnavailable")}
                     </p>
                   )}
                 </div>
@@ -626,7 +641,10 @@ export function LessonPlayer({ lesson, languageName }: LessonPlayerProps) {
                         : { x: [0, -6, 5, -3, 0] }
                     }
                     transition={{ duration: 0.35 }}
-                    aria-label={`Option ${String.fromCharCode(65 + index)}: ${option}`}
+                    aria-label={t("lesson.option", {
+                      letter: String.fromCharCode(65 + index),
+                      option,
+                    })}
                     className={`flex w-full items-center gap-3 rounded-xl border p-4 text-start text-sm font-semibold transition ${
                       correct
                         ? "border-emerald-500 bg-emerald-500/10 text-emerald-600"
@@ -677,12 +695,12 @@ export function LessonPlayer({ lesson, languageName }: LessonPlayerProps) {
                     {isCorrect ? (
                       <>
                         <CheckCircle2 size={18} className="text-emerald-500" />
-                        Correct answer!
+                        {t("lesson.correctAnswer")}
                       </>
                     ) : (
                       <>
                         <Lightbulb size={18} className="text-amber-500" />
-                        Not quite! Let&apos;s learn from it.
+                        {t("lesson.notQuite")}
                       </>
                     )}
                   </div>
@@ -700,7 +718,7 @@ export function LessonPlayer({ lesson, languageName }: LessonPlayerProps) {
                 className="flex items-center justify-center gap-2 rounded-xl border border-border px-4 py-3 text-sm font-semibold text-muted transition hover:bg-background"
               >
                 <RotateCcw size={15} />
-                Restart practice
+                {t("lesson.restartPractice")}
               </button>
 
               {!checked ? (
@@ -709,7 +727,7 @@ export function LessonPlayer({ lesson, languageName }: LessonPlayerProps) {
                   onClick={checkAnswer}
                   className="rounded-xl bg-primary px-6 py-3 text-sm font-bold text-white transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40"
                 >
-                  Check answer
+                  {t("lesson.checkAnswer")}
                 </button>
               ) : (
                 <button
@@ -717,9 +735,9 @@ export function LessonPlayer({ lesson, languageName }: LessonPlayerProps) {
                   className="flex items-center justify-center gap-2 rounded-xl bg-primary px-6 py-3 text-sm font-bold text-white transition hover:opacity-90"
                 >
                   {questionIndex === questions.length - 1
-                    ? "Continue to speaking"
-                    : "Next question"}
-                  <ArrowRight size={16} />
+                    ? t("lesson.continueToSpeaking")
+                    : t("lesson.nextQuestion")}
+                  <ArrowRight size={16} className="rtl-flip" />
                 </button>
               )}
             </div>
@@ -737,24 +755,22 @@ export function LessonPlayer({ lesson, languageName }: LessonPlayerProps) {
             className="verve-card p-6 sm:p-8"
           >
             <span className="text-xs font-bold tracking-wider text-primary">
-              PART 4 · SPEAKING
+              {t("lesson.partSpeaking")}
             </span>
 
             <h2 className="mt-2 text-xl font-bold">
-              Your turn to speak {languageName}
+              {t("lesson.yourTurn", { language: languageName })}
             </h2>
             <p className="mt-2 text-sm leading-6 text-muted">
-              Answer the prompt out loud. Your browser will show a rough
-              transcript, not a pronunciation score.
+              {t("lesson.speakingIntro")}
             </p>
             <p className="mt-2 text-xs leading-5 text-muted">
-              Recognition is handled by your browser and may use its speech
-              service. Verve doesn’t store your recording.
+              {t("lesson.speakingPrivacy")}
             </p>
 
             <div className="mt-7 rounded-2xl bg-background p-6 text-center sm:p-8">
               <p className="text-xs font-semibold uppercase tracking-wider text-muted">
-                {languageName} prompt
+                {t("lesson.languagePrompt", { language: languageName })}
               </p>
               <p className="mt-3 text-xl font-bold">
                 {speakingExercise.prompt}
@@ -769,15 +785,17 @@ export function LessonPlayer({ lesson, languageName }: LessonPlayerProps) {
                 className="mx-auto mt-4 inline-flex items-center gap-2 rounded-xl border border-border px-4 py-2.5 text-sm font-semibold text-primary transition hover:bg-primary/5 disabled:cursor-not-allowed disabled:opacity-40"
                 title={
                   isSupported
-                    ? `Listen to the ${languageName} prompt`
-                    : "Audio playback is unavailable in this browser"
+                    ? t("lesson.listenToLanguagePrompt", {
+                        language: languageName,
+                      })
+                    : t("lesson.audioUnavailable")
                 }
               >
                 <Volume2
                   size={17}
                   className={isSpeaking ? "animate-pulse" : ""}
                 />
-                Listen to prompt
+                {t("lesson.listenToPrompt")}
               </button>
             </div>
 
@@ -792,19 +810,19 @@ export function LessonPlayer({ lesson, languageName }: LessonPlayerProps) {
                   aria-live="polite"
                 >
                   {isListening ? <Square size={17} /> : <Mic size={18} />}
-                  {isListening ? "Stop recording" : "Record your answer"}
+                  {isListening
+                    ? t("lesson.stopRecording")
+                    : t("lesson.recordAnswer")}
                 </button>
                 {isListening && (
                   <p className="mt-2 text-sm font-medium text-primary">
-                    Listening… Speak clearly in {languageName}.
+                    {t("lesson.listeningSpeak", { language: languageName })}
                   </p>
                 )}
               </div>
             ) : (
               <div className="mt-6 rounded-xl border border-amber-500/20 bg-amber-500/5 p-4 text-sm leading-6 text-muted">
-                Speech recognition isn’t available in this browser. You can
-                still say your answer aloud, then reveal the model answer to
-                check yourself.
+                {t("lesson.recognitionUnavailable")}
               </div>
             )}
 
@@ -820,13 +838,13 @@ export function LessonPlayer({ lesson, languageName }: LessonPlayerProps) {
             {hasResult && transcript && (
               <div className="mt-5 rounded-xl bg-primary/5 p-4">
                 <p className="text-xs font-bold uppercase tracking-wider text-primary">
-                  What your browser heard
+                  {t("lesson.browserHeard")}
                 </p>
                 <p className="mt-2 text-sm font-semibold">“{transcript}”</p>
                 <p className="mt-2 text-sm leading-6 text-muted">
                   {transcriptMatchesSpeakingAnswer
-                    ? "This transcript matches one of the expected answers. Recognition can still mishear speech, so use it as a rough guide."
-                    : "Compare this transcript with the expected answers. Recognition can mishear speech and doesn’t assess pronunciation."}
+                    ? t("lesson.transcriptMatch")
+                    : t("lesson.transcriptCompare")}
                 </p>
               </div>
             )}
@@ -841,8 +859,8 @@ export function LessonPlayer({ lesson, languageName }: LessonPlayerProps) {
               >
                 <Eye size={16} />
                 {showSpeakingAnswer
-                  ? "Hide expected answers"
-                  : "Show expected answers"}
+                  ? t("lesson.hideExpected")
+                  : t("lesson.showExpected")}
               </button>
               {showSpeakingAnswer && (
                 <ul className="mt-2 space-y-2 rounded-xl border border-border p-4 text-lg font-bold">
@@ -859,15 +877,15 @@ export function LessonPlayer({ lesson, languageName }: LessonPlayerProps) {
                 onClick={finishLesson}
                 className="rounded-xl border border-border px-5 py-3 text-sm font-semibold text-muted transition hover:bg-background"
               >
-                Skip speaking &amp; finish
+                {t("lesson.skipSpeaking")}
               </button>
               <button
                 type="button"
                 onClick={finishLesson}
                 className="inline-flex items-center justify-center gap-2 rounded-xl bg-primary px-6 py-3 text-sm font-bold text-white transition hover:opacity-90"
               >
-                Finish lesson
-                <ArrowRight size={16} />
+                {t("lesson.finishLesson")}
+                <ArrowRight size={16} className="rtl-flip" />
               </button>
             </div>
           </motion.section>
@@ -893,7 +911,7 @@ export function LessonPlayer({ lesson, languageName }: LessonPlayerProps) {
                 transition={{ delay: 0.15 }}
                 className="mt-7 text-xs font-bold tracking-widest text-primary"
               >
-                LESSON COMPLETED
+                {t("lesson.completed")}
               </motion.p>
 
               <motion.h2
@@ -902,7 +920,7 @@ export function LessonPlayer({ lesson, languageName }: LessonPlayerProps) {
                 transition={{ type: "spring", stiffness: 300, damping: 18, delay: 0.2 }}
                 className="mt-3 text-3xl font-extrabold"
               >
-                {completionCheer[languageName] ?? "Well done! 🎉"}
+                {completionCheer[languageName] ?? t("lesson.cheer")}
               </motion.h2>
 
               <p className="mx-auto mt-3 max-w-md text-sm leading-6 text-muted">
@@ -912,19 +930,19 @@ export function LessonPlayer({ lesson, languageName }: LessonPlayerProps) {
               <div className="mx-auto mt-8 grid max-w-lg grid-cols-1 gap-3 sm:grid-cols-3">
                 {[
                   {
-                    label: "Correct answers",
+                    label: t("lesson.correctAnswersStat"),
                     value: `${correctAnswers}/${questions.length}`,
                     className: "bg-background",
                     valueClassName: "text-2xl font-bold text-primary",
                   },
                   {
-                    label: "Expressions learned",
+                    label: t("lesson.expressionsStat"),
                     value: `${vocabulary.length}`,
                     className: "bg-background",
                     valueClassName: "text-2xl font-bold",
                   },
                   {
-                    label: "You earned it!",
+                    label: t("lesson.earnedXpStat"),
                     value: `+${displayedXp} XP`,
                     className: "border border-amber-500/15 bg-amber-500/5",
                     valueClassName:
@@ -960,8 +978,8 @@ export function LessonPlayer({ lesson, languageName }: LessonPlayerProps) {
                   href="/courses"
                   className="flex items-center justify-center gap-2 rounded-xl bg-primary px-5 py-3.5 text-sm font-bold text-white transition hover:opacity-90"
                 >
-                  Back to course
-                  <ArrowRight size={17} />
+                  {t("lesson.backToCourse")}
+                  <ArrowRight size={17} className="rtl-flip" />
                 </Link>
 
                 <button
@@ -969,7 +987,7 @@ export function LessonPlayer({ lesson, languageName }: LessonPlayerProps) {
                   className="flex items-center justify-center gap-2 rounded-xl border border-border px-5 py-3.5 text-sm font-semibold text-muted transition hover:bg-background"
                 >
                   <RotateCcw size={16} />
-                  Practice again
+                  {t("lesson.practiceAgain")}
                 </button>
               </motion.div>
             </div>
@@ -979,7 +997,7 @@ export function LessonPlayer({ lesson, languageName }: LessonPlayerProps) {
 
       <div className="mt-6 text-center">
         <p className="text-xs text-muted">
-          Take your time. Learning is about understanding, not rushing.
+          {t("lesson.footer")}
         </p>
       </div>
     </div>

@@ -14,6 +14,7 @@ import {
 } from "@/features/learning/data/countries";
 import { useLearningProgress } from "@/features/progress/hooks/use-learning-progress";
 import { useUserPreferences } from "@/features/settings/hooks/use-user-preferences";
+import { useLocale } from "@/providers/locale-provider";
 
 interface LessonAccessGuardProps {
   courseId: string;
@@ -28,6 +29,7 @@ export function LessonAccessGuard({
 }: LessonAccessGuardProps) {
   const { isLoading, isLessonCompleted } = useLearningProgress();
   const { preferences } = useUserPreferences();
+  const { t } = useLocale();
 
   const languageSlug = getCourseLanguageSlug(courseId);
   const courseLevel = getCourseLevel(courseId);
@@ -62,19 +64,19 @@ export function LessonAccessGuard({
         <LockKeyhole size={32} className="text-muted" />
 
         <h1 className="mt-5 text-xl font-bold">
-          Lesson unavailable
+          {t("guard.unavailable")}
         </h1>
 
         <p className="mt-2 text-sm text-muted">
-          We couldn&apos;t find this lesson in the course curriculum.
+          {t("guard.unavailableBody")}
         </p>
 
         <Link
           href="/courses"
           className="mt-6 inline-flex items-center gap-2 rounded-xl bg-primary px-5 py-3 text-sm font-semibold text-white transition hover:bg-primary/90"
         >
-          <ArrowLeft size={16} />
-          Back to courses
+          <ArrowLeft size={16} className="rtl-flip" />
+          {t("guard.backToCourses")}
         </Link>
       </div>
     );
@@ -89,20 +91,22 @@ export function LessonAccessGuard({
         </div>
 
         <h1 className="mt-5 text-xl font-bold">
-          This tier is below your placement
+          {t("guard.belowPlacement")}
         </h1>
 
         <p className="mt-2 text-sm leading-6 text-muted">
-          You were placed at CEFR {placedLevel} in {country?.language ?? "this language"}.
-          Start at your placed tier instead.
+          {t("guard.belowPlacementBody", {
+            level: placedLevel ?? "",
+            language: country?.language ?? "this language",
+          })}
         </p>
 
         <Link
           href="/courses"
           className="mt-6 inline-flex items-center gap-2 rounded-xl bg-primary px-5 py-3 text-sm font-semibold text-white transition hover:bg-primary/90"
         >
-          <ArrowLeft size={16} />
-          Go to my placed tier
+          <ArrowLeft size={16} className="rtl-flip" />
+          {t("guard.goPlacedTier")}
         </Link>
       </div>
     );
@@ -118,23 +122,22 @@ export function LessonAccessGuard({
         </div>
 
         <h1 className="mt-5 text-xl font-bold">
-          Lesson locked
+          {t("guard.locked")}
         </h1>
 
         <p className="mt-2 text-sm leading-6 text-muted">
-          Complete{" "}
+          {t("guard.lockedBody")}{" "}
           <span className="font-semibold text-foreground">
             {previousLesson.title}
-          </span>{" "}
-          first to unlock this lesson.
+          </span>
         </p>
 
         <Link
           href="/courses"
           className="mt-6 inline-flex items-center gap-2 rounded-xl bg-primary px-5 py-3 text-sm font-semibold text-white transition hover:bg-primary/90"
         >
-          <ArrowLeft size={16} />
-          Back to courses
+          <ArrowLeft size={16} className="rtl-flip" />
+          {t("guard.backToCourses")}
         </Link>
       </div>
     );

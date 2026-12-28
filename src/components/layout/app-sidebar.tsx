@@ -17,23 +17,29 @@ import {
 } from "lucide-react";
 import { motion, useReducedMotion } from "framer-motion";
 
-const navigation = [
+import { useLocale } from "@/providers/locale-provider";
+import type { MessageKey } from "@/lib/i18n/dictionary";
+
+const navigation: Array<{
+  labelKey: MessageKey;
+  items: Array<{ labelKey: MessageKey; href: string; icon: typeof House }>;
+}> = [
   {
-    label: "OVERVIEW",
+    labelKey: "nav.overview",
     items: [
-      { label: "Dashboard", href: "/dashboard", icon: House },
-      { label: "My courses", href: "/courses", icon: GraduationCap },
+      { labelKey: "nav.dashboard", href: "/dashboard", icon: House },
+      { labelKey: "nav.myCourses", href: "/courses", icon: GraduationCap },
     ],
   },
   {
-    label: "LEARNING",
+    labelKey: "nav.learning",
     items: [
-      { label: "Vocabulary", href: "/vocabulary", icon: BookOpen },
-      { label: "Revision", href: "/revision", icon: Languages },
-      { label: "Conversations", href: "/conversations", icon: MessageCircle },
-      { label: "Placement test", href: "/placement-test", icon: ClipboardCheck },
-      { label: "My progress", href: "/progress", icon: ChartNoAxesCombined },
-      { label: "Achievements", href: "/achievements", icon: Award },
+      { labelKey: "nav.vocabulary", href: "/vocabulary", icon: BookOpen },
+      { labelKey: "nav.revision", href: "/revision", icon: Languages },
+      { labelKey: "nav.conversations", href: "/conversations", icon: MessageCircle },
+      { labelKey: "nav.placementTest", href: "/placement-test", icon: ClipboardCheck },
+      { labelKey: "nav.myProgress", href: "/progress", icon: ChartNoAxesCombined },
+      { labelKey: "nav.achievements", href: "/achievements", icon: Award },
     ],
   },
 ];
@@ -53,12 +59,13 @@ export function AppSidebar({
 }: AppSidebarProps) {
   const pathname = usePathname();
   const shouldReduceMotion = useReducedMotion();
+  const { t } = useLocale();
 
   return (
     <>
       {mobileOpen && (
         <button
-          aria-label="Close navigation"
+          aria-label={t("nav.closeNavigation")}
           onClick={onClose}
           className="fixed inset-0 z-40 bg-black/40 backdrop-blur-sm lg:hidden"
         />
@@ -69,8 +76,9 @@ export function AppSidebar({
         id="app-navigation"
         role={mobileOpen ? "dialog" : undefined}
         aria-modal={mobileOpen || undefined}
-        aria-label="Primary navigation"
-        className={`fixed inset-y-0 left-0 z-50 flex w-[260px] flex-col border-r border-border bg-surface transition-transform duration-300 lg:visible lg:translate-x-0 ${
+        aria-label={t("nav.primaryNavigation")}
+        data-open={mobileOpen ? "true" : "false"}
+        className={`verve-sidebar fixed inset-y-0 start-0 z-50 flex w-[260px] flex-col border-e border-border bg-surface transition-transform duration-300 lg:visible lg:translate-x-0 ${
           mobileOpen
             ? "visible translate-x-0"
             : "invisible -translate-x-full"
@@ -102,17 +110,17 @@ export function AppSidebar({
           <button
             ref={closeButtonRef}
             onClick={onClose}
-            aria-label="Close navigation"
+            aria-label={t("nav.closeNavigation")}
             className="rounded-lg p-2 text-muted hover:bg-background lg:hidden"
           >
             <X size={20} />
           </button>
         </div>
 
-        <nav aria-label="Primary" className="flex-1 overflow-y-auto px-4 py-7">
+        <nav aria-label={t("nav.primaryNavigation")} className="flex-1 overflow-y-auto px-4 py-7">
           {navigation.map((group, index) => (
             <motion.div
-              key={group.label}
+              key={group.labelKey}
               initial={shouldReduceMotion ? false : { opacity: 0, y: 8 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{
@@ -122,7 +130,7 @@ export function AppSidebar({
               className="mb-8"
             >
               <p className="mb-3 px-3 text-[10px] font-bold tracking-[0.13em] text-muted/70">
-                {group.label}
+                {t(group.labelKey)}
               </p>
 
               <div className="space-y-1">
@@ -154,7 +162,7 @@ export function AppSidebar({
                         }`}
                       >
                         <Icon size={19} strokeWidth={active ? 2.4 : 1.8} />
-                        {item.label}
+                        {t(item.labelKey)}
 
                         {active && (
                           <motion.span
@@ -166,7 +174,7 @@ export function AppSidebar({
                               stiffness: 500,
                               damping: 35,
                             }}
-                            className="ml-auto h-2 w-2 rounded-full bg-primary"
+                            className="ms-auto h-2 w-2 rounded-full bg-primary"
                           />
                         )}
                       </Link>
@@ -182,11 +190,10 @@ export function AppSidebar({
           <div className="rounded-2xl border border-primary/10 bg-gradient-to-br from-primary/10 via-background to-accent/10 p-4">
             <div className="mb-3 flex items-center gap-2">
               <Trophy size={17} className="text-accent" />
-              <span className="text-xs font-bold">Tiny wins add up!</span>
+              <span className="text-xs font-bold">{t("nav.tinyWins")}</span>
             </div>
             <p className="text-xs leading-5 text-muted">
-              Every word you learn is a step closer to fluency. Keep your
-              streak alive!
+              {t("nav.tinyWinsBody")}
             </p>
           </div>
 
@@ -201,7 +208,7 @@ export function AppSidebar({
             }`}
           >
             <Settings2 size={19} />
-            Settings
+            {t("nav.settings")}
           </Link>
         </div>
       </aside>

@@ -4,12 +4,14 @@ import Link from "next/link";
 import { ArrowRight, BookOpen, Clock3, Play } from "lucide-react";
 import { motion, useReducedMotion } from "framer-motion";
 
+import { useLocale } from "@/providers/locale-provider";
 import { useLearningProgress } from "@/features/progress/hooks/use-learning-progress";
 import { getCourseProgress } from "@/features/progress/lib/progress-metrics";
 import type { CourseCurriculum } from "@/features/learning/types/course";
 
 export function LearningCard({ course }: { course: CourseCurriculum }) {
   const shouldReduceMotion = useReducedMotion();
+  const { t } = useLocale();
   const { progress, isLoading, isLessonCompleted } = useLearningProgress();
 
   const totalLessons = course.units.reduce(
@@ -39,9 +41,9 @@ export function LearningCard({ course }: { course: CourseCurriculum }) {
   const lessonHref = `/learn/${course.id}/${featuredLesson.id}`;
   const buttonLabel = nextLesson
     ? completedLessons > 0
-      ? "Continue learning"
-      : "Start learning"
-    : "Review latest lesson";
+      ? t("courses.continueLearning")
+      : t("courses.startLearning")
+    : t("courses.reviewLatest");
 
   return (
     <motion.section
@@ -50,18 +52,18 @@ export function LearningCard({ course }: { course: CourseCurriculum }) {
       transition={{ duration: shouldReduceMotion ? 0 : 0.4 }}
       className="relative overflow-hidden rounded-3xl bg-[#173F32] p-6 text-white sm:p-8"
     >
-      <div className="pointer-events-none absolute -right-16 -top-20 h-64 w-64 rounded-full border-[35px] border-white/[0.05]" />
-      <div className="pointer-events-none absolute -bottom-28 right-20 h-64 w-64 rounded-full border-[35px] border-white/[0.04]" />
+      <div className="pointer-events-none absolute -end-16 -top-20 h-64 w-64 rounded-full border-[35px] border-white/[0.05]" />
+      <div className="pointer-events-none absolute -bottom-28 end-20 h-64 w-64 rounded-full border-[35px] border-white/[0.04]" />
 
       <div className="relative z-10">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <span className="rounded-full bg-white/10 px-3 py-1.5 text-[10px] font-bold tracking-wider text-emerald-100">
-            CONTINUE LEARNING
+            {t("learningCard.continue")}
           </span>
 
           <div className="flex items-center gap-1.5 text-xs text-emerald-100">
             <Clock3 size={14} />
-            Approximately 10 min
+            {t("learningCard.approx")}
           </div>
         </div>
 
@@ -86,13 +88,15 @@ export function LearningCard({ course }: { course: CourseCurriculum }) {
             >
               <Play size={16} fill="currentColor" />
               {buttonLabel}
-              <ArrowRight size={16} />
+              <ArrowRight size={16} className="rtl-flip" />
             </Link>
           </div>
 
           <div className="w-full rounded-2xl border border-white/10 bg-white/[0.08] p-4 sm:w-52">
             <div className="flex items-center justify-between text-xs">
-              <span className="text-emerald-100">Course progress</span>
+              <span className="text-emerald-100">
+                {t("learningCard.courseProgress")}
+              </span>
               <span className="font-bold">
                 {isLoading ? "—" : `${courseProgress}%`}
               </span>
@@ -109,8 +113,11 @@ export function LearningCard({ course }: { course: CourseCurriculum }) {
 
             <p className="mt-3 text-xs text-emerald-100/70">
               {isLoading
-                ? "Loading progress..."
-                : `${completedLessons} of ${totalLessons} lessons completed`}
+                ? t("common.loading")
+                : t("common.of", {
+                    current: completedLessons,
+                    total: totalLessons,
+                  })}
             </p>
           </div>
         </div>

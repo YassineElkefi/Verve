@@ -37,6 +37,7 @@ import type { ConversationScenario } from "@/features/learning/data/conversation
 import { useLanguageSpeech } from "@/features/learning/hooks/use-german-speech";
 import { useSpeechRecognition } from "@/features/learning/hooks/use-german-speech-recognition";
 import type { CefrLevel } from "@/features/learning/types/course";
+import { useLocale } from "@/providers/locale-provider";
 
 export default function ConversationsPage() {
   const activeCourse = useActiveCourse();
@@ -53,6 +54,7 @@ function ConversationPractice({
 }: {
   activeCourse: ReturnType<typeof useActiveCourse>;
 }) {
+  const { t } = useLocale();
   const course = activeCourse.course;
   const activeLevel: CefrLevel = course.level ?? "A1";
   const scenarios = useMemo(
@@ -184,9 +186,12 @@ function ConversationPractice({
           >
             {!activeCourse.hasLoaded
               ? activeCourse.isLoading
-                ? "Loading your selected language..."
-                : "Your selected course could not be loaded. Try refreshing the page."
-              : `No conversation practice is available for ${course.language} ${activeLevel} yet.`}
+                ? t("vocabulary.loadingSelected")
+                : t("vocabulary.loadErrorHint")
+              : t("conversations.noAvailable", {
+                  language: course.language,
+                  level: activeLevel,
+                })}
           </div>
         </div>
       </AppShell>
@@ -199,16 +204,17 @@ function ConversationPractice({
         <header>
           <div className="mb-3 inline-flex items-center gap-2 rounded-full bg-primary/10 px-3 py-1.5 text-xs font-bold text-primary">
             <MessageCircle size={15} />
-            CONVERSATION LAB · CEFR {activeLevel}
+            {t("conversations.labTag", { level: activeLevel })}
           </div>
           <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">
-            Speak through real situations
+            {t("conversations.title")}
           </h1>
           <p className="mt-2 max-w-2xl text-sm text-muted">
-            Practice {course.language} at CEFR {activeLevel} ({cefrLevelNames[activeLevel]}).
-            Write or say your own response, listen to your partner with natural
-            neural voices, and unlock the next turn when your reply matches an
-            accepted phrase.
+            {t("conversations.introBody", {
+              language: course.language,
+              level: activeLevel,
+              name: cefrLevelNames[activeLevel],
+            })}
           </p>
         </header>
 
@@ -222,8 +228,8 @@ function ConversationPractice({
         />
 
         <div className="flex flex-wrap items-center gap-2">
-          <span className="mr-1 text-xs font-bold tracking-wider text-muted">
-            CEFR TIERS
+          <span className="me-1 text-xs font-bold tracking-wider text-muted">
+            {t("conversations.tiers")}
           </span>
           {activeCourse.visibleLevels.map((level) => (
             <button
@@ -263,15 +269,19 @@ function ConversationPractice({
               setAutoPlay((enabled) => !enabled);
             }}
             aria-pressed={autoPlay}
-            className="ml-auto inline-flex items-center gap-1.5 rounded-full border border-border bg-surface px-3 py-1.5 text-xs font-semibold text-muted transition hover:text-foreground"
+            className="ms-auto inline-flex items-center gap-1.5 rounded-full border border-border bg-surface px-3 py-1.5 text-xs font-semibold text-muted transition hover:text-foreground"
             title={
               isSpeechSupported
-                ? `Auto-play partner audio (${engine ?? "neural"} voice)`
-                : "Audio playback is unavailable in this browser"
+                ? t("conversations.autoPlayTitle", {
+                    engine: engine ?? "neural",
+                  })
+                : t("conversations.audioUnavailableShort")
             }
           >
             {autoPlay ? <Volume2 size={14} /> : <VolumeX size={14} />}
-            {autoPlay ? "Audio on" : "Audio off"}
+            {autoPlay
+              ? t("conversations.audioOn")
+              : t("conversations.audioOff")}
           </button>
         </div>
 
@@ -284,7 +294,7 @@ function ConversationPractice({
               whileTap={shouldReduceMotion ? undefined : { scale: 0.99 }}
               onClick={() => chooseScenario(item.id)}
               aria-pressed={item.id === selectedId}
-              className={`rounded-2xl border p-4 text-left transition ${
+              className={`rounded-2xl border p-4 text-start transition ${
                 item.id === selectedId
                   ? "border-primary bg-primary/5 shadow-sm"
                   : "border-border bg-surface hover:border-primary/30"
@@ -302,7 +312,7 @@ function ConversationPractice({
               </p>
               <div className="mt-4 flex items-center gap-1.5 text-[11px] text-muted">
                 <Clock3 size={12} />
-                {item.duration} min
+                {t("common.minutes", { count: item.duration })}
               </div>
             </motion.button>
           ))}
@@ -332,12 +342,19 @@ function ConversationPractice({
             <div className="mt-5 flex items-center justify-between text-xs">
               <span className="font-bold text-primary">
                 {completed
-                  ? "Conversation complete"
-                  : `Your turn ${turnIndex + 1} of ${scenario.turns.length}`}
+                  ? t("conversations.complete")
+                  : t("conversations.yourTurnOf", {
+                      current: turnIndex + 1,
+                      total: scenario.turns.length,
+                    })}
               </span>
               {!completed && (
                 <span className="text-muted">
-                  {Math.round((turnIndex / scenario.turns.length) * 100)}% complete
+                  {t("conversations.percentComplete", {
+                    count: Math.round(
+                      (turnIndex / scenario.turns.length) * 100,
+                    ),
+                  })}
                 </span>
               )}
             </div>
@@ -358,7 +375,7 @@ function ConversationPractice({
                     <div className="max-w-[82%] rounded-2xl rounded-bl-md bg-background px-4 py-3">
                       <div className="mb-1 flex items-center gap-2">
                         <span className="text-[10px] font-bold text-primary">
-                          Partner
+                          {t("conversations.partner")}
                         </span>
                         {isSpeechSupported && (
                           <button
@@ -366,7 +383,7 @@ function ConversationPractice({
                             onClick={() =>
                               speak(scenario.turns[index].prompt, scenario.languageCode)
                             }
-                            aria-label="Listen to the partner's message"
+                            aria-label={t("conversations.listenPartner")}
                             className="rounded-md p-1 text-primary transition hover:bg-primary/10"
                           >
                             <Volume2 size={13} />
@@ -381,7 +398,7 @@ function ConversationPractice({
                   <div className="flex justify-end">
                     <div className="max-w-[82%] rounded-2xl rounded-br-md bg-primary px-4 py-3 text-white">
                       <p className="mb-1 text-[10px] font-bold text-white/70">
-                        You
+                        {t("conversations.you")}
                       </p>
                       <p className="text-sm font-medium">{response}</p>
                     </div>
@@ -393,7 +410,7 @@ function ConversationPractice({
                   <div className="max-w-[85%] rounded-2xl rounded-bl-md bg-background px-4 py-3">
                     <div className="mb-1 flex items-center gap-2">
                       <span className="text-[10px] font-bold text-primary">
-                        Partner
+                        {t("conversations.partner")}
                       </span>
                       {isSpeechSupported && (
                         <button
@@ -401,14 +418,14 @@ function ConversationPractice({
                           onClick={() =>
                             speak(turn.prompt, scenario.languageCode)
                           }
-                          aria-label="Listen to the partner's prompt"
+                          aria-label={t("conversations.listenPrompt")}
                           className="inline-flex items-center gap-1 rounded-md p-1 text-xs font-semibold text-primary transition hover:bg-primary/10"
                         >
                           <Volume2
                             size={14}
                             className={isSpeaking ? "animate-pulse" : ""}
                           />
-                          Listen
+                          {t("conversations.listen")}
                         </button>
                       )}
                     </div>
@@ -428,12 +445,14 @@ function ConversationPractice({
                 <CompletionBadge />
                 <div className="mt-5 flex items-center justify-center gap-2 font-bold text-primary">
                   <Sparkles size={17} />
-                  Conversation complete
+                  {t("conversations.complete")}
                 </div>
                 <p className="mx-auto mt-2 max-w-md text-sm leading-6 text-muted">
-                  You completed {responses.length} turns in {scenario.language} at
-                  CEFR {scenario.level}. Practise again to make your replies feel
-                  more natural.
+                  {t("conversations.completeBody", {
+                    count: responses.length,
+                    language: scenario.language,
+                    level: scenario.level,
+                  })}
                 </p>
                 <button
                   type="button"
@@ -441,7 +460,7 @@ function ConversationPractice({
                   className="mt-4 inline-flex items-center gap-2 text-sm font-bold text-primary"
                 >
                   <RotateCcw size={15} />
-                  Practise again
+                  {t("conversations.practiseAgain")}
                 </button>
               </motion.div>
             ) : (
@@ -450,7 +469,9 @@ function ConversationPractice({
                   htmlFor="conversation-response"
                   className="mb-2 block text-xs font-bold"
                 >
-                  Your response in {scenario.language}
+                  {t("conversations.yourResponseIn", {
+                    language: scenario.language,
+                  })}
                 </label>
                 <textarea
                   id="conversation-response"
@@ -463,7 +484,7 @@ function ConversationPractice({
                   rows={3}
                   maxLength={500}
                   disabled={feedback === "correct"}
-                  placeholder="Write a natural response..."
+                  placeholder={t("conversations.writeResponse")}
                   className="w-full resize-y rounded-xl border border-border bg-background px-4 py-3 text-sm outline-none transition focus:border-primary focus:ring-4 focus:ring-primary/10 disabled:opacity-70"
                 />
 
@@ -478,7 +499,9 @@ function ConversationPractice({
                       className="inline-flex min-h-10 items-center gap-2 rounded-lg border border-border px-3 py-2 text-xs font-semibold transition hover:bg-background"
                     >
                       {isListening ? <Square size={14} /> : <Mic size={14} />}
-                      {isListening ? "Stop listening" : "Speak your response"}
+                      {isListening
+                        ? t("conversations.stopListening")
+                        : t("conversations.speakYourResponse")}
                     </button>
                   )}
                   {isSpeechSupported && draft.trim() && (
@@ -488,19 +511,21 @@ function ConversationPractice({
                       className="inline-flex min-h-10 items-center gap-2 rounded-lg border border-border px-3 py-2 text-xs font-semibold text-primary transition hover:bg-primary/5"
                     >
                       <Volume2 size={14} />
-                      Hear your response
+                      {t("conversations.hearResponse")}
                     </button>
                   )}
                 </div>
                 {transcript && (
                   <div className="mt-2 flex flex-wrap items-center gap-2 text-xs text-muted">
-                    <span>Heard: {transcript}</span>
+                    <span>
+                      {t("conversations.heard", { transcript })}
+                    </span>
                     <button
                       type="button"
                       onClick={() => setDraft(transcript)}
                       className="font-bold text-primary underline"
                     >
-                      Use transcript
+                      {t("conversations.useTranscript")}
                     </button>
                   </div>
                 )}
@@ -523,7 +548,7 @@ function ConversationPractice({
                       <div>
                         <p className="flex items-center gap-1.5 font-bold">
                           <CheckCircle2 size={16} />
-                          That works well.
+                          {t("conversations.thatWorksWell")}
                         </p>
                         {turn.note && (
                           <p className="mt-1 text-xs leading-5">{turn.note}</p>
@@ -539,20 +564,23 @@ function ConversationPractice({
                       exit={{ opacity: 0 }}
                       className="mt-3 rounded-xl bg-amber-500/10 p-3 text-sm"
                     >
-                      <p className="font-bold">Try a different phrasing.</p>
+                      <p className="font-bold">
+                        {t("conversations.tryDifferentPhrasing")}
+                      </p>
                       <p className="mt-1 text-xs leading-5 text-muted">
-                        {turn.note ??
-                          "Your reply didn’t match an accepted response. You can try again or use an example below."}
+                        {turn.note ?? t("conversations.tryDifferentHint")}
                       </p>
                       <div className="mt-2 flex flex-wrap gap-3 text-xs font-bold text-primary">
                         <button type="button" onClick={retryTurn}>
-                          Try again
+                          {t("conversations.tryAgain")}
                         </button>
                         <button
                           type="button"
                           onClick={() => setShowExamples((value) => !value)}
                         >
-                          {showExamples ? "Hide examples" : "Show examples"}
+                          {showExamples
+                            ? t("conversations.hideExamples")
+                            : t("conversations.showExamples")}
                         </button>
                       </div>
                       {showExamples && (
@@ -569,8 +597,8 @@ function ConversationPractice({
                                   setFeedback(null);
                                   setShowExamples(false);
                                 }}
-                                className="flex-1 text-left font-semibold text-foreground hover:text-primary"
-                                title="Use this phrasing"
+                                className="flex-1 text-start font-semibold text-foreground hover:text-primary"
+                                title={t("conversations.usePhrasing")}
                               >
                                 {example}
                               </button>
@@ -580,7 +608,9 @@ function ConversationPractice({
                                   onClick={() =>
                                     speak(example, scenario.languageCode)
                                   }
-                                  aria-label={`Listen to ${example}`}
+                                  aria-label={t("vocabulary.listenTo", {
+                                    term: example,
+                                  })}
                                   className="rounded-md p-1 text-primary hover:bg-primary/10"
                                 >
                                   <Volume2 size={14} />
@@ -601,9 +631,9 @@ function ConversationPractice({
                     className="mt-4 inline-flex min-h-11 items-center gap-2 rounded-xl bg-primary px-5 py-3 text-sm font-bold text-white transition hover:opacity-90"
                   >
                     {turnIndex === scenario.turns.length - 1
-                      ? "Finish conversation"
-                      : "Continue"}
-                    <ArrowRight size={16} />
+                      ? t("conversations.finishConversation")
+                      : t("common.continue")}
+                    <ArrowRight size={16} className="rtl-flip" />
                   </button>
                 ) : (
                   <button
@@ -612,8 +642,8 @@ function ConversationPractice({
                     disabled={!draft.trim() || isListening}
                     className="mt-4 inline-flex min-h-11 items-center gap-2 rounded-xl bg-primary px-5 py-3 text-sm font-bold text-white disabled:cursor-not-allowed disabled:opacity-50"
                   >
-                    Check response
-                    <ArrowRight size={16} />
+                    {t("conversations.checkResponse")}
+                    <ArrowRight size={16} className="rtl-flip" />
                   </button>
                 )}
               </div>
@@ -621,21 +651,20 @@ function ConversationPractice({
           </div>
 
           <aside className="verve-card relative z-10 h-fit p-5">
-            <h3 className="font-bold">Practice goals</h3>
+            <h3 className="font-bold">{t("conversations.practiceGoals")}</h3>
             <ul className="mt-4 space-y-3 text-xs leading-5 text-muted">
-              <li>Listen to your partner and repeat the prompt aloud.</li>
+              <li>{t("conversations.goal1")}</li>
               <li>
-                Reply in {course.language} without looking up a translation.
+                {t("conversations.goal2", { language: course.language })}
               </li>
-              <li>
-                Use the speaker button to hear natural pronunciation of any
-                example or your own reply.
-              </li>
-              <li>Try speaking your response when your browser supports it.</li>
+              <li>{t("conversations.goal3")}</li>
+              <li>{t("conversations.goal4")}</li>
             </ul>
             {engine && (
               <p className="mt-4 rounded-lg bg-primary/5 px-3 py-2 text-[11px] font-semibold text-primary">
-                {engine === "neural" ? "Neural voices active" : "Browser voice"}
+                {engine === "neural"
+                  ? t("conversations.neuralVoicesActive")
+                  : t("conversations.browserVoice")}
               </p>
             )}
           </aside>

@@ -84,6 +84,7 @@ Learn through carefully organized courses and interactive lessons.
 - Vocabulary introduction and comprehension.
 - Practice exercises and knowledge checks.
 - Every answer option is spoken aloud when selected, in the right language voice.
+- Answer options are shuffled with a Fisher–Yates shuffle on every test and lesson attempt (and again on retake/restart) while keeping grading intact.
 - Animated success bursts, confetti, trophy badges, and XP count-ups on completion.
 - Automatic lesson completion tracking.
 - XP rewards based on performance.
@@ -143,7 +144,7 @@ The assessment covers:
 - Reading comprehension.
 - Everyday language usage.
 
-Passing a band requires at least 3 of 4 correct at that band and every preceding band. Your result is saved to your account, sets your active course to the recommended CEFR tier (for example, `spanish-b1`), and hides all tiers below your placed level. You can retake the test at any time to update your placement.
+Passing a band requires at least 3 of 4 correct at that band and every preceding band. Answer choices are shuffled for each attempt. Your result is saved to your account, sets your active course to the recommended CEFR tier (for example, `spanish-b1`), and hides all tiers below your placed level. You can retake the test at any time to update your placement.
 
 ### 📈 Progress & Statistics
 
@@ -189,8 +190,9 @@ Available preferences include:
 - Weekly lesson goal.
 - Learning focus.
 - Light and dark themes.
+- **Interface language:** English, French, Arabic, or Spanish.
 
-Your preferences are saved to your account, while appearance theme selection remains browser-specific.
+The interface language can be switched from the header, authentication form, or settings page using JSON message dictionaries (`src/lib/i18n/messages/`). Choosing Arabic switches the layout to right-to-left (RTL). The saved locale syncs to your account preferences when signed in, or to local storage for guests — and never changes the target language of your courses. Appearance theme selection remains browser-specific.
 
 ---
 
@@ -225,7 +227,8 @@ Verve aims to make learning feel rewarding rather than overwhelming.
 - A clean, modern interface.
 - Playful gamification and rewarding interactions (success bursts, confetti, trophy badges), with reduced-motion support.
 - Light and dark themes.
-- Responsive layouts.
+- Responsive layouts with right-to-left (RTL) support for Arabic.
+- Localized interface chrome in English, French, Arabic, and Spanish.
 - Consistent language-specific learning experiences.
 - A friendly visual identity built around Verve's signature green.
 
@@ -274,7 +277,7 @@ Verve is built using modern web technologies with a focus on maintainability, sc
 
 Verve follows a feature-oriented architecture to keep the codebase organized and make future development easier.
 
-Learning features are separated into dedicated areas, allowing courses, vocabulary, revision, progress, and other functionality to evolve independently.
+Learning features are separated into dedicated areas, allowing courses, vocabulary, revision, progress, and other functionality to evolve independently. Interface translations live in `src/lib/i18n/messages/` and are exposed through `LocaleProvider` (`src/providers/locale-provider.tsx`), so lesson, vocabulary, and conversation content always stays in the target language.
 
 The application uses Next.js App Router for both its frontend and backend API.
 

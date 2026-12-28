@@ -17,6 +17,7 @@ import {
   type AchievementStatus,
 } from "../lib/achievements";
 import { achievementRepository } from "../lib/achievement-repository";
+import { useLocale } from "@/providers/locale-provider";
 
 interface AchievementsValue {
   achievements: AchievementStatus[];
@@ -99,6 +100,7 @@ export function AchievementCelebration() {
     achievements,
     error,
   } = useAchievements();
+  const { t } = useLocale();
   const dismissButtonRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
@@ -120,7 +122,7 @@ export function AchievementCelebration() {
       {error && (
         <div
           role="alert"
-          className="fixed bottom-4 right-4 z-[80] max-w-sm rounded-xl border border-danger/30 bg-surface p-4 text-sm shadow-lg"
+          className="fixed bottom-4 end-4 z-[80] max-w-sm rounded-xl border border-danger/30 bg-surface p-4 text-sm shadow-lg"
         >
           {error}
         </div>
@@ -140,7 +142,7 @@ export function AchievementCelebration() {
               🏆
             </div>
             <p className="mt-5 text-xs font-bold uppercase tracking-widest text-primary">
-              Achievement unlocked
+              {t("achievements.unlockedToast")}
             </p>
             <h2
               id="achievement-celebration-title"
@@ -158,11 +160,12 @@ export function AchievementCelebration() {
               onClick={dismissCelebration}
               className="mt-6 w-full rounded-xl bg-primary px-4 py-3 text-sm font-bold text-primary-foreground transition hover:opacity-90"
             >
-              Keep going
+              {t("achievements.keepGoing")}
             </button>
             <p className="sr-only" aria-live="polite">
-              {achievements.filter(({ unlockedAt }) => unlockedAt).length}{" "}
-              achievements unlocked
+              {t("achievements.srUnlockedCount", {
+                count: achievements.filter(({ unlockedAt }) => unlockedAt).length,
+              })}
             </p>
           </section>
         </div>

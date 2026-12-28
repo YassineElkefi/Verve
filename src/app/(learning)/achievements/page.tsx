@@ -12,6 +12,7 @@ import {
   Zap,
 } from "lucide-react";
 import { AppShell } from "@/components/layout/app-shell";
+import { useLocale } from "@/providers/locale-provider";
 import { useAchievements } from "@/features/gamification/hooks/use-achievements";
 
 const iconByName = {
@@ -24,6 +25,7 @@ const iconByName = {
 };
 
 export default function AchievementsPage() {
+  const { t, locale } = useLocale();
   const { achievements, isLoading, error } = useAchievements();
   const unlockedCount = achievements.filter(
     (achievement) => achievement.unlockedAt,
@@ -35,14 +37,12 @@ export default function AchievementsPage() {
         <header>
           <div className="mb-3 inline-flex items-center gap-2 rounded-full bg-accent/15 px-3 py-1.5 text-xs font-bold text-amber-700 dark:text-amber-300">
             <Trophy size={15} />
-            MILESTONES
+            {t("achievements.tag")}
           </div>
           <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">
-            Your achievements
+            {t("achievements.title")}
           </h1>
-          <p className="mt-2 text-sm text-muted">
-            Every milestone is earned from your lessons, reviews, and progress.
-          </p>
+          <p className="mt-2 text-sm text-muted">{t("achievements.body")}</p>
         </header>
 
         {error && (
@@ -52,12 +52,12 @@ export default function AchievementsPage() {
         )}
 
         <section
-          aria-label="Achievement summary"
+          aria-label={t("achievements.summary")}
           className="verve-card flex flex-col gap-4 p-5 sm:flex-row sm:items-center sm:justify-between sm:p-7"
         >
           <div>
             <p className="text-sm font-semibold text-muted">
-              Achievements unlocked
+              {t("achievements.unlocked")}
             </p>
             <p className="mt-1 text-3xl font-extrabold">
               {isLoading ? "—" : `${unlockedCount} / ${achievements.length}`}
@@ -66,7 +66,7 @@ export default function AchievementsPage() {
           <div
             className="h-3 w-full overflow-hidden rounded-full bg-background sm:max-w-sm"
             role="progressbar"
-            aria-label="Achievements unlocked"
+            aria-label={t("achievements.unlocked")}
             aria-valuemin={0}
             aria-valuemax={achievements.length}
             aria-valuenow={isLoading ? 0 : unlockedCount}
@@ -81,7 +81,7 @@ export default function AchievementsPage() {
         </section>
 
         <section
-          aria-label="Achievement milestones"
+          aria-label={t("achievements.milestones")}
           className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3"
         >
           {achievements.map((achievement) => {
@@ -113,7 +113,7 @@ export default function AchievementsPage() {
                   </div>
                   {isUnlocked && (
                     <span className="rounded-full bg-primary/10 px-2.5 py-1 text-[10px] font-bold text-primary">
-                      Unlocked
+                      {t("achievements.unlockedLabel")}
                     </span>
                   )}
                 </div>
@@ -129,14 +129,21 @@ export default function AchievementsPage() {
                     </span>
                     <span className="text-muted">
                       {isUnlocked
-                        ? "Milestone reached"
-                        : `${Math.max(0, achievement.target - achievement.current)} to go`}
+                        ? t("achievements.milestoneReached")
+                        : t("achievements.toGo", {
+                            count: Math.max(
+                              0,
+                              achievement.target - achievement.current,
+                            ),
+                          })}
                     </span>
                   </div>
                   <div
                     className="h-2 overflow-hidden rounded-full bg-background"
                     role="progressbar"
-                    aria-label={`${achievement.name} progress`}
+                    aria-label={t("achievements.progressAria", {
+                      name: achievement.name,
+                    })}
                     aria-valuemin={0}
                     aria-valuemax={achievement.target}
                     aria-valuenow={achievement.current}
@@ -150,11 +157,12 @@ export default function AchievementsPage() {
 
                 {achievement.unlockedAt && (
                   <p className="mt-3 text-[11px] text-muted">
-                    Unlocked{" "}
-                    {new Date(achievement.unlockedAt).toLocaleDateString(
-                      undefined,
-                      { month: "short", day: "numeric", year: "numeric" },
-                    )}
+                    {t("achievements.unlockedOn", {
+                      date: new Date(achievement.unlockedAt).toLocaleDateString(
+                        locale,
+                        { month: "short", day: "numeric", year: "numeric" },
+                      ),
+                    })}
                   </p>
                 )}
               </article>
@@ -165,15 +173,18 @@ export default function AchievementsPage() {
         {!isLoading && unlockedCount === 0 && (
           <div className="rounded-2xl border border-dashed border-border bg-surface p-6 text-center sm:p-8">
             <Trophy size={28} className="mx-auto text-accent" aria-hidden="true" />
-            <p className="mt-3 font-semibold">Your first milestone is close</p>
+            <p className="mt-3 font-semibold">
+              {t("achievements.firstClose")}
+            </p>
             <p className="mt-1 text-sm text-muted">
-              Complete a lesson to earn First Steps.
+              {t("achievements.firstStepsHint")}
             </p>
             <Link
               href="/courses"
               className="mt-5 inline-flex min-h-11 items-center gap-2 rounded-xl bg-primary px-4 py-3 text-sm font-bold text-primary-foreground"
             >
-              Explore lessons <ArrowRight size={16} aria-hidden="true" />
+              {t("achievements.exploreLessons")}{" "}
+              <ArrowRight size={16} className="rtl-flip" aria-hidden="true" />
             </Link>
           </div>
         )}

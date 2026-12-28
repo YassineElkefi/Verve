@@ -1,4 +1,5 @@
 import type { CefrLevel } from "@/features/learning/types/course";
+import type { AppLocale } from "@/lib/i18n/locales";
 
 export type LearningFocus = "balanced" | "lessons" | "vocabulary";
 
@@ -10,4 +11,5 @@ export interface UserPreferences {
   learningFocus: LearningFocus;
   activeCourseId: string;
   placedLevels: PlacedLevels;
+  locale: AppLocale;
 }

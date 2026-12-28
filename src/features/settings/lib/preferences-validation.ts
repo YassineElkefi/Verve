@@ -6,6 +6,7 @@ import {
   getCourseLanguageSlug,
 } from "../../learning/data/countries.ts";
 import type { CefrLevel } from "@/features/learning/types/course";
+import { DEFAULT_LOCALE, isAppLocale } from "../../../lib/i18n/locales.ts";
 import type {
   LearningFocus,
   PlacedLevels,
@@ -20,6 +21,7 @@ export const DEFAULT_PREFERENCES: UserPreferences = {
   learningFocus: "balanced",
   activeCourseId: DEFAULT_ACTIVE_COURSE_ID,
   placedLevels: {},
+  locale: DEFAULT_LOCALE,
 };
 
 export function normalizePreferences(value: unknown): UserPreferences {
@@ -87,5 +89,8 @@ export function normalizePreferences(value: unknown): UserPreferences {
     learningFocus,
     activeCourseId: resolvedActiveCourseId,
     placedLevels,
+    locale: isAppLocale(candidate.locale)
+      ? candidate.locale
+      : DEFAULT_PREFERENCES.locale,
   };
 }

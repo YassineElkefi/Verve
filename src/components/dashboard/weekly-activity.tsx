@@ -11,18 +11,26 @@ import {
 } from "recharts";
 import { motion, useReducedMotion } from "framer-motion";
 
+import { useLocale } from "@/providers/locale-provider";
+
 const activityData = [
-  { day: "Mon", minutes: 15 },
-  { day: "Tue", minutes: 25 },
-  { day: "Wed", minutes: 10 },
-  { day: "Thu", minutes: 35 },
-  { day: "Fri", minutes: 20 },
-  { day: "Sat", minutes: 45 },
-  { day: "Sun", minutes: 0 },
+  { dayIndex: 1, minutes: 15 },
+  { dayIndex: 2, minutes: 25 },
+  { dayIndex: 3, minutes: 10 },
+  { dayIndex: 4, minutes: 35 },
+  { dayIndex: 5, minutes: 20 },
+  { dayIndex: 6, minutes: 45 },
+  { dayIndex: 7, minutes: 0 },
 ];
 
 export function WeeklyActivity() {
   const shouldReduceMotion = useReducedMotion();
+  const { t, locale } = useLocale();
+  const dayFormatter = new Intl.DateTimeFormat(locale, { weekday: "short" });
+  const data = activityData.map((entry) => ({
+    day: dayFormatter.format(new Date(Date.UTC(2024, 0, entry.dayIndex))),
+    minutes: entry.minutes,
+  }));
 
   return (
     <motion.section
@@ -33,21 +41,21 @@ export function WeeklyActivity() {
     >
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h3 className="font-bold">Weekly activity</h3>
+          <h3 className="font-bold">{t("weekly.title")}</h3>
           <p className="mt-1 text-xs text-muted">
-            Your learning time throughout the week
+            {t("weekly.subtitle")}
           </p>
         </div>
 
         <span className="rounded-lg bg-primary/10 px-3 py-1.5 text-xs font-semibold text-primary">
-          This week
+          {t("weekly.thisWeek")}
         </span>
       </div>
 
       <div className="mt-6 h-[220px] w-full">
         <ResponsiveContainer width="100%" height="100%">
           <BarChart
-            data={activityData}
+            data={data}
             margin={{ top: 8, right: 4, left: -24, bottom: 0 }}
           >
             <CartesianGrid
@@ -80,7 +88,10 @@ export function WeeklyActivity() {
                 color: "var(--foreground)",
                 fontSize: "12px",
               }}
-              formatter={(value) => [`${value} minutes`, "Learning time"]}
+              formatter={(value) => [
+                t("weekly.minutesValue", { count: Number(value) }),
+                t("weekly.learningTime"),
+              ]}
             />
 
             <Bar

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import Link from "next/link";
 import {
   ArrowLeft,
@@ -11,6 +11,7 @@ import {
 } from "lucide-react";
 
 import { AppShell } from "@/components/layout/app-shell";
+import { useLocale } from "@/providers/locale-provider";
 import { useActiveCourse } from "@/features/learning/components/active-course-switcher";
 import {
   evaluateCoursePlacement,
@@ -26,7 +27,7 @@ import {
   type PlacementResult,
 } from "@/features/learning/data/placement-test";
 import { requestJson } from "@/lib/api-client";
-import { shuffleQuestionOptions } from "@/lib/shuffle-options";
+import { useShuffledQuestions } from "@/features/learning/hooks/use-shuffled-questions";
 import type { UserPreferences } from "@/features/settings/types/preferences";
 
 export default function PlacementTestPage() {
@@ -44,13 +45,16 @@ function PlacementTestSession({
 }: {
   activeCourse: ReturnType<typeof useActiveCourse>;
 }) {
+  const { t } = useLocale();
   const country = activeCourse.country;
   const entryCourseId = getCourseId(country.languageSlug, "A1");
-  const rawQuestions = getCoursePlacementQuestions(entryCourseId) ?? [];
-  // Shuffle once per test session, then again on retake.
-  const [questions, setQuestions] = useState(() =>
-    shuffleQuestionOptions(rawQuestions),
+  const rawQuestions = useMemo(
+    () => getCoursePlacementQuestions(entryCourseId) ?? [],
+    [entryCourseId],
   );
+  // Shuffle on the client once per test session, then again on retake.
+  const { shuffled: questions, reshuffle } =
+    useShuffledQuestions(rawQuestions);
   const [questionIndex, setQuestionIndex] = useState(0);
   const [selectedAnswer, setSelectedAnswer] = useState<number | null>(null);
   const [answers, setAnswers] = useState<PlacementAnswers>({});
@@ -84,7 +88,7 @@ function PlacementTestSession({
       setSaveError(
         error instanceof Error
           ? error.message
-          : "Your placement result could not be saved.",
+          : t("placement.saveError"),
       );
     } finally {
       setIsSaving(false);
@@ -108,7 +112,7 @@ function PlacementTestSession({
   }
 
   function restart() {
-    setQuestions(shuffleQuestionOptions(rawQuestions));
+    reshuffle();
     setQuestionIndex(0);
     setSelectedAnswer(null);
     setAnswers({});
@@ -125,26 +129,22 @@ function PlacementTestSession({
             href="/courses"
             className="inline-flex items-center gap-2 text-sm font-medium text-muted hover:text-foreground"
           >
-            <ArrowLeft size={16} />
-            Back to courses
+            <ArrowLeft size={16} className="rtl-flip" />
+            {t("placement.backToCourses")}
           </Link>
           <div className="mb-3 mt-5 inline-flex items-center gap-2 rounded-full bg-primary/10 px-3 py-1.5 text-xs font-bold text-primary">
             <ClipboardCheck size={15} />
-            PLACEMENT TEST
+            {t("placement.tag")}
           </div>
           <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">
-            Find your {country.language} level
+            {t("placement.title", { language: country.language })}
           </h1>
-          <p className="mt-2 text-sm text-muted">
-            Answer 24 short questions across A1–C2, covering grammar, vocabulary,
-            reading and everyday language. You will be placed directly in the
-            right CEFR tier.
-          </p>
+          <p className="mt-2 text-sm text-muted">{t("placement.intro")}</p>
         </header>
 
-        <section aria-label="Choose a country">
+        <section aria-label={t("placement.chooseCountry")}>
           <p className="mb-2 text-[10px] font-bold tracking-widest text-muted">
-            CHOOSE A COUNTRY TO ASSESS
+            {t("placement.chooseCountryAssess")}
           </p>
           <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
             {countries.map((option) => {
@@ -159,7 +159,7 @@ function PlacementTestSession({
                   onClick={() =>
                     void activeCourse.selectCountry(option.languageSlug)
                   }
-                  className={`flex min-h-14 items-center gap-2.5 rounded-xl border px-3 py-2 text-left transition disabled:opacity-60 ${
+                  className={`flex min-h-14 items-center gap-2.5 rounded-xl border px-3 py-2 text-start transition disabled:opacity-60 ${
                     isCurrent
                       ? "border-primary/40 bg-primary/10"
                       : "border-border bg-surface hover:border-primary/30"
@@ -174,8 +174,11 @@ function PlacementTestSession({
                     </span>
                     <span className="block truncate text-[11px] text-muted">
                       {placed
-                        ? `Currently ${placed} · ${cefrLevelNames[placed]}`
-                        : "Not assessed yet"}
+                        ? t("placement.currently", {
+                            level: placed,
+                            name: cefrLevelNames[placed],
+                          })
+                        : t("placement.notAssessed")}
                     </span>
                   </span>
                 </button>
@@ -190,17 +193,17 @@ function PlacementTestSession({
               <CheckCircle2 size={32} />
             </div>
             <p className="mt-5 text-xs font-bold tracking-widest text-primary">
-              YOUR ESTIMATED {country.language.toUpperCase()} LEVEL
+              {t("placement.yourEstimated", { language: country.language })}
             </p>
             <p className="mt-2 text-5xl font-extrabold">{result.level}</p>
             <p className="text-sm font-semibold text-muted">
               {cefrLevelNames[result.level]}
             </p>
             <p className="mx-auto mt-3 max-w-md text-sm leading-6 text-muted">
-              You answered {result.correct} of {result.total} questions
-              correctly. Levels require at least 3 of 4 correct at every
-              preceding band. This is a starting estimate, not an official
-              certification.
+              {t("placement.resultBody", {
+                correct: result.correct,
+                total: result.total,
+              })}
             </p>
 
             <div className="mx-auto mt-6 grid max-w-xl grid-cols-2 gap-2 sm:grid-cols-3">
@@ -215,7 +218,7 @@ function PlacementTestSession({
                 >
                   <p className="text-xs font-bold">CEFR {level}</p>
                   <p className="mt-1 text-xs text-muted">
-                    {correct}/{total} correct
+                    {t("placement.correctOf", { correct, total })}
                   </p>
                 </div>
               ))}
@@ -223,13 +226,15 @@ function PlacementTestSession({
 
             {isSaving && (
               <p role="status" className="mt-5 text-sm text-muted">
-                Saving your result to your account...
+                {t("placement.saving")}
               </p>
             )}
             {isSaved && (
               <p role="status" className="mt-5 text-sm font-semibold text-primary">
-                Your {country.language} placement is saved. Tiers below CEFR{" "}
-                {result.level} are now hidden.
+                {t("placement.saved", {
+                  language: country.language,
+                  level: result.level,
+                })}
               </p>
             )}
             {saveError && (
@@ -244,7 +249,7 @@ function PlacementTestSession({
                   disabled={isSaving}
                   className="mt-2 font-bold underline disabled:opacity-60"
                 >
-                  Try saving again
+                  {t("placement.trySaving")}
                 </button>
               </div>
             )}
@@ -254,8 +259,11 @@ function PlacementTestSession({
                 href="/courses"
                 className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-primary px-5 py-3 text-sm font-bold text-white"
               >
-                Start {country.language} {result.level}
-                <ArrowRight size={16} />
+                {t("placement.startLanguage", {
+                  language: country.language,
+                  level: result.level,
+                })}
+                <ArrowRight size={16} className="rtl-flip" />
               </Link>
               <button
                 type="button"
@@ -263,7 +271,7 @@ function PlacementTestSession({
                 className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-border px-5 py-3 text-sm font-bold"
               >
                 <RotateCcw size={16} />
-                Retake test
+                {t("placement.retake")}
               </button>
             </div>
           </section>
@@ -271,7 +279,10 @@ function PlacementTestSession({
           <section className="verve-card p-5 sm:p-8">
             <div className="mb-6 flex items-center justify-between text-xs">
               <span className="font-bold text-primary">
-                Question {questionIndex + 1} of {questions.length}
+                {t("placement.questionOf", {
+                  current: questionIndex + 1,
+                  total: questions.length,
+                })}
               </span>
               <span className="text-muted">
                 CEFR {question.band} · {question.skill.replace("-", " ")}
@@ -321,14 +332,14 @@ function PlacementTestSession({
               className="mt-7 inline-flex min-h-11 items-center gap-2 rounded-xl bg-primary px-5 py-3 text-sm font-bold text-white transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
             >
               {questionIndex === questions.length - 1
-                ? "See result"
-                : "Continue"}
-              <ArrowRight size={16} />
+                ? t("placement.seeResult")
+                : t("common.continue")}
+              <ArrowRight size={16} className="rtl-flip" />
             </button>
           </section>
         ) : (
           <p role="alert" className="rounded-xl bg-danger/10 p-4 text-sm text-danger">
-            No placement questions are available for {country.language}.
+            {t("placement.noQuestions", { language: country.language })}
           </p>
         )}
       </div>

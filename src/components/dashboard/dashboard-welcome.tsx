@@ -1,5 +1,8 @@
+"use client";
+
 import { motion, useReducedMotion } from "framer-motion";
 import { Sparkles } from "lucide-react";
+import { useLocale } from "@/providers/locale-provider";
 import { useUserPreferences } from "@/features/settings/hooks/use-user-preferences";
 import type { CourseCurriculum } from "@/features/learning/types/course";
 
@@ -11,6 +14,7 @@ export function DashboardWelcome({
   isCourseLoading: boolean;
 }) {
   const shouldReduceMotion = useReducedMotion();
+  const { t } = useLocale();
   const { preferences } = useUserPreferences();
 
   return (
@@ -26,17 +30,20 @@ export function DashboardWelcome({
           className="mb-3 inline-flex items-center gap-2 rounded-full bg-primary/10 px-3 py-1.5 text-xs font-semibold text-primary"
         >
           <Sparkles size={14} />
-          YOUR NEXT LITTLE WIN
+          {t("dashboard.nextLittleWin")}
         </motion.div>
 
         <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">
           {isCourseLoading
-            ? `Welcome back, ${preferences.displayName}.`
-            : `Ready to grow your ${course.language}, ${preferences.displayName}?`}
+            ? t("dashboard.welcomeBackName", { name: preferences.displayName })
+            : t("dashboard.readyToGrow", {
+                language: course.language,
+                name: preferences.displayName,
+              })}
         </h1>
 
         <p className="mt-2 text-sm text-muted">
-          Every lesson is a little win. Let&apos;s make today count!
+          {t("dashboard.welcomeBody")}
         </p>
       </div>
 
@@ -50,8 +57,8 @@ export function DashboardWelcome({
             <p className="text-sm font-bold">{course.language}</p>
             <p className="text-xs text-muted">CEFR {course.level}</p>
           </div>
-          <div className="ml-2 rounded-full bg-primary/10 px-2.5 py-1 text-[10px] font-bold text-primary">
-            ACTIVE
+          <div className="ms-2 rounded-full bg-primary/10 px-2.5 py-1 text-[10px] font-bold text-primary">
+            {t("dashboard.active")}
           </div>
         </motion.div>
       )}

@@ -16,6 +16,7 @@ import Link from "next/link";
 import { motion, useReducedMotion } from "framer-motion";
 
 import { AppShell } from "@/components/layout/app-shell";
+import { useLocale } from "@/providers/locale-provider";
 import { DashboardWelcome } from "@/components/dashboard/dashboard-welcome";
 import { StatCard } from "@/components/dashboard/stat-card";
 import { LearningCard } from "@/components/dashboard/learning-card";
@@ -43,6 +44,7 @@ const allRegisteredVocabulary = getAllRegisteredVocabulary();
 
 export default function DashboardPage() {
   const shouldReduceMotion = useReducedMotion();
+  const { t, locale } = useLocale();
   const { progress, isLoading } = useLearningProgress();
   const { preferences } = useUserPreferences();
   const { achievements } = useAchievements();
@@ -120,27 +122,27 @@ export default function DashboardPage() {
           transition={{ duration: shouldReduceMotion ? 0 : 0.35 }}
         >
           <div className="mb-4 flex items-center justify-between">
-            <h2 className="text-sm font-bold">Your overview</h2>
-            <span className="text-xs text-muted">All time</span>
+            <h2 className="text-sm font-bold">{t("dashboard.overview")}</h2>
+            <span className="text-xs text-muted">{t("dashboard.allTime")}</span>
           </div>
 
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
             <StatCard
-              label="Total experience"
-              value={isLoading ? "—" : `${progress.totalXp} XP`}
-              description="Earned through completed lessons"
+              label={t("dashboard.totalExperience")}
+              value={isLoading ? "—" : t("common.xp", { count: progress.totalXp })}
+              description={t("dashboard.earnedThroughLessons")}
               icon={Zap}
               iconColor="#D99B25"
               iconBackground="#F5B94220"
             />
 
             <StatCard
-              label="Learning streak"
-              value={isLoading ? "—" : `${streak} days`}
+              label={t("dashboard.learningStreak")}
+              value={isLoading ? "—" : t("dashboard.streakDays", { count: streak })}
               description={
                 streak > 0
-                  ? "Keep your learning momentum!"
-                  : "Complete a lesson to start your streak"
+                  ? t("dashboard.keepMomentum")
+                  : t("dashboard.startStreak")
               }
               icon={Flame}
               iconColor="#E87942"
@@ -148,12 +150,16 @@ export default function DashboardPage() {
             />
 
             <StatCard
-              label="Lessons completed"
+              label={t("dashboard.lessonsCompleted")}
               value={isDashboardLoading ? "—" : String(completedCount)}
               description={
                 !activeCourse.hasLoaded
-                  ? "Loading your active course..."
-                  : `${totalLessons} lessons in ${course.language} ${course.level}`
+                  ? t("dashboard.loadingCourse")
+                  : t("dashboard.courseLessonCount", {
+                      count: totalLessons,
+                      language: course.language,
+                      level: course.level,
+                    })
               }
               icon={BookOpen}
               iconColor="#398CE5"
@@ -161,12 +167,15 @@ export default function DashboardPage() {
             />
 
             <StatCard
-              label="Course progress"
+              label={t("dashboard.courseProgress")}
               value={isDashboardLoading ? "—" : `${coursePercentage}%`}
               description={
                 !activeCourse.hasLoaded
-                  ? "Loading your active course..."
-                  : `${course.language} ${course.level} course`
+                  ? t("dashboard.loadingCourse")
+                  : t("dashboard.courseLabel", {
+                      language: course.language,
+                      level: course.level,
+                    })
               }
               icon={Target}
               iconColor="#10B981"
@@ -185,23 +194,34 @@ export default function DashboardPage() {
           <div>
             <div className="flex flex-wrap items-center gap-2">
               <h2 id="weekly-goal-heading" className="font-bold">
-                Your weekly goal
+                {t("dashboard.weeklyGoal")}
               </h2>
               <span className="rounded-full bg-primary/10 px-2.5 py-1 text-[10px] font-bold capitalize text-primary">
-                Focus: {preferences.learningFocus}
+                {t("dashboard.focus", {
+                  focus: t(
+                    preferences.learningFocus === "balanced"
+                      ? "settings.focusBalanced"
+                      : preferences.learningFocus === "lessons"
+                        ? "settings.focusLessons"
+                        : "settings.focusVocabulary",
+                  ),
+                })}
               </span>
             </div>
             <p className="mt-1 text-xs text-muted">
               {isLoading
-                ? "Loading your progress..."
-                : `${weeklyLessons} of ${preferences.weeklyLessonGoal} lessons completed this week`}
+                ? t("common.loading")
+                : t("dashboard.weeklyLessons", {
+                    completed: weeklyLessons,
+                    goal: preferences.weeklyLessonGoal,
+                  })}
             </p>
           </div>
           <div className="w-full sm:max-w-xs">
             <div
               className="h-3 overflow-hidden rounded-full bg-background"
               role="progressbar"
-              aria-label="Weekly lesson goal"
+              aria-label={t("dashboard.weeklyGoalAria")}
               aria-valuemin={0}
               aria-valuemax={preferences.weeklyLessonGoal}
               aria-valuenow={
@@ -240,10 +260,10 @@ export default function DashboardPage() {
               <div>
                 <div className="flex items-center gap-2">
                   <Languages size={19} className="text-primary" />
-                  <h2 className="font-bold">Your vocabulary</h2>
+                  <h2 className="font-bold">{t("dashboard.yourVocabulary")}</h2>
                 </div>
                 <p className="mt-1 text-xs text-muted">
-                  Track how well you&apos;re remembering {course.language} vocabulary.
+                  {t("dashboard.trackVocabulary", { language: course.language })}
                 </p>
               </div>
 
@@ -251,40 +271,40 @@ export default function DashboardPage() {
                 href="/vocabulary"
                 className="flex items-center gap-1 text-sm font-semibold text-primary transition-opacity hover:opacity-75"
               >
-                View vocabulary
+                {t("dashboard.viewVocabulary")}
                 <ArrowUpRight size={16} />
               </Link>
             </div>
 
             {isVocabularyLoading ? (
               <p className="text-sm text-muted">
-                Loading vocabulary statistics...
+                {t("dashboard.loadingVocabulary")}
               </p>
             ) : (
               <>
                 <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
                   <VocabularyStat
-                    label="Unlocked"
+                    label={t("dashboard.unlocked")}
                     value={totalVocabulary}
-                    description="Available expressions"
+                    description={t("dashboard.availableExpressions")}
                   />
 
                   <VocabularyStat
-                    label="New"
+                    label={t("dashboard.new")}
                     value={masteryStats.new}
-                    description="Not reviewed yet"
+                    description={t("dashboard.notReviewed")}
                   />
 
                   <VocabularyStat
-                    label="Learning"
+                    label={t("dashboard.learning")}
                     value={masteryStats.learning}
-                    description="Still practicing"
+                    description={t("dashboard.stillPracticing")}
                   />
 
                   <VocabularyStat
-                    label="Mastered"
+                    label={t("dashboard.mastered")}
                     value={masteryStats.mastered}
-                    description="Strong recall"
+                    description={t("dashboard.strongRecall")}
                   />
                 </div>
 
@@ -292,7 +312,7 @@ export default function DashboardPage() {
                   <div className="mb-2 flex items-center justify-between gap-3">
                     <div className="flex items-center gap-2 text-sm font-semibold">
                       <Brain size={17} className="text-primary" />
-                      Vocabulary mastery
+                      {t("dashboard.vocabularyMastery")}
                     </div>
 
                     <span className="text-sm font-bold">
@@ -308,8 +328,10 @@ export default function DashboardPage() {
                   </div>
 
                   <p className="mt-2 text-xs text-muted">
-                    {masteryStats.mastered} of {totalVocabulary} unlocked
-                    expressions mastered.
+                    {t("dashboard.masteredOf", {
+                      mastered: masteryStats.mastered,
+                      total: totalVocabulary,
+                    })}
                   </p>
                 </div>
               </>
@@ -326,9 +348,9 @@ export default function DashboardPage() {
           <div className="verve-card p-5 sm:p-6">
             <div className="flex items-center justify-between">
               <div>
-                <h3 className="font-bold">Recent learning</h3>
+                <h3 className="font-bold">{t("dashboard.recentLearning")}</h3>
                 <p className="mt-1 text-xs text-muted">
-                  Your latest lessons and vocabulary reviews.
+                  {t("dashboard.recentLearningBody")}
                 </p>
               </div>
 
@@ -339,7 +361,7 @@ export default function DashboardPage() {
 
             {isDashboardLoading ? (
               <p className="mt-6 text-sm text-muted">
-                Loading your learning activity...
+                {t("dashboard.loadingActivity")}
               </p>
             ) : recentActivities.length > 0 ? (
               <div className="mt-5 divide-y divide-border">
@@ -360,25 +382,28 @@ export default function DashboardPage() {
 
                     <div className="min-w-0 flex-1">
                       <p className="truncate text-sm font-semibold">
-                        {formatActivityTitle(activity)}
+                        {formatActivityTitle(activity, t)}
                       </p>
                       <p className="mt-1 text-xs text-muted">
-                        {formatCompletionDate(activity.occurredAt)}
+                        {formatCompletionDate(activity.occurredAt, locale)}
                       </p>
                     </div>
 
                     {activity.type === "lesson_completed" ? (
-                      <div className="text-right">
+                      <div className="text-end">
                         <p className="text-sm font-bold text-primary">
-                          +{activity.xpEarned} XP
+                          +{t("common.xp", { count: activity.xpEarned })}
                         </p>
                         <p className="mt-1 text-xs text-muted">
-                          {activity.score}/{activity.totalQuestions} correct
+                          {t("placement.correctOf", {
+                            correct: activity.score,
+                            total: activity.totalQuestions,
+                          })}
                         </p>
                       </div>
                     ) : (
                       <span className="text-xs font-medium text-muted">
-                        Vocabulary review
+                        {t("dashboard.reviewedVocabulary")}
                       </span>
                     )}
                   </motion.div>
@@ -388,16 +413,16 @@ export default function DashboardPage() {
               <div className="py-10 text-center">
                 <BookOpen size={28} className="mx-auto text-muted" />
                 <p className="mt-3 text-sm font-semibold">
-                  Your journey starts here
+                  {t("dashboard.journeyStartsHere")}
                 </p>
                 <p className="mt-1 text-xs text-muted">
-                  Complete your first lesson to see your activity.
+                  {t("dashboard.firstLessonPrompt")}
                 </p>
                 <Link
                   href={`/learn/${course.id}/lesson-1`}
                   className="mt-4 inline-flex min-h-11 items-center gap-2 rounded-xl bg-primary px-4 py-2.5 text-xs font-bold text-primary-foreground transition hover:opacity-90"
                 >
-                  Start your first lesson
+                  {t("dashboard.startFirstLesson")}
                   <ArrowUpRight size={15} aria-hidden="true" />
                 </Link>
               </div>
@@ -407,10 +432,10 @@ export default function DashboardPage() {
           <div className="verve-card p-5 sm:p-6">
             <div className="flex items-center justify-between">
               <div>
-                <h3 className="font-bold">Your course progress</h3>
+                <h3 className="font-bold">{t("dashboard.yourCourseProgress")}</h3>
                 <p className="mt-1 text-xs text-muted">
                   {!activeCourse.hasLoaded
-                    ? "Loading active course..."
+                    ? t("dashboard.loadingActiveCourse")
                     : `${course.language} · CEFR ${course.level}`}
                 </p>
               </div>
@@ -427,8 +452,8 @@ export default function DashboardPage() {
                 </span>
                 <span className="text-xs text-muted">
                   {isDashboardLoading
-                    ? `— / ${totalLessons} lessons`
-                    : `${completedCount} / ${totalLessons} lessons`}
+                    ? `— / ${t("common.lessons", { count: totalLessons })}`
+                    : `${completedCount} / ${t("common.lessons", { count: totalLessons })}`}
                 </span>
               </div>
 
@@ -443,23 +468,21 @@ export default function DashboardPage() {
 
               <p className="mt-4 text-xs leading-5 text-muted">
                 {isDashboardLoading
-                  ? "Loading your course progress..."
+                  ? t("dashboard.loadingCourseProgress")
                   : completedCount === 0
-                ? `Start your first lesson and begin building your ${course.language} skills.`
+                ? t("dashboard.startBuilding", { language: course.language })
                   : completedCount === totalLessons
-                    ? "Congratulations! You've completed this course."
-                    : "Every lesson brings you one step closer to your goal."}
+                    ? t("dashboard.courseDone")
+                    : t("dashboard.oneStepCloser")}
               </p>
             </div>
 
             <div className="mt-7 flex items-center gap-3 rounded-xl bg-primary/5 p-4">
               <Trophy size={19} className="shrink-0 text-primary" />
               <p className="text-xs leading-5 text-muted">
-                You&apos;ve earned{" "}
-                <strong className="text-foreground">
-                  {progress.totalXp} XP
-                </strong>{" "}
-                so far. Keep learning!
+                {t("dashboard.earnedSoFar", {
+                  xp: t("common.xp", { count: progress.totalXp }),
+                })}
               </p>
             </div>
           </div>
@@ -478,9 +501,12 @@ export default function DashboardPage() {
             </div>
 
             <div>
-              <h3 className="font-bold">Your achievements</h3>
+              <h3 className="font-bold">{t("dashboard.yourAchievements")}</h3>
               <p className="mt-1 text-xs text-muted">
-                {unlockedAchievements} of {achievements.length} milestones earned. Keep collecting them.
+                {t("dashboard.milestonesEarned", {
+                  unlocked: unlockedAchievements,
+                  total: achievements.length,
+                })}
               </p>
             </div>
           </div>
@@ -489,13 +515,13 @@ export default function DashboardPage() {
             href="/achievements"
             className="flex min-h-11 items-center gap-2 rounded-lg px-3 text-sm font-semibold text-primary transition hover:bg-primary/5"
           >
-            View achievements
+            {t("dashboard.viewAchievements")}
             <ArrowUpRight size={17} />
           </Link>
         </motion.section>
 
         <p className="pb-4 text-center text-xs text-muted">
-          Keep going. Fluency is built one day at a time.
+          {t("dashboard.footer")}
         </p>
       </div>
     </AppShell>
@@ -532,7 +558,10 @@ function formatLessonTitle(courseId: string, lessonId: string): string {
   return lesson?.title ?? lessonId.replaceAll("-", " ");
 }
 
-function formatActivityTitle(activity: LearningActivity): string {
+function formatActivityTitle(
+  activity: LearningActivity,
+  t: (key: "dashboard.reviewedTerm" | "dashboard.reviewedVocabulary", params?: { term: string }) => string,
+): string {
   if (activity.type === "lesson_completed") {
     return formatLessonTitle(activity.courseId, activity.lessonId);
   }
@@ -541,11 +570,13 @@ function formatActivityTitle(activity: LearningActivity): string {
     (item) => item.id === activity.vocabularyId,
   );
 
-  return vocabulary ? `Reviewed ${vocabulary.term}` : "Reviewed vocabulary";
+  return vocabulary
+    ? t("dashboard.reviewedTerm", { term: vocabulary.term })
+    : t("dashboard.reviewedVocabulary");
 }
 
-function formatCompletionDate(date: string): string {
-  return new Date(date).toLocaleDateString("en", {
+function formatCompletionDate(date: string, locale: string): string {
+  return new Date(date).toLocaleDateString(locale, {
     month: "short",
     day: "numeric",
     year: "numeric",

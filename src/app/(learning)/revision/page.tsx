@@ -20,36 +20,45 @@ import {
 } from "@/features/learning/components/active-course-switcher";
 import { useVocabularyReview } from "@/features/vocabulary/hooks/use-vocabulary-review";
 import { useLanguageSpeech } from "@/features/learning/hooks/use-german-speech";
+import { useLocale } from "@/providers/locale-provider";
 import type { ReviewRating } from "@/features/vocabulary/types/review";
 
 const ratings: {
   value: ReviewRating;
-  label: string;
-  description: string;
+  labelKey:
+    | "revision.rating.again"
+    | "revision.rating.hard"
+    | "revision.rating.good"
+    | "revision.rating.easy";
+  descriptionKey:
+    | "revision.rating.againHint"
+    | "revision.rating.hardHint"
+    | "revision.rating.goodHint"
+    | "revision.rating.easyHint";
   className: string;
 }[] = [
   {
     value: "again",
-    label: "Again",
-    description: "I didn't remember",
+    labelKey: "revision.rating.again",
+    descriptionKey: "revision.rating.againHint",
     className: "border-red-500/20 hover:bg-red-500/10",
   },
   {
     value: "hard",
-    label: "Hard",
-    description: "It was difficult",
+    labelKey: "revision.rating.hard",
+    descriptionKey: "revision.rating.hardHint",
     className: "border-orange-500/20 hover:bg-orange-500/10",
   },
   {
     value: "good",
-    label: "Good",
-    description: "I remembered",
+    labelKey: "revision.rating.good",
+    descriptionKey: "revision.rating.goodHint",
     className: "border-emerald-500/20 hover:bg-emerald-500/10",
   },
   {
     value: "easy",
-    label: "Easy",
-    description: "I knew it immediately",
+    labelKey: "revision.rating.easy",
+    descriptionKey: "revision.rating.easyHint",
     className: "border-blue-500/20 hover:bg-blue-500/10",
   },
 ];
@@ -59,6 +68,7 @@ function RevisionContent({
 }: {
   activeCourse: ReturnType<typeof useActiveCourse>;
 }) {
+  const { t } = useLocale();
   const course = activeCourse.course;
   const shouldReduceMotion = useReducedMotion();
   const {
@@ -105,10 +115,10 @@ function RevisionContent({
         />
         <div className="verve-card p-8 text-center text-sm text-muted" role="status">
           {activeCourse.hasLoaded
-            ? "Loading your vocabulary..."
+            ? t("revision.loadingVocabulary")
             : activeCourse.isLoading
-              ? "Loading your selected language..."
-              : "Your selected course could not be loaded. Try refreshing the page."}
+              ? t("vocabulary.loadingSelected")
+              : t("vocabulary.loadErrorHint")}
         </div>
       </div>
     );
@@ -126,24 +136,22 @@ function RevisionContent({
             href="/dashboard"
             className="transition-colors hover:text-foreground"
           >
-            Dashboard
+            {t("revision.dashboard")}
           </Link>
           <span>/</span>
-          <span className="text-foreground">Revision</span>
+          <span className="text-foreground">{t("revision.self")}</span>
         </div>
 
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
             <div className="mb-3 inline-flex items-center gap-2 rounded-full bg-amber-500/10 px-3 py-1.5 text-xs font-bold text-amber-600 dark:text-amber-300">
               <Sparkles size={14} />
-              YOUR DAILY BRAIN BOOST
+              {t("revision.tag")}
             </div>
             <h1 className="text-3xl font-extrabold tracking-tight">
-              Review &amp; shine
+              {t("revision.title")}
             </h1>
-            <p className="mt-2 text-muted">
-              A few quick reviews make your new words stick.
-            </p>
+            <p className="mt-2 text-muted">{t("revision.quickReviews")}</p>
           </div>
 
           <ActiveCourseSwitcher
@@ -160,7 +168,9 @@ function RevisionContent({
               <Sparkles size={19} />
             </div>
             <div>
-              <p className="text-xs text-muted">Words reviewed today</p>
+              <p className="text-xs text-muted">
+                {t("revision.wordsReviewedToday")}
+              </p>
               <p className="mt-0.5 text-xl font-extrabold">{reviewedToday}</p>
             </div>
           </div>
@@ -174,7 +184,7 @@ function RevisionContent({
         >
           <div className="flex items-center gap-2 text-sm text-muted">
             <BookOpen size={16} />
-            Total vocabulary
+            {t("revision.totalVocabulary")}
           </div>
           <p className="mt-2 text-2xl font-bold">{totalVocabulary}</p>
         </motion.div>
@@ -185,7 +195,7 @@ function RevisionContent({
         >
           <div className="flex items-center gap-2 text-sm text-muted">
             <Clock size={16} />
-            Due for revision
+            {t("revision.dueForRevision")}
           </div>
           <p className="mt-2 text-2xl font-bold">{dueVocabulary.length}</p>
         </motion.div>
@@ -200,10 +210,17 @@ function RevisionContent({
           )}
           <div className="flex items-center justify-between text-sm">
             <span className="font-medium">
-              {dueVocabulary.length} {dueVocabulary.length === 1 ? "word" : "words"} to go
+              {t(
+                dueVocabulary.length === 1
+                  ? "revision.wordToGo"
+                  : "revision.wordsToGo",
+                { count: dueVocabulary.length },
+              )}
             </span>
             <span className="text-muted">
-              {reviewedVocabulary} previously reviewed
+              {t("revision.previouslyReviewed", {
+                count: reviewedVocabulary,
+              })}
             </span>
           </div>
 
@@ -242,7 +259,7 @@ function RevisionContent({
 
               <div className="min-h-52 text-center">
                 <p className="text-sm font-medium text-muted">
-                  Translate this expression
+                  {t("revision.translateExpression")}
                 </p>
 
                 <h2 className="mt-8 text-4xl font-bold tracking-tight sm:text-5xl">
@@ -259,11 +276,17 @@ function RevisionContent({
                     onClick={() => speak(currentCard.term)}
                     whileHover={shouldReduceMotion ? undefined : { scale: 1.08 }}
                     whileTap={shouldReduceMotion ? undefined : { scale: 0.92 }}
-                    aria-label={`Listen to ${currentCard.term}`}
+                    aria-label={t("vocabulary.listenTo", {
+                      term: currentCard.term,
+                    })}
                     title={
                       isSupported
-                        ? `Listen in ${course.language}`
-                        : `${course.language} audio is not supported by this browser`
+                        ? t("vocabulary.listenIn", {
+                            language: course.language,
+                          })
+                        : t("lesson.audioUnsupported", {
+                            language: course.language,
+                          })
                     }
                     className="flex h-9 w-9 items-center justify-center rounded-full border border-border text-primary transition hover:bg-primary/10 disabled:cursor-not-allowed disabled:opacity-40"
                   >
@@ -302,13 +325,13 @@ function RevisionContent({
                   whileTap={shouldReduceMotion ? undefined : { scale: 0.985 }}
                   className="mt-8 flex w-full items-center justify-center gap-2 rounded-xl bg-primary px-5 py-4 font-semibold text-primary-foreground transition-opacity hover:opacity-90"
                 >
-                  Show answer
-                  <ArrowRight size={18} />
+                  {t("revision.showAnswer")}
+                  <ArrowRight size={18} className="rtl-flip" />
                 </motion.button>
               ) : (
                 <div className="mt-8 space-y-3">
                   <p className="mb-4 text-center text-sm font-medium">
-                    How well did you remember?
+                    {t("revision.howWell")}
                   </p>
 
                   <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
@@ -322,11 +345,13 @@ function RevisionContent({
                         whileTap={
                           shouldReduceMotion ? undefined : { scale: 0.97 }
                         }
-                        className={`rounded-xl border bg-background p-3 text-left transition-colors ${rating.className}`}
+                        className={`rounded-xl border bg-background p-3 text-start transition-colors ${rating.className}`}
                       >
-                        <p className="font-semibold">{rating.label}</p>
+                        <p className="font-semibold">
+                          {t(rating.labelKey)}
+                        </p>
                         <p className="mt-1 text-xs text-muted">
-                          {rating.description}
+                          {t(rating.descriptionKey)}
                         </p>
                       </motion.button>
                     ))}
@@ -352,14 +377,16 @@ function RevisionContent({
 
           <h2 className="mt-6 text-2xl font-bold">
             {totalVocabulary > 0
-              ? "You're all caught up!"
-              : "Your first review is waiting!"}
+              ? t("revision.allCaughtUp")
+              : t("revision.firstReviewWaiting")}
           </h2>
 
           <p className="mx-auto mt-3 max-w-md text-muted">
             {totalVocabulary > 0
-              ? "You've reviewed every vocabulary item currently due. New cards will appear here as you continue learning."
-              : `Finish your first ${course.language} lesson to unlock vocabulary cards for review.`}
+              ? t("revision.caughtUpHint")
+              : t("revision.firstReviewHint", {
+                  language: course.language,
+                })}
           </p>
 
           <div className="mt-8 flex flex-wrap justify-center gap-3">
@@ -367,8 +394,10 @@ function RevisionContent({
               href="/courses"
               className="inline-flex items-center gap-2 rounded-xl bg-primary px-5 py-3 font-semibold text-primary-foreground transition-opacity hover:opacity-90"
             >
-              {totalVocabulary > 0 ? "Continue learning" : "Start learning"}
-              <ArrowRight size={18} />
+              {totalVocabulary > 0
+                ? t("revision.continueLearning")
+                : t("revision.startLearning")}
+              <ArrowRight size={18} className="rtl-flip" />
             </Link>
 
             <button
@@ -376,7 +405,7 @@ function RevisionContent({
               className="inline-flex items-center gap-2 rounded-xl border border-border px-5 py-3 font-medium transition-colors hover:bg-surface-elevated"
             >
               <RotateCcw size={16} />
-              Refresh
+              {t("revision.refresh")}
             </button>
           </div>
         </motion.div>
@@ -386,11 +415,9 @@ function RevisionContent({
         <div className="flex items-start gap-3">
           <Sparkles className="mt-0.5 shrink-0 text-primary" size={20} />
           <div>
-            <p className="font-semibold">How spaced repetition works</p>
+            <p className="font-semibold">{t("revision.howSpacedWorks")}</p>
             <p className="mt-1 text-sm leading-relaxed text-muted">
-              Words you find difficult return sooner. Words you remember
-              easily return after longer intervals. This helps strengthen
-              your memory over time.
+              {t("revision.howSpacedBody")}
             </p>
           </div>
         </div>

@@ -62,7 +62,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         sidebarRef={sidebarRef}
       />
 
-      <div className="min-h-screen lg:pl-[260px]">
+      <div className="min-h-screen lg:ps-[260px]">
         <AppHeader
           onMenuClick={() => setMobileOpen(true)}
           mobileMenuOpen={mobileOpen}

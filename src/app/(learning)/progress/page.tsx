@@ -25,6 +25,8 @@ import {
   getAllRegisteredVocabulary,
   getCurriculumLessons,
 } from "@/features/learning/data/course-registry";
+import { cefrLevelNames } from "@/features/learning/data/countries";
+import { useLocale } from "@/providers/locale-provider";
 import { useLearningProgress } from "@/features/progress/hooks/use-learning-progress";
 import { useVocabularyReview } from "@/features/vocabulary/hooks/use-vocabulary-review";
 import type { LearningActivity } from "@/features/progress/types/progress";
@@ -38,6 +40,7 @@ import {
 const allRegisteredVocabulary = getAllRegisteredVocabulary();
 
 export default function ProgressPage() {
+  const { t, locale } = useLocale();
   const shouldReduceMotion = useReducedMotion();
   const { progress, isLoading } = useLearningProgress();
   const activeCourse = useActiveCourse();
@@ -115,19 +118,19 @@ export default function ProgressPage() {
         >
           <div className="mb-3 inline-flex items-center gap-2 rounded-full bg-primary/10 px-3 py-1.5 text-xs font-bold text-primary">
             <GraduationCap size={16} />
-            YOUR JOURNEY
+            {t("progress.tag")}
           </div>
 
           <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">
             {completedCount > 0
-              ? "Look how far you've come!"
-              : "Every little step counts!"}
+              ? t("progress.lookHowFar")
+              : t("progress.everyStepCounts")}
           </h1>
 
           <p className="mt-2 text-sm text-muted">
             {completedCount > 0
-              ? "Every lesson, word, and practice session is adding up."
-              : "Complete your first lesson and start building your streak."}
+              ? t("progress.addingUp")
+              : t("progress.startBuildingStreak")}
           </p>
         </motion.div>
 
@@ -147,39 +150,42 @@ export default function ProgressPage() {
           className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4"
         >
           <ProgressStat
-            label="Total experience"
+            label={t("progress.totalExperience")}
             value={isLoading ? "—" : `${progress.totalXp} XP`}
-            description="Earned from your lessons"
+            description={t("progress.earnedFromLessons")}
             icon={Zap}
             color="text-amber-500"
             background="bg-amber-500/10"
           />
 
           <ProgressStat
-            label="Lessons completed"
+            label={t("progress.lessonsCompleted")}
             value={isLoading ? "—" : String(progress.completedLessons.length)}
-            description="Across all courses"
+            description={t("progress.acrossAllCourses")}
             icon={BookOpen}
             color="text-blue-500"
             background="bg-blue-500/10"
           />
 
           <ProgressStat
-            label="Learning streak"
-            value={isLoading ? "—" : `${streak} days`}
-            description="Consecutive learning days"
+            label={t("progress.learningStreak")}
+            value={isLoading ? "—" : t("progress.days", { count: streak })}
+            description={t("progress.consecutiveDays")}
             icon={Flame}
             color="text-orange-500"
             background="bg-orange-500/10"
           />
 
           <ProgressStat
-            label="Average score"
+            label={t("progress.averageScore")}
             value={isPageLoading ? "—" : `${averageScore}%`}
             description={
               !activeCourse.hasLoaded
-                ? "Loading active course..."
-                : `Across completed ${course.language} ${course.level} lessons`
+                ? t("progress.loadingActiveCourse")
+                : t("progress.acrossCompletedLessons", {
+                    language: course.language,
+                    level: course.level,
+                  })
             }
             icon={Trophy}
             color="text-primary"
@@ -190,8 +196,8 @@ export default function ProgressPage() {
         {!activeCourse.hasLoaded ? (
           <div className="verve-card p-8 text-center text-sm text-muted" role="status">
             {activeCourse.isLoading
-              ? "Loading your saved course progress..."
-              : "Your saved course could not be loaded. Try refreshing the page."}
+              ? t("progress.loadingSaved")
+              : t("progress.loadError")}
           </div>
         ) : (
         <motion.section
@@ -204,7 +210,7 @@ export default function ProgressPage() {
             <div>
               <div className="flex items-center gap-2 text-xs font-semibold text-primary">
                 <GraduationCap size={16} />
-                ACTIVE COURSE
+                {t("progress.activeCourse")}
               </div>
 
               <h2 className="mt-3 text-lg font-bold">
@@ -212,7 +218,11 @@ export default function ProgressPage() {
               </h2>
 
               <p className="mt-1 text-sm text-muted">
-                {course.language} · CEFR {course.level} · Beginner
+                {t("progress.courseLanguageLevel", {
+                  language: course.language,
+                  level: course.level,
+                  name: cefrLevelNames[course.level],
+                })}
               </p>
             </div>
 
@@ -220,8 +230,8 @@ export default function ProgressPage() {
               href="/courses"
               className="inline-flex items-center gap-2 rounded-lg bg-primary/10 px-3 py-2 text-xs font-bold text-primary transition hover:bg-primary/20"
             >
-              View course
-              <ArrowRight size={14} />
+              {t("progress.viewCourse")}
+              <ArrowRight size={14} className="rtl-flip" />
             </Link>
           </div>
 
@@ -231,13 +241,18 @@ export default function ProgressPage() {
                 <p className="text-3xl font-bold">
                   {isLoading ? "—" : `${coursePercentage}%`}
                 </p>
-                <p className="mt-1 text-xs text-muted">Course completion</p>
+                <p className="mt-1 text-xs text-muted">
+                  {t("progress.courseCompletion")}
+                </p>
               </div>
 
               <p className="text-xs text-muted">
                 {isLoading
-                  ? "Loading..."
-                  : `${completedCount} of ${totalLessons} lessons`}
+                  ? t("common.loading")
+                  : t("common.of", {
+                      current: completedCount,
+                      total: t("common.lessons", { count: totalLessons }),
+                    })}
               </p>
             </div>
 
@@ -271,7 +286,7 @@ export default function ProgressPage() {
                   className="rounded-xl bg-background p-3"
                 >
                   <p className="text-[10px] font-bold tracking-wide text-muted">
-                    UNIT {index + 1}
+                    {t("progress.unit", { number: index + 1 })}
                   </p>
 
                   <p className="mt-2 truncate text-xs font-semibold">
@@ -293,8 +308,10 @@ export default function ProgressPage() {
 
                   <p className="mt-2 text-[10px] text-muted">
                     {isLoading
-                      ? "Loading..."
-                      : `${completed}/${unit.lessons.length} lessons`}
+                      ? t("common.loading")
+                      : t("common.lessons", {
+                          count: `${completed}/${unit.lessons.length}`,
+                        })}
                   </p>
                 </motion.div>
               );
@@ -314,15 +331,15 @@ export default function ProgressPage() {
             <div>
               <div className="flex items-center gap-2 text-xs font-semibold text-primary">
                 <Brain size={16} />
-                VOCABULARY MASTERY
+                {t("progress.vocabularyMastery")}
               </div>
 
               <h2 className="mt-3 text-lg font-bold">
-                Build your vocabulary
+                {t("progress.buildVocabulary")}
               </h2>
 
               <p className="mt-1 text-sm text-muted">
-                Track the {course.language} words you&apos;ve unlocked and how well you remember them.
+                {t("progress.trackWords", { language: course.language })}
               </p>
             </div>
 
@@ -330,8 +347,8 @@ export default function ProgressPage() {
               href="/vocabulary"
               className="inline-flex items-center gap-2 rounded-lg bg-primary/10 px-3 py-2 text-xs font-bold text-primary transition hover:bg-primary/20"
             >
-              View vocabulary
-              <ArrowRight size={14} />
+              {t("progress.viewVocabulary")}
+              <ArrowRight size={14} className="rtl-flip" />
             </Link>
           </div>
 
@@ -342,14 +359,17 @@ export default function ProgressPage() {
                   {isPageLoading ? "—" : `${vocabularyMasteryPercentage}%`}
                 </p>
                 <p className="mt-1 text-xs text-muted">
-                  Vocabulary mastered
+                  {t("progress.vocabularyMastered")}
                 </p>
               </div>
 
               <p className="text-xs text-muted">
                 {isPageLoading
-                  ? "Loading..."
-                  : `${masteryStats.mastered} of ${totalVocabulary} words mastered`}
+                  ? t("common.loading")
+                  : t("progress.wordsMastered", {
+                      mastered: masteryStats.mastered,
+                      total: totalVocabulary,
+                    })}
               </p>
             </div>
 
@@ -367,9 +387,9 @@ export default function ProgressPage() {
 
           <div className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-3">
             <VocabularyStat
-              label="New"
+              label={t("vocabulary.new")}
               value={masteryStats.new}
-              description="Not reviewed yet"
+              description={t("progress.notReviewedYet")}
               icon={Languages}
               color="text-blue-500"
               background="bg-blue-500/10"
@@ -377,9 +397,9 @@ export default function ProgressPage() {
             />
 
             <VocabularyStat
-              label="Learning"
+              label={t("vocabulary.learning")}
               value={masteryStats.learning}
-              description="Still being practiced"
+              description={t("progress.stillBeingPracticed")}
               icon={Brain}
               color="text-amber-500"
               background="bg-amber-500/10"
@@ -387,9 +407,9 @@ export default function ProgressPage() {
             />
 
             <VocabularyStat
-              label="Mastered"
+              label={t("vocabulary.mastered")}
               value={masteryStats.mastered}
-              description="Strong recall"
+              description={t("progress.strongRecall")}
               icon={CheckCircle2}
               color="text-emerald-500"
               background="bg-emerald-500/10"
@@ -399,7 +419,7 @@ export default function ProgressPage() {
 
           <div className="mt-5 flex items-center justify-between rounded-xl bg-background px-4 py-3">
             <span className="text-xs font-medium text-muted">
-              Total vocabulary unlocked
+              {t("progress.totalUnlocked")}
             </span>
 
             <span className="text-sm font-bold">
@@ -421,20 +441,22 @@ export default function ProgressPage() {
             </div>
 
             <div>
-              <h2 className="font-bold">Learning activity</h2>
+              <h2 className="font-bold">{t("progress.learningActivity")}</h2>
               <p className="mt-1 text-xs text-muted">
                 {!activeCourse.hasLoaded
-                  ? "Your recent learning activity."
+                  ? t("progress.recentActivityGeneric")
                   : course.id === "german-a1"
-                    ? "Your recent lessons and vocabulary reviews."
-                    : `Your recent ${course.language} lessons.`}
+                    ? t("progress.activityRecent")
+                    : t("progress.activityLanguage", {
+                        language: course.language,
+                      })}
               </p>
             </div>
           </div>
 
           {isLoading || !activeCourse.hasLoaded ? (
             <p className="mt-6 text-sm text-muted">
-              Loading your activity...
+              {t("progress.loadingYourActivity")}
             </p>
           ) : recentActivities.length > 0 ? (
             <div className="mt-5 divide-y divide-border">
@@ -455,27 +477,30 @@ export default function ProgressPage() {
 
                   <div className="min-w-0 flex-1">
                     <p className="truncate text-sm font-semibold">
-                      {formatActivityTitle(activity)}
+                      {formatActivityTitle(activity, t)}
                     </p>
 
                     <p className="mt-1 text-xs text-muted">
-                      {formatCompletionDate(activity.occurredAt)}
+                      {formatCompletionDate(activity.occurredAt, locale)}
                     </p>
                   </div>
 
                   {activity.type === "lesson_completed" ? (
-                    <div className="text-right">
+                    <div className="text-end">
                       <p className="text-sm font-bold text-primary">
                         +{activity.xpEarned} XP
                       </p>
 
                       <p className="mt-1 text-xs text-muted">
-                        {activity.score}/{activity.totalQuestions} correct
+                        {t("progress.correctOf", {
+                          score: activity.score,
+                          total: activity.totalQuestions,
+                        })}
                       </p>
                     </div>
                   ) : (
                     <span className="text-xs font-medium text-muted">
-                      Vocabulary review
+                      {t("progress.vocabularyReview")}
                     </span>
                   )}
                 </motion.div>
@@ -486,19 +511,19 @@ export default function ProgressPage() {
               <BookOpen size={28} className="mx-auto text-muted" />
 
               <p className="mt-3 text-sm font-semibold">
-                Your activity will appear here
+                {t("progress.activityEmpty")}
               </p>
 
               <p className="mt-1 text-xs text-muted">
-                Complete your first lesson to start tracking your progress.
+                {t("progress.startTrackingHint")}
               </p>
 
               <Link
                 href={`/learn/${course.id}/lesson-1`}
                 className="mt-5 inline-flex items-center gap-2 rounded-lg bg-primary px-4 py-2.5 text-xs font-bold text-white transition hover:opacity-90"
               >
-                Start your first lesson
-                <ArrowRight size={14} />
+                {t("progress.startFirstLesson")}
+                <ArrowRight size={14} className="rtl-flip" />
               </Link>
             </div>
           )}
@@ -516,11 +541,11 @@ export default function ProgressPage() {
           </motion.div>
 
           <p className="mt-3 text-sm font-semibold">
-            Keep building your skills.
+            {t("progress.keepBuilding")}
           </p>
 
           <p className="mt-1 text-xs text-muted">
-            Consistency matters more than speed. Every completed lesson counts.
+            {t("progress.consistencyHint")}
           </p>
         </motion.div>
       </div>
@@ -613,7 +638,10 @@ function formatLessonTitle(courseId: string, lessonId: string): string {
   return lesson?.title ?? lessonId.replaceAll("-", " ");
 }
 
-function formatActivityTitle(activity: LearningActivity): string {
+function formatActivityTitle(
+  activity: LearningActivity,
+  t: ReturnType<typeof useLocale>["t"],
+): string {
   if (activity.type === "lesson_completed") {
     return formatLessonTitle(activity.courseId, activity.lessonId);
   }
@@ -622,11 +650,13 @@ function formatActivityTitle(activity: LearningActivity): string {
     (item) => item.id === activity.vocabularyId,
   );
 
-  return vocabulary ? `Reviewed ${vocabulary.term}` : "Reviewed vocabulary";
+  return vocabulary
+    ? t("progress.reviewedTerm", { term: vocabulary.term })
+    : t("progress.reviewedVocabulary");
 }
 
-function formatCompletionDate(date: string): string {
-  return new Date(date).toLocaleDateString("en", {
+function formatCompletionDate(date: string, locale: string): string {
+  return new Date(date).toLocaleDateString(locale, {
     month: "short",
     day: "numeric",
     year: "numeric",

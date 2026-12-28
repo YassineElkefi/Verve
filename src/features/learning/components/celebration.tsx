@@ -171,7 +171,7 @@ export function CompletionBadge() {
         <>
           <motion.span
             aria-hidden="true"
-            className="absolute -right-3 -top-3 text-accent"
+            className="absolute -end-3 -top-3 text-accent"
             animate={{ rotate: [0, 18, -10, 0], scale: [1, 1.15, 1] }}
             transition={{ duration: 2.2, repeat: Infinity, ease: "easeInOut" }}
           >
@@ -179,7 +179,7 @@ export function CompletionBadge() {
           </motion.span>
           <motion.span
             aria-hidden="true"
-            className="absolute -bottom-2 -left-3 text-primary"
+            className="absolute -bottom-2 -start-3 text-primary"
             animate={{ rotate: [0, -16, 8, 0], scale: [1, 1.12, 1] }}
             transition={{
               duration: 2.6,
