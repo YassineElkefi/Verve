@@ -2,6 +2,7 @@ import type { LessonContent } from "@/features/learning/types/lesson-content";
 import { getCanonicalVocabulary } from "../../vocabulary/lib/review-metrics.ts";
 import { germanA1Course } from "./german-a1.ts";
 import { germanA1Lessons } from "./lessons/index.ts";
+import { arabicA1Course } from "./arabic-a1.ts";
 import { englishA1Course } from "./english-a1.ts";
 import { frenchA1Course } from "./french-a1.ts";
 import { russianA1Course } from "./russian-a1.ts";
@@ -25,6 +26,7 @@ const courseRegistrations: RegisteredCourse[] = [
   italianA1Course,
   englishA1Course,
   russianA1Course,
+  arabicA1Course,
   ...generatedLevelCourses,
 ];
 

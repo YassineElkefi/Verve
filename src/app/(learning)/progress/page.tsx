@@ -54,6 +54,7 @@ export default function ProgressPage() {
     totalVocabulary,
     masteryStats,
     isLoading: isVocabularyLoading,
+    currentTime,
   } = useVocabularyReview(activeCourse.activeCourseId);
 
   const isPageLoading =
@@ -106,11 +107,13 @@ export default function ProgressPage() {
     10,
   );
 
-  const streak = isLoading
-    ? 0
-    : calculateLearningStreak(
-        progress.activities.map((activity) => activity.occurredAt),
-      );
+  const streak =
+    isLoading || !currentTime
+      ? 0
+      : calculateLearningStreak(
+          progress.activities.map((activity) => activity.occurredAt),
+          new Date(currentTime),
+        );
 
   return (
     <AppShell>

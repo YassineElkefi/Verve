@@ -11,6 +11,8 @@ import {
 } from "lucide-react";
 
 import { AppShell } from "@/components/layout/app-shell";
+import { BidiText } from "@/components/ui/bidi-text";
+import { getContentDir, isPureRtlText } from "@/lib/bidi";
 import { useCefrLevelName, useLocale } from "@/providers/locale-provider";
 import { useActiveCourse } from "@/features/learning/components/active-course-switcher";
 import {
@@ -314,15 +316,21 @@ function PlacementTestSession({
             </div>
 
             <h2 className="mt-8 text-lg font-bold">
-              {resolveLocalizedText(
-                t,
-                question.prompt,
-                question.promptKey,
-                question.promptParams,
-              )}
+              <BidiText
+                text={resolveLocalizedText(
+                  t,
+                  question.prompt,
+                  question.promptKey,
+                  question.promptParams,
+                )}
+                languageCode={country.languageCode}
+              />
             </h2>
             {question.context && (
-              <p className="mt-3 rounded-xl bg-background px-4 py-3 text-sm font-medium text-muted">
+              <p
+                dir={getContentDir(question.context, country.languageCode)}
+                className={`mt-3 whitespace-pre-line rounded-xl bg-background px-4 py-3 text-sm font-medium text-muted ${isPureRtlText(question.context, country.languageCode) ? "text-right leading-8 [unicode-bidi:plaintext]" : "leading-6"}`}
+              >
                 {question.context}
               </p>
             )}
@@ -345,7 +353,7 @@ function PlacementTestSession({
                         : "border-border hover:border-primary/40 hover:bg-background"
                     }`}
                   >
-                    {option}
+                    <BidiText text={option} languageCode={country.languageCode} />
                   </button>
                 );
               })}

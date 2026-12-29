@@ -3,7 +3,7 @@
 import { motion, useReducedMotion } from "framer-motion";
 import { useState } from "react";
 import Link from "next/link";
-import { Menu, Moon, Sun, Bell, LogOut, Volume2, VolumeX } from "lucide-react";
+import { Menu, Moon, Sun, LogOut, Volume2, VolumeX } from "lucide-react";
 import { usePathname, useRouter } from "next/navigation";
 import { useTheme } from "@/providers/theme-provider";
 import { useLocale } from "@/providers/locale-provider";
@@ -11,6 +11,7 @@ import { useSoundEffects } from "@/providers/sound-provider";
 import { useUserPreferences } from "@/features/settings/hooks/use-user-preferences";
 import { UserAvatar } from "@/components/ui/user-avatar";
 import { LocaleSwitcher } from "./locale-switcher";
+import { NotificationsPopover } from "./notifications-popover";
 import { requestJson } from "@/lib/api-client";
 import { resetAccountData } from "@/lib/account-client";
 import type { MessageKey } from "@/lib/i18n/dictionary";
@@ -26,6 +27,7 @@ const titleKeys: Record<string, MessageKey> = {
   "/courses": "header.title.courses",
   "/vocabulary": "header.title.vocabulary",
   "/revision": "header.title.revision",
+  "/verbs": "header.title.verbs",
   "/conversations": "header.title.conversations",
   "/placement-test": "header.title.placement-test",
   "/progress": "header.title.progress",
@@ -123,15 +125,7 @@ export function AppHeader({
           {soundEnabled ? <Volume2 size={18} /> : <VolumeX size={18} />}
         </motion.button>
 
-        <motion.button
-          aria-label={t("nav.notifications")}
-          whileHover={shouldReduceMotion ? undefined : { y: -2 }}
-          whileTap={shouldReduceMotion ? undefined : { scale: 0.92 }}
-          className="relative flex h-10 w-10 items-center justify-center rounded-xl border border-border text-muted transition hover:bg-background hover:text-foreground"
-        >
-          <Bell size={18} />
-          <span className="absolute end-2 top-2 h-2 w-2 rounded-full border-2 border-surface bg-primary" />
-        </motion.button>
+        <NotificationsPopover />
 
         <div className="hidden h-8 w-px bg-border sm:block" />
 

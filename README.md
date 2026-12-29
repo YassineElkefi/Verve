@@ -58,7 +58,7 @@ Whether you're starting from zero or looking to improve your existing skills, Ve
 
 ## 🌍 Languages
 
-Verve offers **36 playable courses** — six countries × six CEFR tiers (A1–C2):
+Verve offers **42 playable courses** — seven countries × six CEFR tiers (A1–C2):
 
 | Country | Language | Available content |
 |---|---|---|
@@ -68,6 +68,7 @@ Verve offers **36 playable courses** — six countries × six CEFR tiers (A1–C
 | 🇮🇹 Italy | Italian | A1 – C2 (complete) |
 | 🇬🇧 United Kingdom | English | A1 – C2 (complete) |
 | 🇷🇺 Russia | Russian | A1 – C2 (complete) |
+| 🇸🇦 Saudi Arabia | Arabic | A1 – C2 (complete) |
 
 Every course includes **20 lessons organized into 4 units**, with CEFR-aligned vocabulary, grammar checks, reading and listening comprehension, and speaking tasks. German A1 is handcrafted; the remaining courses are built from structured, language-specific content banks.
 
@@ -112,7 +113,7 @@ Learn through carefully organized courses and interactive lessons.
 
 Practice using your target language in conversational contexts.
 
-- Dedicated scenarios for **all six languages at every CEFR level (A1–C2)**.
+- Dedicated scenarios for **all seven languages at every CEFR level (A1–C2)**.
 - Conversations follow your active tier, so B1 learners practise B1 dialogue instead of A1.
 - Practical everyday expressions up to formal debates and ethical discussions.
 - Interactive speaking exercises with browser speech recognition where supported.
@@ -120,6 +121,14 @@ Practice using your target language in conversational contexts.
 - Animated feedback and completion celebrations.
 
 The goal is to move beyond memorizing words and start using them naturally.
+
+### ✍️ Verbs & Tenses
+
+Master verb conjugations across Present, Past, and Future tenses for every supported language.
+
+- Full conjugation reference tables with neural audio playback for every form.
+- Interactive practice drills in both multiple-choice and typing modes.
+- Instant feedback, streak tracking, and smart normalization across scripts and diacritics.
 
 ### 📖 Vocabulary
 

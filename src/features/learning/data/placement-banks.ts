@@ -1,3 +1,4 @@
+import { arabicA1Seed } from "./arabic-a1.ts";
 import { englishA1Seed } from "./english-a1.ts";
 import { frenchA1Seed } from "./french-a1.ts";
 import { italianA1Seed } from "./italian-a1.ts";
@@ -173,6 +174,7 @@ const a1Seeds: Record<string, LanguageCourseSeed> = {
   italian: italianA1Seed,
   english: englishA1Seed,
   russian: russianA1Seed,
+  arabic: arabicA1Seed,
 };
 
 function buildA1Bank(

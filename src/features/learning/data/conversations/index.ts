@@ -1,6 +1,7 @@
 import type { CefrLevel } from "@/features/learning/types/course";
 import type { ConversationScenario } from "../conversations.ts";
 import { cefrLevels } from "../countries.ts";
+import { arabicConversationSeeds } from "./arabic.ts";
 import { englishConversationSeeds } from "./english.ts";
 import { frenchConversationSeeds } from "./french.ts";
 import { germanConversationSeeds } from "./german.ts";
@@ -15,6 +16,7 @@ export const generatedConversationScenarios: ConversationScenario[] = [
   ...italianConversationSeeds,
   ...englishConversationSeeds,
   ...russianConversationSeeds,
+  ...arabicConversationSeeds,
 ];
 
 /** All CEFR levels have dedicated conversation scenarios for every language. */

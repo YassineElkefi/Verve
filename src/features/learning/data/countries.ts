@@ -83,6 +83,16 @@ export const countries: CountryDefinition[] = [
     accent: "#60a5fa",
     description: "Cyrillic, everyday phrases and expressive spoken Russian.",
   },
+  {
+    id: "saudi-arabia",
+    name: "Saudi Arabia",
+    flag: "🇸🇦",
+    language: "Arabic",
+    languageSlug: "arabic",
+    languageCode: "ar-SA",
+    accent: "#16a34a",
+    description: "Arabic script, warm greetings and rich Modern Standard Arabic.",
+  },
 ];
 
 export const countryBySlug: Record<string, CountryDefinition> =

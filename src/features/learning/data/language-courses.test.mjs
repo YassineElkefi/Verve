@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
+import { arabicA1Course } from "./arabic-a1.ts";
 import { englishA1Course } from "./english-a1.ts";
 import { frenchA1Course } from "./french-a1.ts";
 import { russianA1Course } from "./russian-a1.ts";
@@ -11,6 +12,7 @@ const languageCourses = [
   frenchA1Course,
   englishA1Course,
   russianA1Course,
+  arabicA1Course,
 ];
 
 test("each new A1 course has four complete units with playable lessons", () => {

@@ -17,6 +17,7 @@ import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 
 import { AppShell } from "@/components/layout/app-shell";
 import { UserAvatar } from "@/components/ui/user-avatar";
+import { getContentDir, isPureRtlText, isRtlLanguage } from "@/lib/bidi";
 import {
   ActiveCourseSwitcher,
   useActiveCourse,
@@ -399,7 +400,10 @@ function ConversationPractice({
                           </button>
                         )}
                       </div>
-                      <p className="text-sm font-medium">
+                      <p
+                        dir={getContentDir(scenario.turns[index].prompt, scenario.languageCode)}
+                        className={`text-sm font-medium ${isPureRtlText(scenario.turns[index].prompt, scenario.languageCode) ? "text-right leading-7" : ""}`}
+                      >
                         {scenario.turns[index].prompt}
                       </p>
                     </div>
@@ -409,7 +413,12 @@ function ConversationPractice({
                       <p className="mb-1 text-[10px] font-bold text-white/70">
                         {t("conversations.you")}
                       </p>
-                      <p className="text-sm font-medium">{response}</p>
+                      <p
+                        dir={getContentDir(response, scenario.languageCode)}
+                        className={`text-sm font-medium ${isPureRtlText(response, scenario.languageCode) ? "text-right leading-7" : ""}`}
+                      >
+                        {response}
+                      </p>
                     </div>
                     <UserAvatar
                       avatarId={preferences.avatarId}
@@ -443,7 +452,12 @@ function ConversationPractice({
                         </button>
                       )}
                     </div>
-                    <p className="text-sm font-medium">{turn.prompt}</p>
+                    <p
+                      dir={getContentDir(turn.prompt, scenario.languageCode)}
+                      className={`text-sm font-medium ${isPureRtlText(turn.prompt, scenario.languageCode) ? "text-right leading-7" : ""}`}
+                    >
+                      {turn.prompt}
+                    </p>
                     <p className="mt-2 text-xs text-muted">{turn.hint}</p>
                   </div>
                 </div>
@@ -489,6 +503,7 @@ function ConversationPractice({
                 </label>
                 <textarea
                   id="conversation-response"
+                  dir={isRtlLanguage(scenario.languageCode) ? "rtl" : undefined}
                   value={draft}
                   onChange={(event) => {
                     setDraft(event.target.value);
@@ -615,12 +630,13 @@ function ConversationPractice({
                               >
                                 <button
                                   type="button"
+                                  dir={getContentDir(example, scenario.languageCode)}
                                   onClick={() => {
                                     setDraft(example);
                                     setFeedback(null);
                                     setShowExamples(false);
                                   }}
-                                  className="flex-1 text-start font-semibold text-foreground hover:text-primary"
+                                  className={`flex-1 font-semibold text-foreground hover:text-primary ${isPureRtlText(example, scenario.languageCode) ? "text-right" : "text-start"}`}
                                   title={t("conversations.usePhrasing")}
                                 >
                                   {example}

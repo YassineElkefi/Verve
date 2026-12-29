@@ -72,11 +72,13 @@ export default function DashboardPage() {
   const completedCount = courseProgress.completedCount;
   const coursePercentage = courseProgress.percentage;
 
-  const streak = isLoading
-    ? 0
-    : calculateLearningStreak(
-        progress.activities.map((activity) => activity.occurredAt),
-      );
+  const streak =
+    isLoading || !currentTime
+      ? 0
+      : calculateLearningStreak(
+          progress.activities.map((activity) => activity.occurredAt),
+          new Date(currentTime),
+        );
 
   const recentActivities = getRecentActivities(
     progress.activities.filter((activity) =>

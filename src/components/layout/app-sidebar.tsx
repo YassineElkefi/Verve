@@ -1,5 +1,6 @@
 "use client";
 
+import { useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
@@ -11,7 +12,9 @@ import {
   Languages,
   MessageCircle,
   ClipboardCheck,
+  PenLine,
   Settings2,
+  Sparkles,
   Trophy,
   X,
 } from "lucide-react";
@@ -37,6 +40,7 @@ const navigation: Array<{
     items: [
       { labelKey: "nav.vocabulary", href: "/vocabulary", icon: BookOpen },
       { labelKey: "nav.revision", href: "/revision", icon: Languages },
+      { labelKey: "nav.verbs", href: "/verbs", icon: PenLine },
       { labelKey: "nav.conversations", href: "/conversations", icon: MessageCircle },
       { labelKey: "nav.placementTest", href: "/placement-test", icon: ClipboardCheck },
       { labelKey: "nav.myProgress", href: "/progress", icon: ChartNoAxesCombined },
@@ -44,6 +48,34 @@ const navigation: Array<{
     ],
   },
 ];
+
+const motivationalMessages: ReadonlyArray<{
+  titleKey: MessageKey;
+  bodyKey: MessageKey;
+}> = [
+  { titleKey: "nav.tinyWins", bodyKey: "nav.tinyWinsBody" },
+  { titleKey: "nav.motivation.2.title", bodyKey: "nav.motivation.2.body" },
+  { titleKey: "nav.motivation.3.title", bodyKey: "nav.motivation.3.body" },
+  { titleKey: "nav.motivation.4.title", bodyKey: "nav.motivation.4.body" },
+  { titleKey: "nav.motivation.5.title", bodyKey: "nav.motivation.5.body" },
+  { titleKey: "nav.motivation.6.title", bodyKey: "nav.motivation.6.body" },
+  { titleKey: "nav.motivation.7.title", bodyKey: "nav.motivation.7.body" },
+  { titleKey: "nav.motivation.8.title", bodyKey: "nav.motivation.8.body" },
+];
+
+const emptySubscribe = () => () => {};
+let sessionRandomIndex: number | null = null;
+
+function getClientMotivationIndex(): number {
+  if (sessionRandomIndex === null) {
+    sessionRandomIndex = Math.floor(Math.random() * motivationalMessages.length);
+  }
+  return sessionRandomIndex;
+}
+
+function getServerMotivationIndex(): number {
+  return 0;
+}
 
 interface AppSidebarProps {
   mobileOpen: boolean;
@@ -62,6 +94,24 @@ export function AppSidebar({
   const shouldReduceMotion = useReducedMotion();
   const { t } = useLocale();
   const { play } = useSoundEffects();
+  const initialMotivationIndex = useSyncExternalStore(
+    emptySubscribe,
+    getClientMotivationIndex,
+    getServerMotivationIndex,
+  );
+  const [overrideIndex, setOverrideIndex] = useState<number | null>(null);
+  const motivationIndex = overrideIndex ?? initialMotivationIndex;
+  const motivation = motivationalMessages[motivationIndex];
+
+  function cycleMotivation() {
+    play("tap");
+    let next = Math.floor(Math.random() * motivationalMessages.length);
+    if (next === motivationIndex) {
+      next = (motivationIndex + 1) % motivationalMessages.length;
+    }
+    sessionRandomIndex = next;
+    setOverrideIndex(next);
+  }
 
   return (
     <>
@@ -191,15 +241,23 @@ export function AppSidebar({
         </nav>
 
         <div className="border-t border-border p-4">
-          <div className="rounded-2xl border border-primary/10 bg-gradient-to-br from-primary/10 via-background to-accent/10 p-4">
-            <div className="mb-3 flex items-center gap-2">
-              <Trophy size={17} className="text-accent" />
-              <span className="text-xs font-bold">{t("nav.tinyWins")}</span>
+          <button
+            type="button"
+            onClick={cycleMotivation}
+            title={t("nav.motivationRefresh")}
+            className="w-full rounded-2xl border border-primary/10 bg-gradient-to-br from-primary/10 via-background to-accent/10 p-4 text-start transition hover:border-primary/25"
+          >
+            <div className="mb-2.5 flex items-center justify-between gap-2">
+              <div className="flex items-center gap-2">
+                <Trophy size={17} className="shrink-0 text-accent" />
+                <span className="text-xs font-bold">{t(motivation.titleKey)}</span>
+              </div>
+              <Sparkles size={13} className="shrink-0 text-primary/60" />
             </div>
             <p className="text-xs leading-5 text-muted">
-              {t("nav.tinyWinsBody")}
+              {t(motivation.bodyKey)}
             </p>
-          </div>
+          </button>
 
           <Link
             href="/settings"

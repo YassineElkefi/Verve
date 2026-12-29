@@ -39,6 +39,8 @@ import {
   localizeLanguageName,
   resolveLocalizedText,
 } from "@/features/learning/lib/localize-content";
+import { BidiText } from "@/components/ui/bidi-text";
+import { getContentDir, isPureRtlText } from "@/lib/bidi";
 
 type Stage = "learn" | "understand" | "practice" | "speak" | "complete";
 
@@ -483,7 +485,10 @@ export function LessonPlayer({ lesson, languageName }: LessonPlayerProps) {
 
                 <div className="mt-7 border-t border-border pt-5">
                   <div className="flex items-start justify-center gap-2">
-                    <p className="text-sm font-medium">
+                    <p
+                      dir={getContentDir(currentVocabulary.example, languageCode)}
+                      className={`text-sm font-medium ${isPureRtlText(currentVocabulary.example, languageCode) ? "leading-7" : ""}`}
+                    >
                       {currentVocabulary.example}
                     </p>
                     <button
@@ -593,8 +598,14 @@ export function LessonPlayer({ lesson, languageName }: LessonPlayerProps) {
                       )}
                     </p>
 
-                    <p className="mt-3 rounded-lg bg-background px-3 py-2 text-sm font-medium">
-                      {explanation.example}
+                    <p
+                      dir={getContentDir(explanation.example, languageCode)}
+                      className={`mt-3 rounded-lg bg-background px-3 py-2 text-sm font-medium ${isPureRtlText(explanation.example, languageCode) ? "text-right leading-7" : ""}`}
+                    >
+                      <BidiText
+                        text={explanation.example}
+                        languageCode={languageCode}
+                      />
                     </p>
                   </div>
                 ))}
@@ -615,11 +626,17 @@ export function LessonPlayer({ lesson, languageName }: LessonPlayerProps) {
                     </span>
                   </div>
 
-                  <h3 className="mt-3 text-base font-bold">
+                  <h3
+                    dir={getContentDir(lesson.authenticMaterial.title, languageCode)}
+                    className={`mt-3 text-base font-bold ${isPureRtlText(lesson.authenticMaterial.title, languageCode) ? "text-right leading-7" : ""}`}
+                  >
                     {lesson.authenticMaterial.title}
                   </h3>
 
-                  <p className="mt-2 whitespace-pre-line text-sm leading-7">
+                  <p
+                    dir={getContentDir(lesson.authenticMaterial.body, languageCode)}
+                    className={`mt-2 whitespace-pre-line text-sm ${isPureRtlText(lesson.authenticMaterial.body, languageCode) ? "text-right leading-8 [unicode-bidi:plaintext]" : "leading-7"}`}
+                  >
                     {lesson.authenticMaterial.body}
                   </p>
 
@@ -749,18 +766,27 @@ export function LessonPlayer({ lesson, languageName }: LessonPlayerProps) {
 
               {lesson.authenticMaterial && showPracticeSource && (
                 <div className="mb-5 rounded-xl border border-primary/20 bg-primary/[0.04] p-4 text-sm leading-6">
-                  <p className="text-[11px] font-bold text-primary">
+                  <p
+                    dir={getContentDir(lesson.authenticMaterial.title, languageCode)}
+                    className={`text-[11px] font-bold text-primary ${isPureRtlText(lesson.authenticMaterial.title, languageCode) ? "text-right" : ""}`}
+                  >
                     {lesson.authenticMaterial.title} ·{" "}
                     {lesson.authenticMaterial.sourceLabel}
                   </p>
-                  <p className="mt-1.5 whitespace-pre-line">
+                  <p
+                    dir={getContentDir(lesson.authenticMaterial.body, languageCode)}
+                    className={`mt-1.5 whitespace-pre-line ${isPureRtlText(lesson.authenticMaterial.body, languageCode) ? "text-right leading-8 [unicode-bidi:plaintext]" : ""}`}
+                  >
                     {lesson.authenticMaterial.body}
                   </p>
                 </div>
               )}
 
               <h2 className="text-xl font-bold sm:text-2xl">
-                {localizedQuestionPrompt}
+                <BidiText
+                  text={localizedQuestionPrompt}
+                  languageCode={languageCode}
+                />
               </h2>
 
               <p className="mt-2 text-sm text-muted">
@@ -866,7 +892,12 @@ export function LessonPlayer({ lesson, languageName }: LessonPlayerProps) {
                       {String.fromCharCode(65 + index)}
                     </span>
 
-                    <span className="flex-1">{option}</span>
+                    <span
+                      dir={getContentDir(option, languageCode)}
+                      className={`flex-1 ${isPureRtlText(option, languageCode) ? "text-right leading-7" : ""}`}
+                    >
+                      <BidiText text={option} languageCode={languageCode} />
+                    </span>
 
                     {selected && !checked && (
                       <Volume2
@@ -913,7 +944,10 @@ export function LessonPlayer({ lesson, languageName }: LessonPlayerProps) {
                   </div>
 
                   <p className="mt-2 text-sm leading-6 text-muted">
-                    {localizedQuestionExplanation}
+                    <BidiText
+                      text={localizedQuestionExplanation}
+                      languageCode={languageCode}
+                    />
                   </p>
                 </div>
               </motion.div>
@@ -1079,7 +1113,13 @@ export function LessonPlayer({ lesson, languageName }: LessonPlayerProps) {
                   </p>
                   <ul className="mt-2 space-y-2 text-lg font-bold">
                     {speakingExercise.expectedAnswers.map((answer) => (
-                      <li key={answer}>{answer}</li>
+                      <li
+                        key={answer}
+                        dir={getContentDir(answer, languageCode)}
+                        className={isPureRtlText(answer, languageCode) ? "text-right" : ""}
+                      >
+                        {answer}
+                      </li>
                     ))}
                   </ul>
                 </div>

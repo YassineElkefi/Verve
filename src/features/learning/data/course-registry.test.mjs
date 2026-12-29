@@ -21,8 +21,9 @@ import {
 } from "./course-registry.ts";
 
 test("every country has a complete, playable A1–C2 course path", () => {
-  assert.equal(Object.keys(registeredCourses).length, 36);
-  assert.equal(courseCatalog.length, 36);
+  const expectedCourseCount = countries.length * cefrLevels.length;
+  assert.equal(Object.keys(registeredCourses).length, expectedCourseCount);
+  assert.equal(courseCatalog.length, expectedCourseCount);
 
   for (const country of countries) {
     for (const level of cefrLevels) {
@@ -68,9 +69,9 @@ test("every country has a complete, playable A1–C2 course path", () => {
   }
 });
 
-test("vocabulary IDs are unique across all 36 registered courses", () => {
+test("vocabulary IDs are unique across all registered courses", () => {
   const vocabulary = getAllRegisteredVocabulary();
-  assert.ok(vocabulary.length > 36 * 20 * 3);
+  assert.ok(vocabulary.length > countries.length * cefrLevels.length * 20 * 3);
   assert.equal(new Set(vocabulary.map((item) => item.id)).size, vocabulary.length);
 });
 

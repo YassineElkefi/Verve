@@ -3,6 +3,7 @@ import { getLanguageBlueprints } from "../blueprints/index.ts";
 import { cefrLevels, countries } from "../countries.ts";
 import type { BuiltLanguageCourse } from "../language-course-builder.ts";
 import { buildLevelCourse, type LevelContentSeed } from "./level-course-builder.ts";
+import { arabicLevelContent } from "./arabic.ts";
 import { englishLevelContent } from "./english.ts";
 import { frenchLevelContent } from "./french.ts";
 import { germanLevelContent } from "./german.ts";
@@ -21,6 +22,7 @@ export const levelContentByLanguage: Record<
   italian: italianLevelContent,
   english: englishLevelContent,
   russian: russianLevelContent,
+  arabic: arabicLevelContent,
 };
 
 function mergeUpperSupplements(

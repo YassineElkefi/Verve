@@ -1,5 +1,6 @@
 import type { CefrLevel } from "@/features/learning/types/course";
 import type { UnitBlueprint } from "../cefr-blueprints.ts";
+import { arabicBlueprints } from "./arabic.ts";
 import { englishBlueprints } from "./english.ts";
 import { frenchBlueprints } from "./french.ts";
 import { germanBlueprints } from "./german.ts";
@@ -17,6 +18,7 @@ export const blueprintsByLanguage: Record<
   italian: italianBlueprints,
   english: englishBlueprints,
   russian: russianBlueprints,
+  arabic: arabicBlueprints,
 };
 
 export function getLanguageBlueprints(

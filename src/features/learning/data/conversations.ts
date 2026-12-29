@@ -45,7 +45,8 @@ export function isAcceptedConversationAnswer(
       ? lowerCase.replaceAll("ß", "ss")
       : lowerCase)
       .normalize("NFD")
-      .replace(/[\u0300-\u036f]/g, "")
+      .replace(/[\u0300-\u036f\u064B-\u065F\u0670]/g, "")
+      .replace(/[أإآ]/g, "ا")
       .replace(/[^\p{L}\p{N}\s]/gu, " ")
       .trim()
       .replace(/\s+/g, " ");

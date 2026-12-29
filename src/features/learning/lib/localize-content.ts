@@ -13,12 +13,14 @@ const languageKeyByName: Record<string, MessageKey> = {
   Italian: "language.italian",
   English: "language.english",
   Russian: "language.russian",
+  Arabic: "language.arabic",
   german: "language.german",
   spanish: "language.spanish",
   french: "language.french",
   italian: "language.italian",
   english: "language.english",
   russian: "language.russian",
+  arabic: "language.arabic",
 };
 
 const cefrLevelSet = new Set(["A1", "A2", "B1", "B2", "C1", "C2"]);
