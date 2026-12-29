@@ -5,8 +5,10 @@ import { englishBlueprints } from "./english.ts";
 import { frenchBlueprints } from "./french.ts";
 import { germanBlueprints } from "./german.ts";
 import { italianBlueprints } from "./italian.ts";
+import { japaneseBlueprints } from "./japanese.ts";
 import { russianBlueprints } from "./russian.ts";
 import { spanishBlueprints } from "./spanish.ts";
+import { turkishBlueprints } from "./turkish.ts";
 
 export const blueprintsByLanguage: Record<
   string,
@@ -19,6 +21,8 @@ export const blueprintsByLanguage: Record<
   english: englishBlueprints,
   russian: russianBlueprints,
   arabic: arabicBlueprints,
+  japanese: japaneseBlueprints,
+  turkish: turkishBlueprints,
 };
 
 export function getLanguageBlueprints(

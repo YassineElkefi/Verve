@@ -6,8 +6,10 @@ import { englishConversationSeeds } from "./english.ts";
 import { frenchConversationSeeds } from "./french.ts";
 import { germanConversationSeeds } from "./german.ts";
 import { italianConversationSeeds } from "./italian.ts";
+import { japaneseConversationSeeds } from "./japanese.ts";
 import { russianConversationSeeds } from "./russian.ts";
 import { spanishConversationSeeds } from "./spanish.ts";
+import { turkishConversationSeeds } from "./turkish.ts";
 
 export const generatedConversationScenarios: ConversationScenario[] = [
   ...germanConversationSeeds,
@@ -17,6 +19,8 @@ export const generatedConversationScenarios: ConversationScenario[] = [
   ...englishConversationSeeds,
   ...russianConversationSeeds,
   ...arabicConversationSeeds,
+  ...japaneseConversationSeeds,
+  ...turkishConversationSeeds,
 ];
 
 /** All CEFR levels have dedicated conversation scenarios for every language. */

@@ -58,17 +58,19 @@ Whether you're starting from zero or looking to improve your existing skills, Ve
 
 ## 🌍 Languages
 
-Verve offers **42 playable courses** — seven countries × six CEFR tiers (A1–C2):
+Verve offers **54 playable courses** — nine languages × six CEFR tiers (A1–C2):
 
-| Country | Language | Available content |
-|---|---|---|
-| 🇩🇪 Germany | German | A1 – C2 (complete) |
-| 🇪🇸 Spain | Spanish | A1 – C2 (complete) |
-| 🇫🇷 France | French | A1 – C2 (complete) |
-| 🇮🇹 Italy | Italian | A1 – C2 (complete) |
-| 🇬🇧 United Kingdom | English | A1 – C2 (complete) |
-| 🇷🇺 Russia | Russian | A1 – C2 (complete) |
-| 🇸🇦 Saudi Arabia | Arabic | A1 – C2 (complete) |
+| Language | Available content |
+|---|---|
+| 🇩🇪 German | A1 – C2 (complete) |
+| 🇪🇸 Spanish | A1 – C2 (complete) |
+| 🇫🇷 French | A1 – C2 (complete) |
+| 🇮🇹 Italian | A1 – C2 (complete) |
+| 🇬🇧 English | A1 – C2 (complete) |
+| 🇷🇺 Russian | A1 – C2 (complete) |
+| 🇸🇦 Arabic | A1 – C2 (complete) |
+| 🇯🇵 Japanese | A1 – C2 (complete) |
+| 🇹🇷 Turkish | A1 – C2 (complete) |
 
 Every course includes **20 lessons organized into 4 units**, with CEFR-aligned vocabulary, grammar checks, reading and listening comprehension, and speaking tasks. German A1 is handcrafted; the remaining courses are built from structured, language-specific content banks.
 
@@ -113,7 +115,7 @@ Learn through carefully organized courses and interactive lessons.
 
 Practice using your target language in conversational contexts.
 
-- Dedicated scenarios for **all seven languages at every CEFR level (A1–C2)**.
+- Dedicated scenarios for **all nine languages at every CEFR level (A1–C2)**.
 - Conversations follow your active tier, so B1 learners practise B1 dialogue instead of A1.
 - Practical everyday expressions up to formal debates and ethical discussions.
 - Interactive speaking exercises with browser speech recognition where supported.

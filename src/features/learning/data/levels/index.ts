@@ -8,8 +8,10 @@ import { englishLevelContent } from "./english.ts";
 import { frenchLevelContent } from "./french.ts";
 import { germanLevelContent } from "./german.ts";
 import { italianLevelContent } from "./italian.ts";
+import { japaneseLevelContent } from "./japanese.ts";
 import { russianLevelContent } from "./russian.ts";
 import { spanishLevelContent } from "./spanish.ts";
+import { turkishLevelContent } from "./turkish.ts";
 import { isUpperCefrLevel, upperSupplementsByLanguage } from "./upper/index.ts";
 
 export const levelContentByLanguage: Record<
@@ -23,6 +25,8 @@ export const levelContentByLanguage: Record<
   english: englishLevelContent,
   russian: russianLevelContent,
   arabic: arabicLevelContent,
+  japanese: japaneseLevelContent,
+  turkish: turkishLevelContent,
 };
 
 function mergeUpperSupplements(

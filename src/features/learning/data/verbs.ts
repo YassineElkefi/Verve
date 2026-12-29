@@ -5,8 +5,10 @@ import { englishVerbBank } from "./verbs/english.ts";
 import { frenchVerbBank } from "./verbs/french.ts";
 import { germanVerbBank } from "./verbs/german.ts";
 import { italianVerbBank } from "./verbs/italian.ts";
+import { japaneseVerbBank } from "./verbs/japanese.ts";
 import { russianVerbBank } from "./verbs/russian.ts";
 import { spanishVerbBank } from "./verbs/spanish.ts";
+import { turkishVerbBank } from "./verbs/turkish.ts";
 import type {
   ConjugationRow,
   LanguageVerbBank,
@@ -33,6 +35,8 @@ export const verbBanksByLanguage: Record<string, LanguageVerbBank> = {
   "en-GB": englishVerbBank,
   "ru-RU": russianVerbBank,
   "ar-SA": arabicVerbBank,
+  "ja-JP": japaneseVerbBank,
+  "tr-TR": turkishVerbBank,
 };
 
 export function getVerbBank(languageCode: string): LanguageVerbBank {

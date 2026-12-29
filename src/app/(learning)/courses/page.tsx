@@ -134,7 +134,7 @@ export default function CoursesPage() {
               <p className="mb-2 text-[10px] font-bold tracking-widest text-muted">
                 {t("courses.byCountry")}
               </p>
-              <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-6">
+              <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-5">
                 {countries.map((option) => {
                   const isCurrent = option.id === activeCourse.country.id;
                   const placed = activeCourse.placedLevels[option.languageSlug];
@@ -158,12 +158,12 @@ export default function CoursesPage() {
                       </span>
                       <span className="min-w-0 flex-1">
                         <span className="block truncate text-xs font-bold">
-                          {option.name}
+                          {option.language}
                         </span>
                         <span className="block truncate text-[11px] text-muted">
                           {placed
                             ? t("courses.placed", { level: placed })
-                            : option.language}
+                            : "CEFR A1–C2"}
                         </span>
                       </span>
                     </button>

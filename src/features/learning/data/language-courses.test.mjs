@@ -4,8 +4,10 @@ import test from "node:test";
 import { arabicA1Course } from "./arabic-a1.ts";
 import { englishA1Course } from "./english-a1.ts";
 import { frenchA1Course } from "./french-a1.ts";
+import { japaneseA1Course } from "./japanese-a1.ts";
 import { russianA1Course } from "./russian-a1.ts";
 import { spanishA1Course } from "./spanish-a1.ts";
+import { turkishA1Course } from "./turkish-a1.ts";
 
 const languageCourses = [
   spanishA1Course,
@@ -13,6 +15,8 @@ const languageCourses = [
   englishA1Course,
   russianA1Course,
   arabicA1Course,
+  japaneseA1Course,
+  turkishA1Course,
 ];
 
 test("each new A1 course has four complete units with playable lessons", () => {

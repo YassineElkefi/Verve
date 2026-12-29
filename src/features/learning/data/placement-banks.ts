@@ -2,8 +2,10 @@ import { arabicA1Seed } from "./arabic-a1.ts";
 import { englishA1Seed } from "./english-a1.ts";
 import { frenchA1Seed } from "./french-a1.ts";
 import { italianA1Seed } from "./italian-a1.ts";
+import { japaneseA1Seed } from "./japanese-a1.ts";
 import { russianA1Seed } from "./russian-a1.ts";
 import { spanishA1Seed } from "./spanish-a1.ts";
+import { turkishA1Seed } from "./turkish-a1.ts";
 import { cefrLevels, countries } from "./countries.ts";
 import type { LevelContentSeed } from "./levels/level-course-builder.ts";
 import { levelContentByLanguage } from "./levels/index.ts";
@@ -175,6 +177,8 @@ const a1Seeds: Record<string, LanguageCourseSeed> = {
   english: englishA1Seed,
   russian: russianA1Seed,
   arabic: arabicA1Seed,
+  japanese: japaneseA1Seed,
+  turkish: turkishA1Seed,
 };
 
 function buildA1Bank(

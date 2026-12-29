@@ -425,7 +425,7 @@ export function ActiveCourseSwitcher({
                     <span className="text-base" aria-hidden="true">
                       {option.flag}
                     </span>
-                    <span className="truncate">{option.name}</span>
+                    <span className="truncate">{option.language}</span>
                   </button>
                 );
               })}

@@ -13,6 +13,8 @@ export const ttsVoicesByLanguage: Record<string, string> = {
   "en-US": "en-US-JennyNeural",
   "ar-SA": "ar-SA-ZariyahNeural",
   "ru-RU": "ru-RU-SvetlanaNeural",
+  "ja-JP": "ja-JP-NanamiNeural",
+  "tr-TR": "tr-TR-EmelNeural",
 };
 
 export const MAX_TTS_TEXT_LENGTH = 400;
