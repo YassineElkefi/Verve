@@ -297,7 +297,7 @@ Verve is built using modern web technologies with a focus on maintainability, sc
 
 ### Speech & Browser Capabilities
 
-- **Neural text-to-speech** via [node-edge-tts](https://www.npmjs.com/package/node-edge-tts) and Microsoft Edge's free online neural voices (no API key), served through `/api/tts` with curated voices for German, Spanish, French, Italian, English (`en-GB`/`en-US`), and Russian, plus in-memory audio caching and automatic retry.
+- **Neural text-to-speech** via [node-edge-tts](https://www.npmjs.com/package/node-edge-tts) and Microsoft Edge's free online neural voices (no API key), served through `/api/tts` with curated voices for German, Spanish, French, Italian, English (`en-GB`/`en-US`),Russian, Arabic, Japanese and Turkish, plus in-memory audio caching and automatic retry.
 - Automatic browser `speechSynthesis` fallback if the neural service is unavailable.
 - Browser speech recognition where supported.
 - Local appearance preferences.
