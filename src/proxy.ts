@@ -8,6 +8,9 @@ const protectedRoutes = [
   "/progress",
   "/achievements",
   "/settings",
+  "/conversations",
+  "/verbs",
+  "/placement-test"
 ];
 
 function isProtectedRoute(pathname: string): boolean {
