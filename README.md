@@ -37,6 +37,25 @@ Whether you're starting from zero or looking to improve your existing skills, Ve
 
 ---
 
+## 📸 Screenshots
+
+### Dashboard
+![Verve Dashboard](docs/screenshots/dashboard.png)
+
+### Structured Courses
+![Verve Courses](docs/screenshots/courses.png)
+
+### Interactive Conversations
+![Verve Conversations](docs/screenshots/conversations.png)
+
+### Vocabulary Garden
+![Verve Vocabulary](docs/screenshots/vocabulary.png)
+
+### Profile & Cartoonish Avatars
+![Verve Settings and Avatars](docs/screenshots/settings.png)
+
+---
+
 ## 🌍 Languages
 
 Verve offers **36 playable courses** — six countries × six CEFR tiers (A1–C2):
@@ -186,6 +205,7 @@ Make Verve feel like your own learning space.
 
 Available preferences include:
 
+- Cartoonish profile avatar (12 selectable characters).
 - Display name.
 - Weekly lesson goal.
 - Learning focus.
@@ -315,78 +335,6 @@ All `/api/user` endpoints require an authenticated session cookie.
 
 ---
 
-## ⚡ Getting Started
-
-Want to run Verve locally? Let's get started!
-
-### Prerequisites
-
-Make sure you have the following installed:
-
-- [Node.js](https://nodejs.org/) 20.19 or newer.
-- npm, yarn, pnpm, or bun.
-- A running MongoDB deployment.
-
-### 1. Clone the repository
-
-```bash
-git clone <YOUR_REPOSITORY_URL>
-cd verve
-```
-
-### 2. Install dependencies
-
-```bash
-npm install
-```
-
-### 3. Configure environment variables
-
-Create your local environment file:
-
-```bash
-cp .env.example .env.local
-```
-
-Configure your MongoDB connection:
-
-```env
-MONGODB_URI=mongodb+srv://<username>:<password>@<cluster-url>/
-MONGODB_DB=verve
-```
-
-`MONGODB_DB` is optional and defaults to `verve`.
-
-**Important:** Never expose your MongoDB connection string through a `NEXT_PUBLIC_` environment variable. Keep database credentials server-side.
-
-### 4. Start the development server
-
-```bash
-npm run dev
-```
-
-### 5. Open Verve
-
-Visit:
-
-[http://localhost:3000](http://localhost:3000)
-
-Create your account at `/register` and start learning!
-
----
-
-## 📦 Available Scripts
-
-| Command | Description |
-|---|---|
-| `npm run dev` | Start the development server |
-| `npm run build` | Build the application for production |
-| `npm run start` | Start the production server |
-| `npm run lint` | Run linting |
-| `npm test` | Run unit tests |
-
----
-
 ## 🔐 Data & Security
 
 Verve uses MongoDB to persist account-specific information.
@@ -426,22 +374,6 @@ Areas of continued development include:
 - Refining learning analytics and personalization.
 
 The long-term vision is to make Verve a comprehensive, accessible language-learning platform for everyone.
-
----
-
-## 🤝 Contributing
-
-Contributions, suggestions, and ideas are welcome!
-
-Whether it's improving an existing lesson, adding vocabulary, expanding a course, fixing a bug, or suggesting a new feature, every contribution helps make Verve better.
-
-If you'd like to contribute:
-
-1. Fork the repository.
-2. Create a feature branch.
-3. Make your changes.
-4. Test your implementation.
-5. Open a pull request describing your changes.
 
 ---
 
