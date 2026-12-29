@@ -1,4 +1,8 @@
 import type { CefrLevel } from "@/features/learning/types/course";
+import type {
+  MessageKey,
+  TranslationParams,
+} from "@/lib/i18n/dictionary";
 
 export type PlacementBand = CefrLevel;
 export type PlacementAnswers = Record<string, number>;
@@ -6,6 +10,8 @@ export type PlacementAnswers = Record<string, number>;
 export interface PlacementQuestion {
   id: string;
   prompt: string;
+  promptKey?: MessageKey;
+  promptParams?: TranslationParams;
   context?: string;
   options: string[];
   correct: number;

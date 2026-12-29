@@ -16,6 +16,10 @@ import {
   Brain,
 } from "lucide-react";
 
+import {
+  localizeCourseTitle,
+  localizeLanguageName,
+} from "@/features/learning/lib/localize-content";
 import { AppShell } from "@/components/layout/app-shell";
 import {
   ActiveCourseSwitcher,
@@ -214,12 +218,12 @@ export default function ProgressPage() {
               </div>
 
               <h2 className="mt-3 text-lg font-bold">
-                {course.flag} {course.title}
+                {course.flag} {localizeCourseTitle(t, course)}
               </h2>
 
               <p className="mt-1 text-sm text-muted">
                 {t("progress.courseLanguageLevel", {
-                  language: course.language,
+                  language: localizeLanguageName(t, course.language),
                   level: course.level,
                   name: levelName(course.level),
                 })}

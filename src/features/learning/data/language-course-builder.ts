@@ -5,6 +5,8 @@ import type {
   CourseUnit,
 } from "@/features/learning/types/course";
 import type {
+  AuthenticMaterial,
+  ExerciseType,
   LessonContent,
   LessonExplanation,
   LessonQuestion,
@@ -22,14 +24,17 @@ export interface LanguageLessonSeed {
   example: string;
   exampleTranslation: string;
   speakingPrompt: string;
+  authenticMaterial?: AuthenticMaterial;
+  bespokeQuestions?: GrammarQuestionSeed[];
 }
 
-/** [prompt, four options, index of the correct option, explanation] */
+/** [prompt, four options, index of the correct option, explanation, exerciseType?] */
 export type GrammarQuestionSeed = [
   string,
   [string, string, string, string],
   number,
   string,
+  ExerciseType?,
 ];
 
 export interface LanguageUnitSeed {
@@ -140,6 +145,7 @@ export function buildLanguageCourse(seed: LanguageCourseSeed): BuiltLanguageCour
         example: lessonSeed.example,
         exampleTranslation: lessonSeed.exampleTranslation,
         grammarChecks,
+        bespokeQuestions: lessonSeed.bespokeQuestions ?? [],
         language: seed.language,
       });
 
@@ -151,6 +157,9 @@ export function buildLanguageCourse(seed: LanguageCourseSeed): BuiltLanguageCour
         introduction: lessonSeed.description,
         vocabulary,
         explanations: buildExplanations(lessonSeed, unit, level, seed.language),
+        ...(lessonSeed.authenticMaterial
+          ? { authenticMaterial: lessonSeed.authenticMaterial }
+          : {}),
         questions,
         speakingExercise: {
           prompt: lessonSeed.speakingPrompt,
@@ -160,6 +169,8 @@ export function buildLanguageCourse(seed: LanguageCourseSeed): BuiltLanguageCour
           expectedAnswers: [lessonSeed.example],
         },
         completionMessage: `You practised ${lesson.title.toLocaleLowerCase()}. Try using it in a real conversation.`,
+        completionMessageKey: "lesson.completionPractised",
+        completionMessageParams: { title: lesson.title.toLocaleLowerCase() },
         reminder: lessonSeed.focus,
       };
 
@@ -183,6 +194,11 @@ export function buildLanguageCourse(seed: LanguageCourseSeed): BuiltLanguageCour
       flag: seed.flag,
       level,
       title: seed.title,
+      titleKey: level === "A1" ? "course.title.a1" : "course.title.level",
+      titleParams:
+        level === "A1"
+          ? { language: seed.language }
+          : { language: seed.language, level, levelName: level },
       description: seed.description,
       units,
     },
@@ -200,21 +216,38 @@ function buildExplanations(
     {
       title: lessonSeed.focus,
       subtitle: `CEFR ${level} · ${language}`,
+      subtitleKey: "lesson.explain.cefrSubtitle",
+      subtitleParams: { level, language },
       description: lessonSeed.description,
       example: lessonSeed.example,
     },
     {
       title: "How it works",
+      titleKey: "lesson.explain.howItWorks",
       subtitle: "Grammar & usage",
+      subtitleKey: "lesson.explain.grammarUsage",
       description:
         unit.canDo ??
         `Use this language in context to express yourself clearly at CEFR ${level} level.`,
+      ...(unit.canDo
+        ? {}
+        : {
+            descriptionKey: "lesson.explain.fallbackCanDo" as const,
+            descriptionParams: { level },
+          }),
       example: lessonSeed.example,
     },
     {
       title: "In conversation",
+      titleKey: "lesson.explain.inConversation",
       subtitle: "Meaning in context",
+      subtitleKey: "lesson.explain.meaningInContext",
       description: `“${lessonSeed.example}” means “${lessonSeed.exampleTranslation}”. Notice how the key expressions fit together naturally.`,
+      descriptionKey: "lesson.explain.inConversationBody",
+      descriptionParams: {
+        example: lessonSeed.example,
+        translation: lessonSeed.exampleTranslation,
+      },
       example: lessonSeed.example,
     },
   ];
@@ -230,6 +263,7 @@ interface QuestionBuildInput {
   example: string;
   exampleTranslation: string;
   grammarChecks: readonly GrammarQuestionSeed[];
+  bespokeQuestions: readonly GrammarQuestionSeed[];
   language: string;
 }
 
@@ -244,6 +278,7 @@ function buildQuestions(input: QuestionBuildInput): LessonQuestion[] {
     example,
     exampleTranslation,
     grammarChecks,
+    bespokeQuestions,
     language,
   } = input;
 
@@ -292,14 +327,41 @@ function buildQuestions(input: QuestionBuildInput): LessonQuestion[] {
     );
     addUnique({
       prompt: "Listen to the phrase. What does it mean?",
+      promptKey: "lesson.q.listenMeaning",
       audioText: example,
       options,
       correct,
       explanation: `“${first.term}” means “${first.translation}.”`,
+      explanationKey: "lesson.q.explainMeans",
+      explanationParams: { term: first.term, translation: first.translation },
     });
   }
 
-  // 2-4. Vocabulary, translation and sentence completion
+  // 2. Prioritise authored bespoke exercises (used heavily in B2–C2 courses)
+  for (let index = 0; index < bespokeQuestions.length && questions.length < count - 1; index++) {
+    const [prompt, options, correct, explanation, exerciseType] = bespokeQuestions[index];
+    addUnique({
+      prompt,
+      options: [...options],
+      correct,
+      explanation,
+      ...(exerciseType ? { exerciseType } : {}),
+    });
+  }
+
+  // 3. Authored grammar / usage checks
+  for (let index = 0; index < grammarChecks.length && questions.length < count - 1; index++) {
+    const [prompt, options, correct, explanation, exerciseType] = grammarChecks[index];
+    addUnique({
+      prompt,
+      options: [...options],
+      correct,
+      explanation,
+      ...(exerciseType ? { exerciseType } : {}),
+    });
+  }
+
+  // 4. Vocabulary, translation and sentence completion
   for (let index = 0; index < vocabulary.length && questions.length < count; index++) {
     const item = vocabulary[index];
     const rotation = nextQuestionNumber();
@@ -311,10 +373,16 @@ function buildQuestions(input: QuestionBuildInput): LessonQuestion[] {
     );
     addUnique({
       prompt: `What does “${item.term}” mean?`,
+      promptKey: "lesson.q.whatMeans",
+      promptParams: { term: item.term },
       options: meaningOptions.options,
       correct: meaningOptions.correct,
       explanation: `“${item.term}” means “${item.translation}.”`,
+      explanationKey: "lesson.q.explainMeans",
+      explanationParams: { term: item.term, translation: item.translation },
     });
+
+    if (questions.length >= count) break;
 
     const termOptions = withCorrect(
       item.term,
@@ -323,16 +391,25 @@ function buildQuestions(input: QuestionBuildInput): LessonQuestion[] {
     );
     addUnique({
       prompt: `How do you say “${item.translation}” in ${language}?`,
+      promptKey: "lesson.q.howToSay",
+      promptParams: { translation: item.translation, language },
       options: termOptions.options,
       correct: termOptions.correct,
       explanation: `“${item.translation}” is “${item.term}” in ${language}.`,
+      explanationKey: "lesson.q.explainHowToSay",
+      explanationParams: { translation: item.translation, term: item.term, language },
     });
 
-    const gapPrompt = example.toLocaleLowerCase().includes(item.term.toLocaleLowerCase())
-      ? `Complete the sentence: “${example.replace(
-          new RegExp(escapeRegExp(item.term), "i"),
-          "______",
-        )}”`
+    if (questions.length >= count) break;
+
+    const hasTerm = example
+      .toLocaleLowerCase()
+      .includes(item.term.toLocaleLowerCase());
+    const maskedSentence = hasTerm
+      ? example.replace(new RegExp(escapeRegExp(item.term), "i"), "______")
+      : "";
+    const gapPrompt = hasTerm
+      ? `Complete the sentence: “${maskedSentence}”`
       : `Which expression belongs to “${example}”?`;
     const gapOptions = withCorrect(
       item.term,
@@ -341,30 +418,38 @@ function buildQuestions(input: QuestionBuildInput): LessonQuestion[] {
     );
     addUnique({
       prompt: gapPrompt,
+      promptKey: hasTerm ? "lesson.q.completeSentence" : "lesson.q.whichBelongs",
+      promptParams: hasTerm ? { sentence: maskedSentence } : { example },
       options: gapOptions.options,
       correct: gapOptions.correct,
       explanation: `“${example}” means “${exampleTranslation}” and uses “${item.term}.”`,
+      explanationKey: "lesson.q.explainComplete",
+      explanationParams: {
+        example,
+        translation: exampleTranslation,
+        term: item.term,
+      },
     });
   }
 
-  // 5. Authored grammar / usage check
-  for (let index = 0; index < grammarChecks.length && questions.length < count; index++) {
-    const [prompt, options, correct, explanation] = grammarChecks[index];
-    addUnique({ prompt, options: [...options], correct, explanation });
+  // 5. Reading comprehension
+  if (questions.length < count) {
+    const readingOptions = withCorrect(
+      exampleTranslation,
+      pickDistractors(translations, exampleTranslation, nextQuestionNumber()),
+      nextQuestionNumber(),
+    );
+    addUnique({
+      prompt: `Read carefully: “${example}” — what does it mean?`,
+      promptKey: "lesson.q.readCarefully",
+      promptParams: { example },
+      options: readingOptions.options,
+      correct: readingOptions.correct,
+      explanation: `“${example}” translates as “${exampleTranslation}.”`,
+      explanationKey: "lesson.q.explainRead",
+      explanationParams: { example, translation: exampleTranslation },
+    });
   }
-
-  // 6. Reading comprehension
-  const readingOptions = withCorrect(
-    exampleTranslation,
-    pickDistractors(translations, exampleTranslation, nextQuestionNumber()),
-    nextQuestionNumber(),
-  );
-  addUnique({
-    prompt: `Read carefully: “${example}” — what does it mean?`,
-    options: readingOptions.options,
-    correct: readingOptions.correct,
-    explanation: `“${example}” translates as “${exampleTranslation}.”`,
-  });
 
   // Fill remaining review slots with cycling vocabulary checks.
   let cycle = 0;
@@ -378,9 +463,13 @@ function buildQuestions(input: QuestionBuildInput): LessonQuestion[] {
     );
     addUnique({
       prompt: `Review: what does “${item.term}” mean?`,
+      promptKey: "lesson.q.reviewWhatMeans",
+      promptParams: { term: item.term },
       options: options.options,
       correct: options.correct,
       explanation: `“${item.term}” means “${item.translation}.”`,
+      explanationKey: "lesson.q.explainMeans",
+      explanationParams: { term: item.term, translation: item.translation },
     });
     cycle += 1;
     if (cycle > vocabulary.length * 3) break;

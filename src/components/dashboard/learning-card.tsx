@@ -7,6 +7,10 @@ import { motion, useReducedMotion } from "framer-motion";
 import { useLocale } from "@/providers/locale-provider";
 import { useLearningProgress } from "@/features/progress/hooks/use-learning-progress";
 import { getCourseProgress } from "@/features/progress/lib/progress-metrics";
+import {
+  localizeCourseTitle,
+  localizeLanguageName,
+} from "@/features/learning/lib/localize-content";
 import type { CourseCurriculum } from "@/features/learning/types/course";
 
 export function LearningCard({ course }: { course: CourseCurriculum }) {
@@ -71,11 +75,11 @@ export function LearningCard({ course }: { course: CourseCurriculum }) {
           <div className="max-w-lg">
             <div className="mb-3 flex items-center gap-2 text-sm text-emerald-200">
               <BookOpen size={16} />
-              {course.language} · {course.level}
+              {localizeLanguageName(t, course.language)} · {course.level}
             </div>
 
             <h2 className="text-2xl font-bold tracking-tight sm:text-3xl">
-              {course.title}
+              {localizeCourseTitle(t, course)}
             </h2>
 
             <p className="mt-3 max-w-md text-sm leading-6 text-emerald-100/80">

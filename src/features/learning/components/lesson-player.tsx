@@ -10,6 +10,7 @@ import {
   Check,
   CheckCircle2,
   Eye,
+  FileText,
   Lightbulb,
   Mic,
   RotateCcw,
@@ -31,8 +32,13 @@ import { useShuffledQuestions } from "../hooks/use-shuffled-questions";
 import { useLocale } from "@/providers/locale-provider";
 import { useSoundEffects } from "@/providers/sound-provider";
 import type { AppLocale } from "@/lib/i18n/locales";
+import type { MessageKey } from "@/lib/i18n/dictionary";
 import type { LessonContent } from "@/features/learning/types/lesson-content";
 import type { VocabularyItem } from "@/features/vocabulary/types/vocabulary";
+import {
+  localizeLanguageName,
+  resolveLocalizedText,
+} from "@/features/learning/lib/localize-content";
 
 type Stage = "learn" | "understand" | "practice" | "speak" | "complete";
 
@@ -118,6 +124,12 @@ export function LessonPlayer({ lesson, languageName }: LessonPlayerProps) {
   const [checked, setChecked] = useState(false);
   const [answers, setAnswers] = useState<boolean[]>([]);
   const [showSpeakingAnswer, setShowSpeakingAnswer] = useState(false);
+  const [showSourceTranslation, setShowSourceTranslation] = useState(false);
+  const [practiceSourceToggle, setPracticeSourceToggle] = useState<{
+    questionIndex: number;
+    open: boolean;
+  } | null>(null);
+  const localizedLanguageName = localizeLanguageName(t, languageName);
 
   const { completeLesson } = useLearningProgress();
   const languageCode = lesson.vocabulary[0]?.languageCode ?? "de-DE";
@@ -149,6 +161,10 @@ export function LessonPlayer({ lesson, languageName }: LessonPlayerProps) {
   const currentEntry = shuffledQuestions[questionIndex];
   const currentQuestion = currentEntry?.question;
   const listeningText = currentQuestion?.audioText;
+  const showPracticeSource =
+    practiceSourceToggle && practiceSourceToggle.questionIndex === questionIndex
+      ? practiceSourceToggle.open
+      : currentQuestion?.exerciseType === "comprehension";
   const transcriptMatchesSpeakingAnswer = speakingExercise.expectedAnswers.some(
     (answer) =>
       normalizeSpeech(transcript, languageCode) ===
@@ -157,12 +173,37 @@ export function LessonPlayer({ lesson, languageName }: LessonPlayerProps) {
   const speakingCorrect =
     hasResult && Boolean(transcript) && transcriptMatchesSpeakingAnswer;
 
-  const localizedSpeakingPrompt = speakingExercise.promptKey
-    ? t(speakingExercise.promptKey, speakingExercise.promptParams)
-    : speakingExercise.prompt;
+  const localizedSpeakingPrompt = resolveLocalizedText(
+    t,
+    speakingExercise.prompt,
+    speakingExercise.promptKey,
+    speakingExercise.promptParams,
+  );
   const localizedSpeakingInstruction = t("lesson.speakingInstruction", {
-    language: languageName,
+    language: localizedLanguageName,
   });
+  const localizedQuestionPrompt = currentQuestion
+    ? resolveLocalizedText(
+        t,
+        currentQuestion.prompt,
+        currentQuestion.promptKey,
+        currentQuestion.promptParams,
+      )
+    : "";
+  const localizedQuestionExplanation = currentQuestion
+    ? resolveLocalizedText(
+        t,
+        currentQuestion.explanation,
+        currentQuestion.explanationKey,
+        currentQuestion.explanationParams,
+      )
+    : "";
+  const localizedCompletionMessage = resolveLocalizedText(
+    t,
+    lesson.completionMessage,
+    lesson.completionMessageKey,
+    lesson.completionMessageParams,
+  );
 
   const isCorrect = selectedAnswer === currentQuestion?.correct;
 
@@ -261,6 +302,8 @@ export function LessonPlayer({ lesson, languageName }: LessonPlayerProps) {
     setStage("learn");
     setVocabularyIndex(0);
     setShowSpeakingAnswer(false);
+    setShowSourceTranslation(false);
+    setPracticeSourceToggle(null);
     restartPractice();
   }
 
@@ -395,7 +438,7 @@ export function LessonPlayer({ lesson, languageName }: LessonPlayerProps) {
 
               <div className="rounded-2xl bg-background p-6 text-center sm:p-10">
                 <p className="text-xs font-semibold uppercase tracking-wider text-muted">
-                  {t("lesson.expression", { language: languageName })}
+                  {t("lesson.expression", { language: localizedLanguageName })}
                 </p>
 
                 <h3 className="mt-5 text-3xl font-extrabold tracking-tight sm:text-4xl">
@@ -412,10 +455,10 @@ export function LessonPlayer({ lesson, languageName }: LessonPlayerProps) {
                   title={
                     isSupported
                       ? t("lesson.listenInLanguage", {
-                          language: languageName,
+                          language: localizedLanguageName,
                         })
                       : t("lesson.audioUnsupported", {
-                          language: languageName,
+                          language: localizedLanguageName,
                         })
                   }
                   className="mx-auto mt-4 flex h-10 w-10 items-center justify-center rounded-full bg-primary/10 text-primary transition hover:bg-primary/20 disabled:cursor-not-allowed disabled:opacity-40"
@@ -523,14 +566,31 @@ export function LessonPlayer({ lesson, languageName }: LessonPlayerProps) {
                     className="rounded-xl border border-border p-4"
                   >
                     <div className="flex flex-wrap items-center justify-between gap-2">
-                      <h3 className="font-bold">{explanation.title}</h3>
+                      <h3 className="font-bold">
+                        {resolveLocalizedText(
+                          t,
+                          explanation.title,
+                          explanation.titleKey,
+                          explanation.titleParams,
+                        )}
+                      </h3>
                       <span className="rounded-full bg-background px-3 py-1 text-[10px] font-semibold text-muted">
-                        {explanation.subtitle}
+                        {resolveLocalizedText(
+                          t,
+                          explanation.subtitle,
+                          explanation.subtitleKey,
+                          explanation.subtitleParams,
+                        )}
                       </span>
                     </div>
 
                     <p className="mt-2 text-sm leading-6 text-muted">
-                      {explanation.description}
+                      {resolveLocalizedText(
+                        t,
+                        explanation.description,
+                        explanation.descriptionKey,
+                        explanation.descriptionParams,
+                      )}
                     </p>
 
                     <p className="mt-3 rounded-lg bg-background px-3 py-2 text-sm font-medium">
@@ -539,6 +599,74 @@ export function LessonPlayer({ lesson, languageName }: LessonPlayerProps) {
                   </div>
                 ))}
               </div>
+
+              {lesson.authenticMaterial && (
+                <div className="mt-7 rounded-2xl border border-primary/20 bg-primary/[0.04] p-5">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div className="flex items-center gap-2 text-xs font-bold tracking-wider text-primary">
+                      <FileText size={15} />
+                      <span>{t("lesson.authentic.tag")}</span>
+                    </div>
+                    <span className="rounded-full bg-surface px-3 py-1 text-[10px] font-semibold text-muted">
+                      {t(
+                        `lesson.authentic.kind.${lesson.authenticMaterial.kind}` as MessageKey,
+                      )}{" "}
+                      · {lesson.authenticMaterial.sourceLabel}
+                    </span>
+                  </div>
+
+                  <h3 className="mt-3 text-base font-bold">
+                    {lesson.authenticMaterial.title}
+                  </h3>
+
+                  <p className="mt-2 whitespace-pre-line text-sm leading-7">
+                    {lesson.authenticMaterial.body}
+                  </p>
+
+                  <div className="mt-4 flex flex-wrap items-center gap-3">
+                    <button
+                      type="button"
+                      disabled={!isSupported}
+                      onClick={() => speak(lesson.authenticMaterial!.body)}
+                      className="inline-flex items-center gap-2 rounded-xl border border-primary/25 bg-surface px-3.5 py-2 text-xs font-bold text-primary transition hover:bg-primary/10 disabled:opacity-40"
+                    >
+                      <Volume2
+                        size={15}
+                        className={isSpeaking ? "animate-pulse" : ""}
+                      />
+                      {t("lesson.authentic.listen")}
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setShowSourceTranslation((visible) => !visible)
+                      }
+                      className="inline-flex items-center gap-1.5 text-xs font-semibold text-primary hover:underline"
+                    >
+                      <Eye size={14} />
+                      {showSourceTranslation
+                        ? t("lesson.authentic.hideTranslation")
+                        : t("lesson.authentic.showTranslation")}
+                    </button>
+                  </div>
+
+                  {showSourceTranslation && (
+                    <p className="mt-3 rounded-xl bg-surface p-3 text-xs leading-6 text-muted">
+                      {lesson.authenticMaterial.translation}
+                    </p>
+                  )}
+
+                  {lesson.authenticMaterial.registerNote && (
+                    <div className="mt-3 rounded-xl border border-border bg-surface/80 p-3 text-xs leading-5 text-muted">
+                      <span className="font-bold text-foreground">
+                        {t("lesson.authentic.registerNote")}:{" "}
+                      </span>
+                      {lesson.authenticMaterial.registerNote}
+                    </div>
+                  )}
+                </div>
+              )}
 
               <div className="mt-7 rounded-2xl border border-amber-500/20 bg-amber-500/5 p-4">
                 <div className="flex items-center gap-2 text-sm font-bold">
@@ -586,12 +714,53 @@ export function LessonPlayer({ lesson, languageName }: LessonPlayerProps) {
             </div>
 
             <div className="mt-7">
-              <div className="mb-5 flex h-12 w-12 items-center justify-center rounded-2xl bg-primary/10 text-primary">
-                <Sparkles size={22} />
+              <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
+                <div className="flex items-center gap-3">
+                  <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-primary/10 text-primary">
+                    <Sparkles size={22} />
+                  </div>
+                  {currentQuestion.exerciseType && (
+                    <span className="rounded-full border border-primary/25 bg-primary/10 px-3 py-1 text-[11px] font-bold text-primary">
+                      {t(
+                        `lesson.exerciseType.${currentQuestion.exerciseType}` as MessageKey,
+                      )}
+                    </span>
+                  )}
+                </div>
+
+                {lesson.authenticMaterial && (
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setPracticeSourceToggle({
+                        questionIndex,
+                        open: !showPracticeSource,
+                      })
+                    }
+                    className="inline-flex items-center gap-1.5 rounded-xl border border-border px-3 py-2 text-xs font-semibold text-primary transition hover:bg-primary/5"
+                  >
+                    <FileText size={14} />
+                    {showPracticeSource
+                      ? t("lesson.authentic.hideSource")
+                      : t("lesson.authentic.viewSource")}
+                  </button>
+                )}
               </div>
 
+              {lesson.authenticMaterial && showPracticeSource && (
+                <div className="mb-5 rounded-xl border border-primary/20 bg-primary/[0.04] p-4 text-sm leading-6">
+                  <p className="text-[11px] font-bold text-primary">
+                    {lesson.authenticMaterial.title} ·{" "}
+                    {lesson.authenticMaterial.sourceLabel}
+                  </p>
+                  <p className="mt-1.5 whitespace-pre-line">
+                    {lesson.authenticMaterial.body}
+                  </p>
+                </div>
+              )}
+
               <h2 className="text-xl font-bold sm:text-2xl">
-                {currentQuestion.prompt}
+                {localizedQuestionPrompt}
               </h2>
 
               <p className="mt-2 text-sm text-muted">
@@ -611,12 +780,18 @@ export function LessonPlayer({ lesson, languageName }: LessonPlayerProps) {
                     onClick={() => speak(listeningText)}
                     aria-label={
                       isSpeaking
-                        ? t("lesson.replayAudio", { language: languageName })
-                        : t("lesson.listenToAudio", { language: languageName })
+                        ? t("lesson.replayAudio", {
+                            language: localizedLanguageName,
+                          })
+                        : t("lesson.listenToAudio", {
+                            language: localizedLanguageName,
+                          })
                     }
                     title={
                       isSupported
-                        ? t("lesson.playAudio", { language: languageName })
+                        ? t("lesson.playAudio", {
+                            language: localizedLanguageName,
+                          })
                         : t("lesson.audioUnavailable")
                     }
                     className="mt-3 flex items-center gap-2 rounded-xl bg-primary px-5 py-3 text-sm font-bold text-white transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40"
@@ -738,7 +913,7 @@ export function LessonPlayer({ lesson, languageName }: LessonPlayerProps) {
                   </div>
 
                   <p className="mt-2 text-sm leading-6 text-muted">
-                    {currentQuestion.explanation}
+                    {localizedQuestionExplanation}
                   </p>
                 </div>
               </motion.div>
@@ -791,7 +966,7 @@ export function LessonPlayer({ lesson, languageName }: LessonPlayerProps) {
             </span>
 
             <h2 className="mt-2 text-xl font-bold">
-              {t("lesson.yourTurn", { language: languageName })}
+              {t("lesson.yourTurn", { language: localizedLanguageName })}
             </h2>
             <p className="mt-2 text-sm leading-6 text-muted">
               {t("lesson.speakingIntro")}
@@ -847,7 +1022,9 @@ export function LessonPlayer({ lesson, languageName }: LessonPlayerProps) {
                 </button>
                 {isListening && (
                   <p className="mt-2 text-sm font-medium text-primary">
-                    {t("lesson.listeningSpeak", { language: languageName })}
+                    {t("lesson.listeningSpeak", {
+                      language: localizedLanguageName,
+                    })}
                   </p>
                 )}
               </div>
@@ -897,7 +1074,7 @@ export function LessonPlayer({ lesson, languageName }: LessonPlayerProps) {
                 <div className="mt-2 rounded-xl border border-border p-4">
                   <p className="text-xs font-semibold uppercase tracking-wider text-muted">
                     {t("lesson.speakingExpectedAnswers", {
-                      language: languageName,
+                      language: localizedLanguageName,
                     })}
                   </p>
                   <ul className="mt-2 space-y-2 text-lg font-bold">
@@ -962,7 +1139,7 @@ export function LessonPlayer({ lesson, languageName }: LessonPlayerProps) {
               </motion.h2>
 
               <p className="mx-auto mt-3 max-w-md text-sm leading-6 text-muted">
-                {lesson.completionMessage}
+                {localizedCompletionMessage}
               </p>
 
               <div className="mx-auto mt-8 grid max-w-lg grid-cols-1 gap-3 sm:grid-cols-3">

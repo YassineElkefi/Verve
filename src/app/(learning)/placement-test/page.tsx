@@ -29,6 +29,7 @@ import {
 } from "@/features/learning/data/placement-test";
 import { requestJson } from "@/lib/api-client";
 import { useShuffledQuestions } from "@/features/learning/hooks/use-shuffled-questions";
+import { resolveLocalizedText } from "@/features/learning/lib/localize-content";
 import { useSoundEffects } from "@/providers/sound-provider";
 import type { UserPreferences } from "@/features/settings/types/preferences";
 
@@ -312,7 +313,14 @@ function PlacementTestSession({
               />
             </div>
 
-            <h2 className="mt-8 text-lg font-bold">{question.prompt}</h2>
+            <h2 className="mt-8 text-lg font-bold">
+              {resolveLocalizedText(
+                t,
+                question.prompt,
+                question.promptKey,
+                question.promptParams,
+              )}
+            </h2>
             {question.context && (
               <p className="mt-3 rounded-xl bg-background px-4 py-3 text-sm font-medium text-muted">
                 {question.context}

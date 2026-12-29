@@ -23,6 +23,17 @@ export interface ConversationScenario {
   turns: ConversationTurn[];
 }
 
+const NAME_PLACEHOLDER = "{name}";
+const NAME_TOKEN = "vervenameplaceholder";
+
+export function formatConversationExample(
+  example: string,
+  displayName?: string,
+): string {
+  const safeName = displayName?.trim() || "Alex";
+  return example.replaceAll(NAME_PLACEHOLDER, safeName);
+}
+
 export function isAcceptedConversationAnswer(
   response: string,
   acceptedAnswers: string[],
@@ -39,12 +50,28 @@ export function isAcceptedConversationAnswer(
       .trim()
       .replace(/\s+/g, " ");
   };
-  const normalizedResponse = normalize(response);
+  const escapeRegExp = (value: string) =>
+    value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
-  return Boolean(
-    normalizedResponse &&
-      acceptedAnswers.some((answer) => normalize(answer) === normalizedResponse),
-  );
+  const normalizedResponse = normalize(response);
+  if (!normalizedResponse) return false;
+
+  return acceptedAnswers.some((answer) => {
+    if (!answer.includes(NAME_PLACEHOLDER)) {
+      return normalize(answer) === normalizedResponse;
+    }
+    const normalizedTemplate = normalize(
+      answer.replaceAll(NAME_PLACEHOLDER, ` ${NAME_TOKEN} `),
+    );
+    const pattern = new RegExp(
+      `^${escapeRegExp(normalizedTemplate).replaceAll(
+        NAME_TOKEN,
+        "[\\p{L}]+(?:\\s+[\\p{L}]+){0,2}",
+      )}$`,
+      "u",
+    );
+    return pattern.test(normalizedResponse);
+  });
 }
 
 const handcraftedConversationScenarios: ConversationScenario[] = [
@@ -219,8 +246,8 @@ const handcraftedConversationScenarios: ConversationScenario[] = [
       {
         prompt: "Hola, ¿cómo te llamas?",
         hint: "Say your name using a simple sentence.",
-        acceptedAnswers: ["Me llamo Ana.", "Soy Ana.", "Mi nombre es Ana."],
-        examples: ["Me llamo Ana.", "Soy Ana."],
+        acceptedAnswers: ["Me llamo {name}.", "Soy {name}.", "Mi nombre es {name}."],
+        examples: ["Me llamo {name}.", "Soy {name}."],
       },
       {
         prompt: "¿De dónde eres?",
@@ -313,8 +340,8 @@ const handcraftedConversationScenarios: ConversationScenario[] = [
       {
         prompt: "Bonjour, comment vous appelez-vous ?",
         hint: "Say your name using a simple sentence.",
-        acceptedAnswers: ["Je m'appelle Anna.", "Mon nom est Anna."],
-        examples: ["Je m'appelle Anna.", "Mon nom est Anna."],
+        acceptedAnswers: ["Je m'appelle {name}.", "Mon nom est {name}."],
+        examples: ["Je m'appelle {name}.", "Mon nom est {name}."],
       },
       {
         prompt: "Vous venez d'où ?",
@@ -407,8 +434,8 @@ const handcraftedConversationScenarios: ConversationScenario[] = [
       {
         prompt: "Hi, what's your name?",
         hint: "Say your name using a simple sentence.",
-        acceptedAnswers: ["My name is Anna.", "I'm Anna.", "I am Anna."],
-        examples: ["My name is Anna.", "I'm Anna."],
+        acceptedAnswers: ["My name is {name}.", "I'm {name}.", "I am {name}."],
+        examples: ["My name is {name}.", "I'm {name}."],
       },
       {
         prompt: "Where are you from?",
@@ -501,8 +528,8 @@ const handcraftedConversationScenarios: ConversationScenario[] = [
       {
         prompt: "Здравствуйте! Как вас зовут?",
         hint: "Say your name using a simple sentence.",
-        acceptedAnswers: ["Меня зовут Анна.", "Я Анна."],
-        examples: ["Меня зовут Анна.", "Я Анна."],
+        acceptedAnswers: ["Меня зовут {name}.", "Я {name}."],
+        examples: ["Меня зовут {name}.", "Я {name}."],
       },
       {
         prompt: "Откуда вы?",

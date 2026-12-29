@@ -7,6 +7,7 @@ import {
 } from "../../learning/data/countries.ts";
 import type { CefrLevel } from "@/features/learning/types/course";
 import { DEFAULT_LOCALE, isAppLocale } from "../../../lib/i18n/locales.ts";
+import { DEFAULT_AVATAR_ID, isAvatarId } from "./avatars.ts";
 import type {
   LearningFocus,
   PlacedLevels,
@@ -17,6 +18,7 @@ export const DEFAULT_ACTIVE_COURSE_ID = "german-a1";
 
 export const DEFAULT_PREFERENCES: UserPreferences = {
   displayName: "Learner",
+  avatarId: DEFAULT_AVATAR_ID,
   weeklyLessonGoal: 5,
   learningFocus: "balanced",
   activeCourseId: DEFAULT_ACTIVE_COURSE_ID,
@@ -86,6 +88,9 @@ export function normalizePreferences(value: unknown): UserPreferences {
 
   return {
     displayName,
+    avatarId: isAvatarId(candidate.avatarId)
+      ? candidate.avatarId
+      : DEFAULT_PREFERENCES.avatarId,
     weeklyLessonGoal,
     learningFocus,
     activeCourseId: resolvedActiveCourseId,

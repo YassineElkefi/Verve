@@ -1,4 +1,8 @@
 import type { CefrLevel, CourseCurriculum } from "@/features/learning/types/course";
+import type {
+  AuthenticMaterial,
+  LessonContent,
+} from "@/features/learning/types/lesson-content";
 import type { VocabularyCategory } from "@/features/vocabulary/types/vocabulary";
 import type { UnitBlueprint } from "../cefr-blueprints.ts";
 import type { CountryDefinition } from "../countries.ts";
@@ -20,6 +24,8 @@ export interface UnitContentSeed {
   phrases: PhraseSeed[];
   examples: ExampleSeed[];
   grammarChecks: GrammarQuestionSeed[];
+  authenticMaterials?: AuthenticMaterial[];
+  bespokeQuestions?: GrammarQuestionSeed[];
 }
 
 export type LevelContentSeed = [
@@ -34,7 +40,7 @@ export function buildLevelCourse(
   level: CefrLevel,
   blueprints: UnitBlueprint[],
   content: LevelContentSeed,
-): { curriculum: CourseCurriculum; lessonContent: Record<string, import("@/features/learning/types/lesson-content").LessonContent> } {
+): { curriculum: CourseCurriculum; lessonContent: Record<string, LessonContent> } {
   const seed: LanguageCourseSeed = {
     id: `${country.languageSlug}-${level.toLowerCase()}`,
     language: country.language,
@@ -57,6 +63,9 @@ export function buildLevelCourse(
       const phrases = unitContent.phrases;
       const examples = unitContent.examples;
       const grammar = unitContent.grammarChecks;
+      const materials = unitContent.authenticMaterials ?? [];
+      const bespoke = unitContent.bespokeQuestions ?? [];
+
       const lessonSeeds: LanguageLessonSeed[] = blueprint.lessons.map(
         ([title, description, focus], lessonIndex) => {
           const termSets = [
@@ -67,6 +76,23 @@ export function buildLevelCourse(
             phrases.slice(0, 4),
           ];
           const example = examples[lessonIndex % examples.length];
+          const material =
+            materials.length > 0
+              ? materials[lessonIndex % materials.length]
+              : undefined;
+          const lessonBespoke =
+            bespoke.length > 0
+              ? lessonIndex === 4
+                ? bespoke.slice(0, 5)
+                : [
+                    bespoke[lessonIndex % bespoke.length],
+                    bespoke[(lessonIndex + 1) % bespoke.length],
+                    ...(bespoke.length >= 3
+                      ? [bespoke[(lessonIndex + 2) % bespoke.length]]
+                      : []),
+                  ]
+              : undefined;
+
           return {
             title,
             description,
@@ -75,6 +101,8 @@ export function buildLevelCourse(
             example: example[0],
             exampleTranslation: example[1],
             speakingPrompt: `Practise ${focus.toLowerCase()}: “${example[0]}”`,
+            ...(material ? { authenticMaterial: material } : {}),
+            ...(lessonBespoke ? { bespokeQuestions: lessonBespoke } : {}),
           };
         },
       );
@@ -83,7 +111,7 @@ export function buildLevelCourse(
         description: blueprint.description,
         canDo: blueprint.canDo,
         lessons: lessonSeeds,
-        grammarChecks: [grammar[0], grammar[1]],
+        grammarChecks: grammar,
       };
     }),
   };

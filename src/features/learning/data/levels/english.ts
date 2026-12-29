@@ -21,7 +21,7 @@ export const englishLevelContent: Record<Exclude<CefrLevel, "A1">, LevelContentS
       ],
       grammarChecks: [
         ["Which sentence uses the frequency adverb correctly?", ["Always I get up at seven.", "I always get up at seven.", "I get always up at seven.", "I get up always at seven."], 1, "Frequency adverbs normally go before the main verb: I always get up."],
-        ["Choose the correct time preposition: „I get up ___ seven.“", ["on", "in", "at", "for"], 2, "Use „at“ with clock times: at seven."],
+        ["Choose the correct time preposition: “I get up ___ seven.”", ["on", "in", "at", "for"], 2, "Use “at” with clock times: at seven."],
       ],
     },
     {
@@ -41,8 +41,8 @@ export const englishLevelContent: Record<Exclude<CefrLevel, "A1">, LevelContentS
         ["Which platform does the train leave from?", "Where does the train depart from?"],
       ],
       grammarChecks: [
-        ["Complete: „The train ___ at eight o'clock.“", ["depart", "departs", "departing", "departed"], 1, "Third-person singular present: departs."],
-        ["How do you ask for a ticket politely?", ["Give me a ticket to York.", "A ticket to York, please.", "Where ticket York?", "I want ticket York."], 1, "„A ticket to ..., please“ is polite and standard."],
+        ["Complete: “The train ___ at eight o'clock.”", ["depart", "departs", "departing", "departed"], 1, "Third-person singular present: departs."],
+        ["How do you ask for a ticket politely?", ["Give me a ticket to York.", "A ticket to York, please.", "Where ticket York?", "I want ticket York."], 1, "“A ticket to ..., please” is polite and standard."],
       ],
     },
     {
@@ -62,8 +62,9 @@ export const englishLevelContent: Record<Exclude<CefrLevel, "A1">, LevelContentS
         ["The bill, please.", "Could I have the cheque now?"],
       ],
       grammarChecks: [
-        ["Polite order: „___ a coffee, please.“", ["I'd like", "I want to be", "I am wanting", "Give"], 0, "„I'd like ...“ is the standard polite order."],
-        ["Which question asks about size?", ["How much is this?", "Do you have this in a bigger size?", "What time is it?", "Where is the station?"], 1, "„in a bigger size“ asks for another size."],
+        ["Polite order: “___ a coffee, please.”", ["I'd like", "I want to be", "I am wanting", "Give"], 0, "“I'd like ...” is the standard polite order."],
+        ["Which question asks about size?", ["How much is this?", "Do you have this in a bigger size?", "What time is it?", "Where is the station?"], 1, "“in a bigger size” asks for another size."],
+        ["Choose the right quantifiers: “How ___ bread and how ___ apples do we need?”", ["many / much", "much / many", "few / little", "any / much"], 1, "Use “much” with uncountable nouns (bread) and “many” with countable plurals (apples)."],
       ],
     },
     {
@@ -83,8 +84,8 @@ export const englishLevelContent: Record<Exclude<CefrLevel, "A1">, LevelContentS
         ["Shall we meet on Saturday at five?", "Would 5 p.m. on Saturday suit you?"],
       ],
       grammarChecks: [
-        ["Choose the correct past simple.", ["Yesterday I visit my friend.", "Yesterday I visited my friend.", "Yesterday I visiting my friend.", "Yesterday I have visit my friend."], 1, "„yesterday“ signals a finished action: visited."],
-        ["Which sentence arranges a future meeting?", ["Shall we meet on Saturday?", "We met on Saturday.", "Meeting on Saturday yesterday.", "We have met on Saturday."], 0, "„Shall we ...?“ makes a suggestion about the future."],
+        ["Choose the correct past simple.", ["Yesterday I visit my friend.", "Yesterday I visited my friend.", "Yesterday I visiting my friend.", "Yesterday I have visit my friend."], 1, "“yesterday” signals a finished action: visited."],
+        ["Which sentence arranges a future meeting?", ["Shall we meet on Saturday?", "We met on Saturday.", "Meeting on Saturday yesterday.", "We have met on Saturday."], 0, "“Shall we ...?” makes a suggestion about the future."],
       ],
     },
   ],
@@ -107,7 +108,8 @@ export const englishLevelContent: Record<Exclude<CefrLevel, "A1">, LevelContentS
       ],
       grammarChecks: [
         ["Choose the correct present perfect.", ["I have already been to London once.", "I have already go to London once.", "I already went to London once yesterday.", "I am already been to London once."], 0, "Present perfect of be: have been."],
-        ["Complete: „It was ___ than I expected.“", ["interesting", "more interesting", "most interesting", "very interesting"], 1, "Comparative with „than“: more interesting."],
+        ["Complete: “It was ___ than I expected.”", ["interesting", "more interesting", "most interesting", "very interesting"], 1, "Comparative with “than”: more interesting."],
+        ["Complete with for or since: “I've lived in Bristol ___ 2021, ___ five years.”", ["for / since", "since / for", "from / during", "since / since"], 1, "Use “since” with a starting point (2021) and “for” with a duration (five years)."],
       ],
     },
     {
@@ -127,8 +129,9 @@ export const englishLevelContent: Record<Exclude<CefrLevel, "A1">, LevelContentS
         ["In my opinion, the effort is worthwhile.", "To my mind, the work repays the trouble."],
       ],
       grammarChecks: [
-        ["Complete: „This is the colleague ___ explained the project to me.“", ["who", "which", "whose", "where"], 0, "„who“ refers to a person as the subject."],
-        ["Which connector introduces a contrast?", ["therefore", "although", "furthermore", "so"], 1, "„although“ introduces a contrasting idea."],
+        ["Complete: “This is the colleague ___ explained the project to me.”", ["who", "which", "whose", "where"], 0, "“who” refers to a person as the subject."],
+        ["Which connector introduces a contrast?", ["therefore", "although", "furthermore", "so"], 1, "“although” introduces a contrasting idea."],
+        ["Complete: “___ the heavy rain, the match went ahead.”", ["Although", "Despite", "However", "Whereas"], 1, "“Despite” is followed by a noun phrase (“the heavy rain”), whereas “although” takes a full clause."],
       ],
     },
     {
@@ -148,8 +151,8 @@ export const englishLevelContent: Record<Exclude<CefrLevel, "A1">, LevelContentS
         ["The job interview is on Thursday.", "The selection meeting takes place on the fourth weekday."],
       ],
       grammarChecks: [
-        ["What does „apply for a position“ mean?", ["To resign", "To ask to be hired for a role", "To change departments", "To found a company"], 1, "„apply for“ means to request a job or place."],
-        ["Complete: „I ___ for the position last week.“", ["applied", "apply", "am applying", "have apply"], 0, "„last week“ requires past simple: applied."],
+        ["What does “apply for a position” mean?", ["To resign", "To ask to be hired for a role", "To change departments", "To found a company"], 1, "“apply for” means to request a job or place."],
+        ["Complete: “I ___ for the position last week.”", ["applied", "apply", "am applying", "have apply"], 0, "“last week” requires past simple: applied."],
       ],
     },
     {
@@ -169,8 +172,8 @@ export const englishLevelContent: Record<Exclude<CefrLevel, "A1">, LevelContentS
         ["Could you please pass on the message?", "Would you mind relaying what I said?"],
       ],
       grammarChecks: [
-        ["Which sentence gives polite advice?", ["You must go to the doctor now.", "If I were you, I'd see a doctor.", "Go to the doctor!", "To the doctor you should go."], 1, "„If I were you, I'd ...“ is a polite way to advise."],
-        ["Complete: „I'd like to invite you ___ dinner.“", ["for", "to", "with", "at"], 1, "„invite someone to“ an event: invite you to dinner."],
+        ["Which sentence gives polite advice?", ["You must go to the doctor now.", "If I were you, I'd see a doctor.", "Go to the doctor!", "To the doctor you should go."], 1, "“If I were you, I'd ...” is a polite way to advise."],
+        ["Complete: “I'd like to invite you ___ dinner.”", ["for", "to", "with", "at"], 1, "“invite someone to” an event: invite you to dinner."],
       ],
     },
   ],
@@ -192,8 +195,8 @@ export const englishLevelContent: Record<Exclude<CefrLevel, "A1">, LevelContentS
         ["Whereas some agreed, others raised concerns.", "While a few gave support, the rest voiced worries."],
       ],
       grammarChecks: [
-        ["Which connector means “nevertheless”?", ["therefore", "nevertheless", "as soon as", "whereas"], 1, "„nevertheless“ signals a contrast with what came before."],
-        ["What happened? „The measure was not abolished, but revised.“", ["It was abolished.", "It was revised.", "It was ignored.", "It was left unchanged."], 1, "„not ... but ...“ contrasts abolished with revised."],
+        ["Which connector means “nevertheless”?", ["therefore", "nevertheless", "as soon as", "whereas"], 1, "“nevertheless” signals a contrast with what came before."],
+        ["What happened? “The measure was not abolished, but revised.”", ["It was abolished.", "It was revised.", "It was ignored.", "It was left unchanged."], 1, "“not ... but ...” contrasts abolished with revised."],
       ],
     },
     {
@@ -213,8 +216,8 @@ export const englishLevelContent: Record<Exclude<CefrLevel, "A1">, LevelContentS
         ["The new measures were scrutinised by the public.", "Citizens examined the changes carefully."],
       ],
       grammarChecks: [
-        ["Complete: „The decision ___ by the committee.“", ["was made", "made", "has make", "is make"], 0, "Past simple passive: was made."],
-        ["Which phrase means “to have an effect on”?", ["apply for", "have an effect on", "look forward to", "give up"], 1, "„have an effect on“ means to affect."],
+        ["Complete: “The decision ___ by the committee.”", ["was made", "made", "has make", "is make"], 0, "Past simple passive: was made."],
+        ["Which phrase means “to have an effect on”?", ["apply for", "have an effect on", "look forward to", "give up"], 1, "“have an effect on” means to affect."],
       ],
     },
     {
@@ -234,8 +237,8 @@ export const englishLevelContent: Record<Exclude<CefrLevel, "A1">, LevelContentS
         ["We reached an agreement on responsibilities.", "We settled who is accountable for each task."],
       ],
       grammarChecks: [
-        ["Which response supports a proposal while acknowledging a concern?", ["I don't care.", "The proposal is sensible provided the costs stay transparent.", "I have no time.", "Maybe tomorrow."], 1, "„provided“ introduces a constructive condition."],
-        ["Complete: „The report ___ be submitted by Friday.“", ["must", "has", "is", "will have"], 0, "„must be submitted“ expresses obligation in the passive."],
+        ["Which response supports a proposal while acknowledging a concern?", ["I don't care.", "The proposal is sensible provided the costs stay transparent.", "I have no time.", "Maybe tomorrow."], 1, "“provided” introduces a constructive condition."],
+        ["Complete: “The report ___ be submitted by Friday.”", ["must", "has", "is", "will have"], 0, "“must be submitted” expresses obligation in the passive."],
       ],
     },
     {
@@ -255,8 +258,8 @@ export const englishLevelContent: Record<Exclude<CefrLevel, "A1">, LevelContentS
         ["If we had more time, we could examine both options.", "With extra hours available, we would assess each alternative."],
       ],
       grammarChecks: [
-        ["Complete: „I'd like to know whether you ___ help me.“", ["could", "can", "will could", "to could"], 0, "„could“ is polite in indirect questions."],
-        ["Which is an unreal conditional?", ["If it rains, we stay in.", "If we had more time, we would come.", "When I arrived, it was dark.", "Because it rained, we stayed in."], 1, "„had ... would come“ is a second conditional."],
+        ["Complete: “I'd like to know whether you ___ help me.”", ["could", "can", "will could", "to could"], 0, "“could” is polite in indirect questions."],
+        ["Which is an unreal conditional?", ["If it rains, we stay in.", "If we had more time, we would come.", "When I arrived, it was dark.", "Because it rained, we stayed in."], 1, "“had ... would come” is a second conditional."],
       ],
     },
   ],
@@ -278,8 +281,8 @@ export const englishLevelContent: Record<Exclude<CefrLevel, "A1">, LevelContentS
         ["The wording allows for greater precision.", "The phrasing makes the statement more exact."],
       ],
       grammarChecks: [
-        ["Which expression means “notwithstanding the objections”?", ["notwithstanding the objections", "because of the objections", "instead of the objections", "in the absence of objections"], 0, "„notwithstanding“ means despite or in spite of."],
-        ["Which opening fits a formal written objection?", ["Hey, this is unacceptable!", "I hereby wish to lodge an objection.", "Well, I'm against it.", "This is terrible."], 1, "„I hereby ...“ is formal written register."],
+        ["Which expression means “notwithstanding the objections”?", ["notwithstanding the objections", "because of the objections", "instead of the objections", "in the absence of objections"], 0, "“notwithstanding” means despite or in spite of."],
+        ["Which opening fits a formal written objection?", ["Hey, this is unacceptable!", "I hereby wish to lodge an objection.", "Well, I'm against it.", "This is terrible."], 1, "“I hereby ...” is formal written register."],
       ],
     },
     {
@@ -299,7 +302,7 @@ export const englishLevelContent: Record<Exclude<CefrLevel, "A1">, LevelContentS
         ["The author acknowledges the opposing position without adopting it.", "The writer recognises the rival view but does not endorse it."],
       ],
       grammarChecks: [
-        ["„The study suggests that ...“ means:", ["The study proves definitively.", "The study indicates but does not prove.", "The study denies.", "The study commissions."], 1, "In academic writing, „suggest“ signals cautious implication."],
+        ["“The study suggests that ...” means:", ["The study proves definitively.", "The study indicates but does not prove.", "The study denies.", "The study commissions."], 1, "In academic writing, “suggest” signals cautious implication."],
         ["Choose the correct reported speech.", ["She stated that the results were still provisional.", "She stated that the results be still provisional.", "She stated that the results are being still provisional.", "She stated that the results had be still provisional."], 0, "Backshifting keeps the indicative in reported assertions: were."],
       ],
     },
@@ -320,8 +323,8 @@ export const englishLevelContent: Record<Exclude<CefrLevel, "A1">, LevelContentS
         ["The lawfulness of the procedure was examined.", "Officials checked whether the process complied with the law."],
       ],
       grammarChecks: [
-        ["Which modal expresses a binding rule?", ["Could", "Might", "Must", "Would"], 2, "„must“ states a binding obligation."],
-        ["„For lack of reasoning“ means:", ["Because of the reasoning", "For want of justification", "Despite the reasoning", "With regard to reasoning"], 1, "„for lack of“ means because something is missing."],
+        ["Which modal expresses a binding rule?", ["Could", "Might", "Must", "Would"], 2, "“must” states a binding obligation."],
+        ["“For lack of reasoning” means:", ["Because of the reasoning", "For want of justification", "Despite the reasoning", "With regard to reasoning"], 1, "“for lack of” means because something is missing."],
       ],
     },
     {
@@ -341,8 +344,8 @@ export const englishLevelContent: Record<Exclude<CefrLevel, "A1">, LevelContentS
         ["The decision applies subject to final review.", "The ruling stands only if a last check confirms it."],
       ],
       grammarChecks: [
-        ["Which phrase politely concedes a point?", ["That is false.", "I concede that ...", "That doesn't interest me.", "I insist that ..."], 1, "„I concede that ...“ acknowledges a point in measured register."],
-        ["„Subject to final review“ means:", ["In addition to final review", "Conditional on final review", "Instead of final review", "Regardless of final review"], 1, "„subject to“ introduces a condition or reservation."],
+        ["Which phrase politely concedes a point?", ["That is false.", "I concede that ...", "That doesn't interest me.", "I insist that ..."], 1, "“I concede that ...” acknowledges a point in measured register."],
+        ["“Subject to final review” means:", ["In addition to final review", "Conditional on final review", "Instead of final review", "Regardless of final review"], 1, "“subject to” introduces a condition or reservation."],
       ],
     },
   ],
@@ -364,8 +367,8 @@ export const englishLevelContent: Record<Exclude<CefrLevel, "A1">, LevelContentS
         ["The undertone of her reply was hard to miss.", "The hidden implication in her answer was obvious."],
       ],
       grammarChecks: [
-        ["Which expression describes a grossly inadequate remedy?", ["a drop in the ocean", "to jump in at the deep end", "to hit the nail on the head", "out of the woods"], 0, "„a drop in the ocean“ means a tiny contribution to a huge problem."],
-        ["What does „hit the nail on the head“ mean?", ["To miss the point", "To identify the essential point precisely", "To change the subject", "To postpone a decision"], 1, "It means to get to the heart of the matter."],
+        ["Which expression describes a grossly inadequate remedy?", ["a drop in the ocean", "to jump in at the deep end", "to hit the nail on the head", "out of the woods"], 0, "“a drop in the ocean” means a tiny contribution to a huge problem."],
+        ["What does “hit the nail on the head” mean?", ["To miss the point", "To identify the essential point precisely", "To change the subject", "To postpone a decision"], 1, "It means to get to the heart of the matter."],
       ],
     },
     {
@@ -385,7 +388,7 @@ export const englishLevelContent: Record<Exclude<CefrLevel, "A1">, LevelContentS
         ["The problem statement already emerges in the first paragraph.", "The central question becomes visible right at the opening."],
       ],
       grammarChecks: [
-        ["„The far-reaching significance of a decision“ refers to:", ["Its immediate cost", "Its lasting and wide impact", "Its exact wording", "Its popularity"], 1, "„far-reaching“ denotes wide and lasting consequences."],
+        ["“The far-reaching significance of a decision” refers to:", ["Its immediate cost", "Its lasting and wide impact", "Its exact wording", "Its popularity"], 1, "“far-reaching” denotes wide and lasting consequences."],
         ["Which sentence uses inversion correctly after an initial adverbial?", ["Only then did we understand the scale.", "Only then we understood the scale.", "Only then understanding we the scale.", "Only then we did understand the scale."], 0, "Negative/restrictive initial adverbials trigger auxiliary inversion: did we understand."],
       ],
     },
@@ -407,7 +410,7 @@ export const englishLevelContent: Record<Exclude<CefrLevel, "A1">, LevelContentS
       ],
       grammarChecks: [
         ["Which sentence uses the most precise formal register?", ["The whole thing went completely wrong.", "The venture foundered on a series of structural obstacles.", "It was quite difficult.", "It didn't go very well."], 1, "Nominal style and precise lexis suit high-register discourse."],
-        ["„A settlement presupposes ...“ means:", ["It rules out ...", "It requires as a prior condition ...", "It replaces ...", "It postpones ..."], 1, "„presuppose“ means to require as a precondition."],
+        ["“A settlement presupposes ...” means:", ["It rules out ...", "It requires as a prior condition ...", "It replaces ...", "It postpones ..."], 1, "“presuppose” means to require as a precondition."],
       ],
     },
     {
@@ -427,8 +430,8 @@ export const englishLevelContent: Record<Exclude<CefrLevel, "A1">, LevelContentS
         ["The focus is on the even-handedness of the account.", "Attention centres on the fairness and balance of the description."],
       ],
       grammarChecks: [
-        ["Which sentence contains a concessive clause with correct word order?", ["Although the data were incomplete, a clear pattern emerged.", "Although were the data incomplete, a clear pattern emerged.", "Although the data incomplete were, a clear pattern emerged.", "Although the data were incomplete, emerged a clear pattern did."], 0, "„although“ takes normal subject–verb order in the subordinate clause."],
-        ["„Appropriacy“ means:", ["Ambiguity", "Suitability to context", "Delay", "Opposition"], 1, "„appropriacy“ denotes fit with register, audience and situation."],
+        ["Which sentence contains a concessive clause with correct word order?", ["Although the data were incomplete, a clear pattern emerged.", "Although were the data incomplete, a clear pattern emerged.", "Although the data incomplete were, a clear pattern emerged.", "Although the data were incomplete, emerged a clear pattern did."], 0, "“although” takes normal subject–verb order in the subordinate clause."],
+        ["“Appropriacy” means:", ["Ambiguity", "Suitability to context", "Delay", "Opposition"], 1, "“appropriacy” denotes fit with register, audience and situation."],
       ],
     },
   ],

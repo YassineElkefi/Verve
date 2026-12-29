@@ -16,7 +16,7 @@ export const germanConversationSeeds = buildConversationScenarios(
           [
             "Hallo! Wie heißt du?",
             "Say your name using a simple sentence.",
-            ["Ich heiße Anna.", "Mein Name ist Anna.", "Ich bin Anna."],
+            ["Ich heiße {name}.", "Mein Name ist {name}.", "Ich bin {name}."],
           ],
           [
             "Woher kommst du?",

@@ -1,4 +1,3 @@
-
 import {
   buildLanguageCourse,
   type LanguageCourseSeed,
@@ -11,17 +10,31 @@ export const italianA1Seed: LanguageCourseSeed = {
   flag: "🇮🇹",
   title: "Italian for beginners",
   description:
-    "Build a practical Italian foundation through introductions, daily life and first conversations.",
+    "Build a practical Italian foundation with tu/Lei politeness, definite articles, piacere and authentic bar conversations.",
   units: [
     {
-      title: "First steps",
-      description: "Greetings, names, spelling and first numbers.",
+      title: "Ciao e Buongiorno: primi passi",
+      description: "Master Italian greetings, tu vs Lei politeness, phonetics and numbers.",
+      canDo: "Greet people naturally in Italy, switch between tu and Lei, spell names and count.",
+      grammarChecks: [
+        [
+          "Which question asks someone's name formally (Lei)?",
+          ["Come ti chiami?", "Come si chiama?", "Come mi chiamo?", "Dove abiti?"],
+          1,
+          "Use “Come ti chiami?” with tu and “Come si chiama?” formally with Lei.",
+        ],
+        [
+          "How do you say “I am twenty years old” in Italian?",
+          ["Sono vent'anni.", "Ho vent'anni.", "Faccio vent'anni.", "Sto vent'anni."],
+          1,
+          "Italian uses “avere” (to have) for age: “Ho vent'anni.”",
+        ],
+      ],
       lessons: [
         {
-          title: "Ciao! Greetings",
-          description: "Choose a greeting for the time of day and say goodbye.",
-          focus:
-            "Ciao is informal and can mean hello or goodbye. Buongiorno is polite and commonly used during the day; buonasera is used in the evening.",
+          title: "Ciao, Buongiorno & tu/Lei",
+          description: "Choose between friendly ciao and formal Lei greetings.",
+          focus: "Ciao is informal for hello or goodbye; Buongiorno and Arrivederci fit formal Lei interactions.",
           terms: [
             ["Ciao", "Hello / goodbye (informal)", "greetings"],
             ["Buongiorno", "Good morning / good day", "greetings"],
@@ -33,9 +46,8 @@ export const italianA1Seed: LanguageCourseSeed = {
         },
         {
           title: "Come ti chiami? Names",
-          description: "Ask someone’s name and introduce yourself.",
-          focus:
-            "Use Mi chiamo... to say your name. Come si chiama? is the formal way to ask someone's name.",
+          description: "Ask names formally or informally and reply with Piacere.",
+          focus: "Use Mi chiamo... to give your name and Come si chiama? formally.",
           terms: [
             ["Come si chiama?", "What is your name? (formal)", "introductions"],
             ["Mi chiamo Maria", "My name is Maria", "introductions"],
@@ -46,10 +58,9 @@ export const italianA1Seed: LanguageCourseSeed = {
           speakingPrompt: "Introduce yourself and say it is nice to meet someone.",
         },
         {
-          title: "The Italian alphabet",
-          description: "Spell a name and ask how a word is written.",
-          focus:
-            "Italian traditionally uses 21 letters. The letters J, K, W, X and Y mainly appear in foreign words.",
+          title: "Italian phonetics: c/g, gli, gn, sc",
+          description: "Spell words aloud and read tricky Italian letter combinations.",
+          focus: "In Italian, c/g are soft before e/i (ciao, gelato) and hard before a/o/u or h (che, chi).",
           terms: [
             ["Come si scrive?", "How is it spelled?", "alphabet"],
             ["la lettera", "the letter", "alphabet"],
@@ -60,10 +71,9 @@ export const italianA1Seed: LanguageCourseSeed = {
           speakingPrompt: "Ask someone how to spell their surname.",
         },
         {
-          title: "Numbers and age",
-          description: "Use numbers to share your age and understand basic details.",
-          focus:
-            "Italian speakers use avere (to have) when giving their age: Ho vent'anni means I am twenty years old.",
+          title: "Numbers & age with avere",
+          description: "Count, read prices and state your age with Ho ... anni.",
+          focus: "Italian uses avere (to have) for age: Ho vent'anni.",
           terms: [
             ["venti", "twenty", "numbers"],
             ["trenta", "thirty", "numbers"],
@@ -74,10 +84,9 @@ export const italianA1Seed: LanguageCourseSeed = {
           speakingPrompt: "Say that you are twenty years old.",
         },
         {
-          title: "First steps review",
-          description: "Bring greetings, introductions and spelling together.",
-          focus:
-            "Start a short exchange with a greeting, your name and a polite question.",
+          title: "Primi passi review",
+          description: "Open and close a polite Italian introduction smoothly.",
+          focus: "Start a polite exchange with Buongiorno, your name and Piacere / Molto lieto.",
           terms: [
             ["Come sta?", "How are you? (formal)", "greetings"],
             ["Molto lieto / lieta", "Very pleased to meet you", "introductions"],
@@ -90,251 +99,260 @@ export const italianA1Seed: LanguageCourseSeed = {
       ],
     },
     {
-      title: "About yourself",
-      description:
-        "Talk about personal details, where you are from and what you speak.",
+      title: "Identità, articoli e essere/avere",
+      description: "Introduce yourself, match Italian articles and talk about languages.",
+      canDo: "State where you are from, what you do and what languages you speak with accurate articles.",
+      grammarChecks: [
+        [
+          "Choose the correct Italian definite article for « studente »:",
+          ["il studente", "lo studente", "la studente", "l'studente"],
+          1,
+          "Masculine nouns starting with s+consonant, z, gn or ps take “lo”: “lo studente”.",
+        ],
+        [
+          "Complete: “Abito ___ Roma, ___ Italia.”",
+          ["in / a", "a / in", "a / a", "da / in"],
+          1,
+          "Italian uses “a” before cities (“a Roma”) and “in” before countries (“in Italia”).",
+        ],
+      ],
       lessons: [
         {
-          title: "Personal information",
-          description: "Share your name, home and a simple personal detail.",
-          focus:
-            "Use essere for identity and abitare a for where you live.",
+          title: "Essere & masculine/feminine nouns",
+          description: "Introduce yourself and match -o/-a endings.",
+          focus: "Use essere for identity and notice Italian gender endings (-o/-a, -e).",
           terms: [
             ["Sono studente / studentessa", "I am a student", "introductions"],
             ["Abito a Roma", "I live in Rome", "nationality"],
             ["Dove abita?", "Where do you live? (formal)", "introductions"],
           ],
-          example: "Sono uno studente e abito a Roma.",
+          example: "Sono studente e abito a Roma.",
           exampleTranslation: "I am a student and I live in Rome.",
           speakingPrompt: "Say that you are a student and live in Rome.",
         },
         {
-          title: "Countries and nationalities",
-          description: "Say where you come from and name a nationality.",
-          focus:
-            "Use Vengo da... to say where you come from. Nationality adjectives usually agree with gender and number.",
+          title: "Countries, in/a & nationalities",
+          description: "Say where you live using in Italia vs a Roma.",
+          focus: "Use a + city (a Milano) and in + country (in Italia).",
           terms: [
             ["Vengo dall'Italia", "I come from Italy", "nationality"],
             ["italiano / italiana", "Italian (masculine / feminine)", "nationality"],
-            ["il paese", "the country", "nationality"],
+            ["in Italia", "in Italy", "nationality"],
           ],
-          example: "Vengo dall'Italia. E Lei?",
-          exampleTranslation: "I come from Italy. And you? (formal)",
-          speakingPrompt: "Say that you are from Italy and ask where someone is from.",
+          example: "Vengo dall'Italia e abito a Milano.",
+          exampleTranslation: "I come from Italy and I live in Milan.",
+          speakingPrompt: "Say that you come from Italy and live in Milan.",
         },
         {
-          title: "Languages you speak",
-          description: "Name a language and describe your ability.",
-          focus:
-            "Use parlare to talk about languages and un po' di to express a little.",
+          title: "Definite articles: il, lo, l', la",
+          description: "Choose the right Italian article before vowels and s+consonant.",
+          focus: "Use il (most masc.), lo (s+cons./z), l' (vowel) and la (fem.).",
+          terms: [
+            ["lo studente", "the student (masculine)", "introductions"],
+            ["l'amica", "the female friend", "family"],
+            ["la città", "the city", "nationality"],
+          ],
+          example: "Lo studente e l'amica vivono in città.",
+          exampleTranslation: "The student and the friend live in the city.",
+          speakingPrompt: "Say that the student and friend live in the city.",
+        },
+        {
+          title: "Languages & -are/-ere/-ire verbs",
+          description: "Say what you speak and understand with regular verbs.",
+          focus: "Parlare (parlo) is regular -are; capire adds -isc- (capisco).",
           terms: [
             ["Parlo italiano", "I speak Italian", "languages"],
-            ["un po'", "a little", "languages"],
+            ["Capisco un po'", "I understand a little", "languages"],
             ["Quali lingue parla?", "What languages do you speak? (formal)", "languages"],
           ],
-          example: "Parlo italiano e un po' di inglese.",
-          exampleTranslation: "I speak Italian and a little English.",
-          speakingPrompt: "Say that you speak Italian and a little English.",
+          example: "Parlo italiano e capisco un po' di francese.",
+          exampleTranslation: "I speak Italian and understand a little French.",
+          speakingPrompt: "Say that you speak Italian and understand a little French.",
         },
         {
-          title: "Pronouns and essere",
-          description: "Use personal pronouns and the present tense of essere.",
-          focus:
-            "Essere changes with the subject: io sono, tu sei, lui/lei è, noi siamo.",
+          title: "Identity & articles review",
+          description: "Present personal details with accurate articles and verbs.",
+          focus: "Combine vengo da, abito a and parlo to introduce yourself clearly.",
           terms: [
-            ["io", "I", "pronouns"],
-            ["lei", "she / you (formal)", "pronouns"],
-            ["Noi siamo amici", "We are friends", "introductions"],
-          ],
-          example: "Lei è insegnante e io sono studente.",
-          exampleTranslation: "She is a teacher and I am a student.",
-          speakingPrompt: "Say that you are a student and someone is a teacher.",
-        },
-        {
-          title: "About yourself review",
-          description: "Combine personal details, nationality and languages.",
-          focus:
-            "Use vengo da, abito a and parlo to introduce yourself.",
-          terms: [
-            ["la città", "the city", "nationality"],
+            ["il paese", "the country", "nationality"],
             ["Di dove sei?", "Where are you from? (informal)", "nationality"],
             ["Parlo due lingue", "I speak two languages", "languages"],
           ],
-          example:
-            "Vengo dal Canada, abito a Roma e parlo due lingue.",
-          exampleTranslation:
-            "I come from Canada, I live in Rome and I speak two languages.",
-          speakingPrompt:
-            "Say where you are from, where you live and what languages you speak.",
+          example: "Vengo dal Canada, abito a Roma e parlo due lingue.",
+          exampleTranslation: "I come from Canada, I live in Rome and I speak two languages.",
+          speakingPrompt: "Say where you are from, where you live and what languages you speak.",
         },
       ],
     },
     {
-      title: "Everyday life",
-      description:
-        "Talk about family, time, routines and common actions.",
+      title: "Famiglia, orari e vita quotidiana",
+      description: "Describe family, tell the time, talk about routines and express likes.",
+      canDo: "Talk about family, schedules, daily verbs and what you like with piacere.",
+      grammarChecks: [
+        [
+          "Choose the right form for singular family noun « madre »:",
+          ["la mia madre", "mia madre", "il mio madre", "mie madre"],
+          1,
+          "Singular unmodified family nouns drop the article before possessives: “mia madre”, “mio fratello”.",
+        ],
+        [
+          "Complete: “Mi ___ molto il caffè e mi ___ i cornetti.”",
+          ["piace / piacciono", "piacciono / piace", "piaccio / piace", "piace / piace"],
+          0,
+          "“Piacere” agrees with the thing liked: “mi piace” (singular) vs “mi piacciono” (plural).",
+        ],
+      ],
       lessons: [
         {
-          title: "Family and friends",
-          description: "Name close family members and introduce a friend.",
-          focus:
-            "Mio and mia both mean my. The possessive adjective generally agrees with the noun's gender and number.",
+          title: "Family & il mio / mia madre",
+          description: "Use possessives with and without articles for singular family nouns.",
+          focus: "Drop the article with singular family nouns (mia madre), keep it with friends (la mia amica).",
           terms: [
-            ["la madre", "the mother", "family"],
-            ["il fratello", "the brother", "family"],
+            ["mia madre", "my mother", "family"],
+            ["mio fratello", "my brother", "family"],
             ["la mia amica", "my female friend", "family"],
           ],
-          example: "Mia madre e mio fratello abitano qui.",
-          exampleTranslation: "My mother and my brother live here.",
-          speakingPrompt: "Say that your mother and brother live here.",
+          example: "Mia madre e mio fratello abitano a Firenze.",
+          exampleTranslation: "My mother and my brother live in Florence.",
+          speakingPrompt: "Say that your mother and brother live in Florence.",
         },
         {
-          title: "Days and time",
-          description: "Name weekdays and say when an activity happens.",
-          focus:
-            "Use il before a weekday to describe a repeated weekly activity.",
+          title: "Days, hours & alle...",
+          description: "Tell the time with Sono le... and talk about weekly routines.",
+          focus: "Use il + weekday for repeated weekly habits (il lunedì = on Mondays).",
           terms: [
-            ["lunedì", "Monday", "daily-life"],
+            ["il lunedì", "on Mondays", "daily-life"],
             ["oggi", "today", "daily-life"],
             ["Che ore sono?", "What time is it?", "daily-life"],
           ],
-          example: "Il lunedì studio italiano.",
-          exampleTranslation: "On Mondays, I study Italian.",
-          speakingPrompt: "Say that you study Italian on Monday.",
+          example: "Il lunedì studio italiano alle nove.",
+          exampleTranslation: "On Mondays I study Italian at nine.",
+          speakingPrompt: "Say that you study Italian on Mondays at nine.",
         },
         {
-          title: "Daily routines",
-          description: "Describe a simple morning routine.",
-          focus:
-            "Use the present tense for regular habits. Many daily routine verbs are reflexive, such as alzarsi (to get up).",
+          title: "Daily routines & fare/andare",
+          description: "Describe your day using high-frequency irregular verbs.",
+          focus: "Use faccio colazione (I have breakfast) and vado al lavoro (I go to work).",
           terms: [
             ["mi alzo", "I get up", "daily-life"],
             ["faccio colazione", "I have breakfast", "food"],
-            ["la mattina", "in the morning", "daily-life"],
+            ["vado al lavoro", "I go to work", "daily-life"],
           ],
-          example: "La mattina mi alzo e faccio colazione.",
-          exampleTranslation: "In the morning, I get up and have breakfast.",
-          speakingPrompt:
-            "Describe getting up and having breakfast in the morning.",
+          example: "La mattina mi alzo, faccio colazione e vado al lavoro.",
+          exampleTranslation: "In the morning I get up, have breakfast and go to work.",
+          speakingPrompt: "Describe getting up, having breakfast and going to work.",
         },
         {
-          title: "Common verbs",
-          description: "Use common present-tense verbs in short sentences.",
-          focus:
-            "For regular -are verbs with io, the ending is usually -o: io lavoro, io studio.",
+          title: "Expressing likes with piacere",
+          description: "Say what you like using Mi piace / Mi piacciono.",
+          focus: "Use Mi piace for singular items/verbs and Mi piacciono for plural items.",
           terms: [
-            ["lavoro", "I work", "daily-life"],
-            ["studio", "I study", "daily-life"],
-            ["Dove lavora?", "Where do you work? (formal)", "daily-life"],
+            ["Mi piace la musica", "I like music", "daily-life"],
+            ["Mi piacciono i dolci", "I like pastries / sweets", "food"],
+            ["Ti piace cucinare?", "Do you like cooking?", "daily-life"],
           ],
-          example: "Lavoro la mattina e studio italiano.",
-          exampleTranslation: "I work in the morning and study Italian.",
-          speakingPrompt:
-            "Say that you work in the morning and study Italian.",
+          example: "Mi piace la musica e mi piacciono i dolci italiani.",
+          exampleTranslation: "I like music and I like Italian pastries.",
+          speakingPrompt: "Say that you like music and Italian pastries.",
         },
         {
           title: "Everyday life review",
-          description: "Talk about family, a weekday and a daily habit.",
-          focus:
-            "Join short present-tense sentences with e (and).",
+          description: "Describe your family, timetable and favourite activities.",
+          focus: "Join everyday habits smoothly with e (and) and ma (but).",
           terms: [
             ["la famiglia", "the family", "family"],
             ["tutti i giorni", "every day", "daily-life"],
             ["mi riposo", "I rest", "daily-life"],
           ],
-          example:
-            "Tutti i giorni lavoro, studio e mi riposo.",
-          exampleTranslation:
-            "Every day, I work, study and rest.",
+          example: "Tutti i giorni lavoro, studio italiano e mi riposo.",
+          exampleTranslation: "Every day I work, study Italian and rest.",
           speakingPrompt: "Say three things you do every day.",
         },
       ],
     },
     {
-      title: "Around town",
-      description:
-        "Find places, ask for directions and order food politely.",
+      title: "Al bar e in giro per la città",
+      description: "Locate places in town, ask directions and order like a local at an Italian bar.",
+      canDo: "Navigate Italian streets, ask directions and order espresso, cornetto and meals politely.",
+      grammarChecks: [
+        [
+          "Complete: “___ una farmacia vicino alla piazza?”",
+          ["Ci sono", "C'è", "È ci", "Sono"],
+          1,
+          "Use “C'è” for singular (“there is”) and “Ci sono” for plural (“there are”).",
+        ],
+        [
+          "How do you order politely at an Italian bar?",
+          ["Vorrei un caffè e un cornetto, per favore.", "Voglio essere un caffè.", "Sono un cornetto, grazie.", "Ho caffè adesso."],
+          0,
+          "“Vorrei ...” (I would like) is the polite conditional standard across Italy.",
+        ],
+      ],
       lessons: [
         {
-          title: "Places in town",
-          description: "Identify familiar places and ask where they are.",
-          focus:
-            "Use Dove si trova...? or Dov'è...? to ask where a place is.",
+          title: "Places in town & c'è / ci sono",
+          description: "Name piazzas, stations and shops and say what is nearby.",
+          focus: "Use C'è (singular) and Ci sono (plural) to say what is in town.",
           terms: [
             ["la stazione", "the station", "travel"],
             ["la farmacia", "the pharmacy", "travel"],
-            ["Dov'è la banca?", "Where is the bank?", "travel"],
+            ["C'è una piazza", "There is a square", "travel"],
           ],
-          example: "Dove si trova la stazione?",
-          exampleTranslation: "Where is the station?",
-          speakingPrompt: "Ask where the station is.",
+          example: "Scusi, dov'è la stazione?",
+          exampleTranslation: "Excuse me, where is the station?",
+          speakingPrompt: "Ask politely where the station is.",
         },
         {
           title: "Asking for directions",
-          description: "Understand and give basic directions.",
-          focus:
-            "Vada sempre dritto means go straight ahead (formal).",
+          description: "Ask Dov'è la stazione? and follow clear street directions.",
+          focus: "Vada sempre dritto, poi giri a destra/sinistra is formal Lei direction phrasing.",
           terms: [
             ["sempre dritto", "straight ahead", "travel"],
             ["a destra", "to the right", "travel"],
             ["a sinistra", "to the left", "travel"],
           ],
-          example:
-            "Vada sempre dritto, poi giri a destra.",
-          exampleTranslation:
-            "Go straight ahead, then turn right. (formal)",
-          speakingPrompt:
-            "Tell someone to continue straight and turn right.",
+          example: "Vada sempre dritto, poi giri a destra.",
+          exampleTranslation: "Go straight ahead, then turn right. (formal)",
+          speakingPrompt: "Tell someone to continue straight and turn right.",
         },
         {
-          title: "Food and drinks",
-          description: "Name everyday foods and ask for something to drink.",
-          focus:
-            "Use Vorrei... to make a polite request. Use del, della and dell' for some uncountable quantities.",
+          title: "Food, drinks & vorrebbe/vorrei",
+          description: "Learn Italian bar and trattoria essentials with accurate gender.",
+          focus: "Use un/uno/una/un' and del/dell' for quantities when ordering.",
           terms: [
             ["l'acqua", "the water", "food"],
-            ["il caffè", "the coffee", "food"],
+            ["un cornetto", "a croissant / pastry", "food"],
             ["il pane", "the bread", "food"],
           ],
-          example:
-            "Vorrei dell'acqua e del pane, per favore.",
-          exampleTranslation:
-            "I would like some water and bread, please.",
-          speakingPrompt: "Ask for water and bread, please.",
+          example: "Vorrei dell'acqua e un cornetto, per favore.",
+          exampleTranslation: "I would like some water and a pastry, please.",
+          speakingPrompt: "Ask politely for some water and a pastry.",
         },
         {
-          title: "At a café",
-          description: "Order a drink and ask for the bill.",
-          focus:
-            "Vorrei... and Il conto, per favore are useful polite café phrases.",
+          title: "Al bar: Un caffè, per favore",
+          description: "Order politely with Vorrei and ask for il conto.",
+          focus: "In Italy, un caffè means an espresso; ask Il conto, per favore for the bill.",
           terms: [
-            ["Vorrei un caffè", "I would like a coffee", "food"],
+            ["Vorrei un caffè", "I would like an espresso", "food"],
             ["il conto", "the bill", "food"],
             ["per favore", "please", "greetings"],
           ],
-          example:
-            "Vorrei un caffè, per favore.",
-          exampleTranslation:
-            "I would like a coffee, please.",
-          speakingPrompt: "Order a coffee politely.",
+          example: "Vorrei un caffè, per favore. E poi il conto.",
+          exampleTranslation: "I would like an espresso, please. And then the bill.",
+          speakingPrompt: "Order an espresso politely at an Italian bar.",
         },
         {
-          title: "Prime conversazioni A1",
-          description:
-            "Bring greetings, directions and a café order together.",
-          focus:
-            "Use scusi, a polite request and grazie to complete a short everyday exchange.",
+          title: "Italian A1 first conversations",
+          description: "Combine greetings, directions and a bar order naturally.",
+          focus: "Open with Scusi, ask politely and close with Grazie mille.",
           terms: [
             ["Scusi", "Excuse me (formal)", "greetings"],
             ["Può aiutarmi?", "Can you help me? (formal)", "travel"],
             ["Grazie mille", "Thank you very much", "greetings"],
           ],
-          example:
-            "Scusi, può aiutarmi? Grazie mille.",
-          exampleTranslation:
-            "Excuse me, can you help me? Thank you very much.",
-          speakingPrompt:
-            "Ask politely for help and thank the person.",
+          example: "Scusi, può aiutarmi? Grazie mille.",
+          exampleTranslation: "Excuse me, can you help me? Thank you very much.",
+          speakingPrompt: "Ask politely for help and thank the person.",
         },
       ],
     },

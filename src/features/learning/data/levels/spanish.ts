@@ -41,8 +41,8 @@ export const spanishLevelContent: Record<Exclude<CefrLevel, "A1">, LevelContentS
         ["¿De qué andén sale el tren?", "From which platform does the train leave?"],
       ],
       grammarChecks: [
-        ["Complete: „El tren ___ a las ocho.“", ["salir", "sale", "salgo", "sales"], 1, "El tren is third-person singular: sale."],
-        ["How do you ask for a ticket politely?", ["¿Un billete a Sevilla, por favor?", "¿Dónde billete Sevilla?", "¿Un billete es Sevilla?", "¿Darme Sevilla?"], 0, "„Un billete a + destination, por favor“ is polite and standard."],
+        ["Complete: “El tren ___ a las ocho.”", ["salir", "sale", "salgo", "sales"], 1, "El tren is third-person singular: sale."],
+        ["How do you ask for a ticket politely?", ["¿Un billete a Sevilla, por favor?", "¿Dónde billete Sevilla?", "¿Un billete es Sevilla?", "¿Darme Sevilla?"], 0, "“Un billete a + destination, por favor” is polite and standard."],
       ],
     },
     {
@@ -62,8 +62,8 @@ export const spanishLevelContent: Record<Exclude<CefrLevel, "A1">, LevelContentS
         ["La cuenta, por favor.", "The bill, please."],
       ],
       grammarChecks: [
-        ["Polite order: „___ un café, por favor.“", ["Quisiera", "Quiero ser", "Tengo querer", "Me gustaría ser"], 0, "„Quisiera ...“ is a polite way to order."],
-        ["Which sentence is correct?", ["Es demasiado caro.", "Es demasiada caro.", "Es demasiado cara el zapato.", "Es demasiado caros."], 0, "„demasiado caro“ agrees with a masculine singular noun."],
+        ["Polite order: “___ un café, por favor.”", ["Quisiera", "Quiero ser", "Tengo querer", "Me gustaría ser"], 0, "“Quisiera ...” is a polite way to order."],
+        ["Which sentence is correct?", ["Es demasiado caro.", "Es demasiada caro.", "Es demasiado cara el zapato.", "Es demasiado caros."], 0, "“demasiado caro” agrees with a masculine singular noun."],
       ],
     },
     {
@@ -84,7 +84,8 @@ export const spanishLevelContent: Record<Exclude<CefrLevel, "A1">, LevelContentS
       ],
       grammarChecks: [
         ["Choose the correct preterite.", ["Ayer visito a mi amiga.", "Ayer visité a mi amiga.", "Ayer visiting a mi amiga.", "Ayer visitaba a mi amiga ayer."], 1, "Ayer signals a completed action: visité."],
-        ["Which phrase arranges a meeting?", ["¿Quedamos el sábado?", "¿Estamos el sábado?", "¿Hacemos el sábado?", "¿Vamos ser el sábado?"], 0, "„¿Quedamos ...?“ means shall we meet up."],
+        ["Which phrase arranges a meeting?", ["¿Quedamos el sábado?", "¿Estamos el sábado?", "¿Hacemos el sábado?", "¿Vamos ser el sábado?"], 0, "“¿Quedamos ...?” means shall we meet up."],
+        ["Contrast today vs yesterday in peninsular Spanish: “Esta mañana ___ al mercado, pero ayer ___ en casa.”", ["he ido / estuve", "fui / he estado", "voy / estoy", "iba / fui"], 0, "In Spain, unfinished time (“esta mañana”) uses pretérito perfecto (“he ido”), while “ayer” uses indefinido (“estuve”)."],
       ],
     },
   ],
@@ -106,8 +107,8 @@ export const spanishLevelContent: Record<Exclude<CefrLevel, "A1">, LevelContentS
         ["La ciudad me impresionó más de lo que esperaba.", "The city impressed me more than I expected."],
       ],
       grammarChecks: [
-        ["Choose the correct present perfect.", ["He ido ya una vez a Madrid.", "Ya fui una vez a Madrid ayer.", "He ir ya una vez a Madrid.", "Ya voy una vez a Madrid."], 0, "„He ido“ is the present perfect of ir."],
-        ["Complete: „Es ___ de lo que esperaba.“", ["más interesante", "muy interesante", "interesantísimo", "tan interesante"], 0, "Comparison with „de lo que“ uses más + adjective."],
+        ["Choose the correct present perfect.", ["He ido ya una vez a Madrid.", "Ya fui una vez a Madrid ayer.", "He ir ya una vez a Madrid.", "Ya voy una vez a Madrid."], 0, "“He ido” is the present perfect of ir."],
+        ["Complete: “Es ___ de lo que esperaba.”", ["más interesante", "muy interesante", "interesantísimo", "tan interesante"], 0, "Comparison with “de lo que” uses más + adjective."],
       ],
     },
     {
@@ -127,8 +128,9 @@ export const spanishLevelContent: Record<Exclude<CefrLevel, "A1">, LevelContentS
         ["En mi opinión, merece la pena el esfuerzo.", "In my opinion, the effort is worthwhile."],
       ],
       grammarChecks: [
-        ["Complete: „Esta es la compañera ___ me explicó el proyecto.“", ["que", "cuya", "cual", "donde"], 0, "„que“ introduces a defining relative clause for a person."],
-        ["Which connector shows contrast?", ["por eso", "aunque", "además", "por tanto"], 1, "„aunque“ means although."],
+        ["Complete: “Esta es la compañera ___ me explicó el proyecto.”", ["que", "cuya", "cual", "donde"], 0, "“que” introduces a defining relative clause for a person."],
+        ["Which connector shows contrast?", ["por eso", "aunque", "además", "por tanto"], 1, "“aunque” means although."],
+        ["Choose por vs para: “Gracias ___ tu ayuda; este informe es ___ el director.”", ["para / por", "por / para", "por / por", "para / para"], 1, "Use “por” for gratitude/cause (“gracias por”) and “para” for recipient (“para el director”)."],
       ],
     },
     {
@@ -148,8 +150,8 @@ export const spanishLevelContent: Record<Exclude<CefrLevel, "A1">, LevelContentS
         ["La entrevista de trabajo es el jueves.", "The job interview is on Thursday."],
       ],
       grammarChecks: [
-        ["What does „solicitar un puesto“ mean?", ["To resign", "To apply for a position", "To change departments", "To found a company"], 1, "„solicitar“ means to apply for or request."],
-        ["Complete: „Me ___ por el puesto.“", ["he presentado", "presentado", "presento haber", "he presentar"], 0, "„presentarse“ in the perfect: me he presentado."],
+        ["What does “solicitar un puesto” mean?", ["To resign", "To apply for a position", "To change departments", "To found a company"], 1, "“solicitar” means to apply for or request."],
+        ["Complete: “Me ___ por el puesto.”", ["he presentado", "presentado", "presento haber", "he presentar"], 0, "“presentarse” in the perfect: me he presentado."],
       ],
     },
     {
@@ -169,8 +171,9 @@ export const spanishLevelContent: Record<Exclude<CefrLevel, "A1">, LevelContentS
         ["¿Puede pasarle el mensaje, por favor?", "Could you pass on the message, please?"],
       ],
       grammarChecks: [
-        ["Which sentence gives polite advice?", ["Debes ir al médico ya.", "Si fuera tú, iría al médico.", "¡Ve al médico!", "Al médico iría tú."], 1, "„Si fuera tú, iría ...“ is a polite conditional suggestion."],
-        ["Complete: „Te invito ___ cenar.“", ["para", "a", "con", "en"], 1, "„invitar a + infinitive“: invitar a cenar."],
+        ["Which sentence gives polite advice?", ["Debes ir al médico ya.", "Si fuera tú, iría al médico.", "¡Ve al médico!", "Al médico iría tú."], 1, "“Si fuera tú, iría ...” is a polite conditional suggestion."],
+        ["Complete: “Te invito ___ cenar.”", ["para", "a", "con", "en"], 1, "“invitar a + infinitive”: invitar a cenar."],
+        ["Complete with the present subjunctive: “Te recomiendo que ___ un poco.”", ["descansas", "descanses", "descansar", "descansaste"], 1, "“Recomendar que” triggers the present subjunctive: “descanses”."],
       ],
     },
   ],
@@ -192,8 +195,8 @@ export const spanishLevelContent: Record<Exclude<CefrLevel, "A1">, LevelContentS
         ["Mientras unos apoyaban la idea, otros mostraban dudas.", "While some supported the idea, others expressed doubts."],
       ],
       grammarChecks: [
-        ["Which connector means “nevertheless”?", ["por eso", "no obstante", "tan pronto como", "mientras"], 1, "„no obstante“ means nevertheless."],
-        ["What happened? „La medida no se eliminó, sino que se revisó.“", ["It was abolished.", "It was revised.", "It was ignored.", "It was introduced unchanged."], 1, "„no ... sino que ...“ contrasts eliminated with revised."],
+        ["Which connector means “nevertheless”?", ["por eso", "no obstante", "tan pronto como", "mientras"], 1, "“no obstante” means nevertheless."],
+        ["What happened? “La medida no se eliminó, sino que se revisó.”", ["It was abolished.", "It was revised.", "It was ignored.", "It was introduced unchanged."], 1, "“no ... sino que ...” contrasts eliminated with revised."],
       ],
     },
     {
@@ -213,8 +216,8 @@ export const spanishLevelContent: Record<Exclude<CefrLevel, "A1">, LevelContentS
         ["La población evaluó críticamente las nuevas medidas.", "The public critically assessed the new measures."],
       ],
       grammarChecks: [
-        ["Complete: „La decisión ___ por la comisión.“", ["se tomó", "tomó se", "se tomar", "fue tomar"], 0, "The se-passive: se tomó por la comisión."],
-        ["Which phrase means “to affect”?", ["solicitar a", "afectar a", "acostumbrarse a", "renunciar a"], 1, "„afectar a“ means to affect."],
+        ["Complete: “La decisión ___ por la comisión.”", ["se tomó", "tomó se", "se tomar", "fue tomar"], 0, "The se-passive: se tomó por la comisión."],
+        ["Which phrase means “to affect”?", ["solicitar a", "afectar a", "acostumbrarse a", "renunciar a"], 1, "“afectar a” means to affect."],
       ],
     },
     {
@@ -234,8 +237,8 @@ export const spanishLevelContent: Record<Exclude<CefrLevel, "A1">, LevelContentS
         ["Llegamos a un acuerdo sobre las responsabilidades.", "We reached an agreement on responsibilities."],
       ],
       grammarChecks: [
-        ["Which response supports a proposal while acknowledging a concern?", ["Me da igual.", "La propuesta es sensata siempre que los costes sean transparentes.", "No tengo tiempo.", "Quizá mañana."], 1, "„siempre que“ introduces a constructive condition."],
-        ["Complete: „El informe ___ presentarse antes del viernes.“", ["debe", "tiene", "está", "habrá"], 0, "„debe + infinitive“ expresses obligation."],
+        ["Which response supports a proposal while acknowledging a concern?", ["Me da igual.", "La propuesta es sensata siempre que los costes sean transparentes.", "No tengo tiempo.", "Quizá mañana."], 1, "“siempre que” introduces a constructive condition."],
+        ["Complete: “El informe ___ presentarse antes del viernes.”", ["debe", "tiene", "está", "habrá"], 0, "“debe + infinitive” expresses obligation."],
       ],
     },
     {
@@ -255,8 +258,8 @@ export const spanishLevelContent: Record<Exclude<CefrLevel, "A1">, LevelContentS
         ["Si tuviéramos más tiempo, podríamos analizar ambas opciones.", "If we had more time, we could analyse both options."],
       ],
       grammarChecks: [
-        ["Complete: „Me gustaría saber si ___ ayudarme.“", ["pudiera", "puedas", "podrías haber", "poder"], 0, "„pudiera“ (imperfect subjunctive) is polite in indirect questions."],
-        ["Which is an unreal conditional?", ["Si llueve, nos quedamos en casa.", "Si tuviéramos más tiempo, vendríamos.", "Cuando llegué, ya era de noche.", "Porque llovió, nos quedamos."], 1, "„tuviéramos ... vendríamos“ is a second conditional."],
+        ["Complete: “Me gustaría saber si ___ ayudarme.”", ["pudiera", "puedas", "podrías haber", "poder"], 0, "“pudiera” (imperfect subjunctive) is polite in indirect questions."],
+        ["Which is an unreal conditional?", ["Si llueve, nos quedamos en casa.", "Si tuviéramos más tiempo, vendríamos.", "Cuando llegué, ya era de noche.", "Porque llovió, nos quedamos."], 1, "“tuviéramos ... vendríamos” is a second conditional."],
       ],
     },
   ],
@@ -278,8 +281,8 @@ export const spanishLevelContent: Record<Exclude<CefrLevel, "A1">, LevelContentS
         ["La formulación admite una mayor precisión.", "The wording allows for greater precision."],
       ],
       grammarChecks: [
-        ["Which expression means “notwithstanding the objections”?", ["pese a las objeciones", "debido a las objeciones", "en lugar de las objeciones", "frente a las objeciones"], 0, "„pese a“ means despite / notwithstanding."],
-        ["Which opening suits a formal objection?", ["¡Oye, esto no vale!", "Por la presente deseo presentar una objeción.", "Bueno, estoy en contra.", "Me parece fatal."], 1, "„Por la presente“ is formal written register."],
+        ["Which expression means “notwithstanding the objections”?", ["pese a las objeciones", "debido a las objeciones", "en lugar de las objeciones", "frente a las objeciones"], 0, "“pese a” means despite / notwithstanding."],
+        ["Which opening suits a formal objection?", ["¡Oye, esto no vale!", "Por la presente deseo presentar una objeción.", "Bueno, estoy en contra.", "Me parece fatal."], 1, "“Por la presente” is formal written register."],
       ],
     },
     {
@@ -299,7 +302,7 @@ export const spanishLevelContent: Record<Exclude<CefrLevel, "A1">, LevelContentS
         ["El autor reconoce la postura contraria sin adoptarla.", "The author acknowledges the opposing stance without adopting it."],
       ],
       grammarChecks: [
-        ["„El estudio sugiere que ...“ means:", ["The study proves definitively.", "The study suggests.", "The study denies.", "The study commissions."], 1, "„sugerir“ in academic style means to suggest or indicate."],
+        ["“El estudio sugiere que ...” means:", ["The study proves definitively.", "The study suggests.", "The study denies.", "The study commissions."], 1, "“sugerir” in academic style means to suggest or indicate."],
         ["Choose the correct indirect statement.", ["La portavoz declaró que los resultados son aún provisionales.", "La portavoz declaró que los resultados fueran aún provisionales.", "La portavoz declaró que los resultados sean aún provisionales.", "La portavoz declaró que los resultados hayan sido aún provisionales."], 0, "After declarar que, the indicative is used for asserted facts in Spanish."],
       ],
     },
@@ -320,8 +323,8 @@ export const spanishLevelContent: Record<Exclude<CefrLevel, "A1">, LevelContentS
         ["Se examinó la legalidad del procedimiento.", "The lawfulness of the procedure was examined."],
       ],
       grammarChecks: [
-        ["Which verb expresses a binding rule?", ["Podría", "Debería", "Debe", "Quisiera"], 2, "„debe“ expresses obligation; „debería“ is softer advice."],
-        ["„Por falta de motivación“ means:", ["Because of the reasoning", "For lack of reasoning", "Despite the reasoning", "Regarding reasoning"], 1, "„por falta de“ means for lack of."],
+        ["Which verb expresses a binding rule?", ["Podría", "Debería", "Debe", "Quisiera"], 2, "“debe” expresses obligation; “debería” is softer advice."],
+        ["“Por falta de motivación” means:", ["Because of the reasoning", "For lack of reasoning", "Despite the reasoning", "Regarding reasoning"], 1, "“por falta de” means for lack of."],
       ],
     },
     {
@@ -341,8 +344,8 @@ export const spanishLevelContent: Record<Exclude<CefrLevel, "A1">, LevelContentS
         ["La decisión rige salvo revisión final.", "The decision applies subject to final review."],
       ],
       grammarChecks: [
-        ["Which phrase politely concedes a point?", ["Eso es falso.", "Admito que ...", "No me interesa.", "Insisto en que ..."], 1, "„Admito que ...“ concedes a point calmly."],
-        ["„Salvo revisión final“ means:", ["In addition to final review", "Subject to final review", "Instead of final review", "Regardless of final review"], 1, "„salvo“ introduces an exception or condition."],
+        ["Which phrase politely concedes a point?", ["Eso es falso.", "Admito que ...", "No me interesa.", "Insisto en que ..."], 1, "“Admito que ...” concedes a point calmly."],
+        ["“Salvo revisión final” means:", ["In addition to final review", "Subject to final review", "Instead of final review", "Regardless of final review"], 1, "“salvo” introduces an exception or condition."],
       ],
     },
   ],
@@ -364,8 +367,8 @@ export const spanishLevelContent: Record<Exclude<CefrLevel, "A1">, LevelContentS
         ["El trasfondo de su respuesta era difícil de ignorar.", "The undertone of his reply was hard to ignore."],
       ],
       grammarChecks: [
-        ["Which expression means a superficial remedy?", ["un parche", "tirarse a la piscina", "dar en el clavo", "salir del paso"], 0, "„un parche“ describes a makeshift or superficial fix."],
-        ["What does „dar en el clavo“ mean?", ["To miss the point", "To hit the nail on the head", "To change the subject", "To postpone a decision"], 1, "It means to get to the heart of the matter."],
+        ["Which expression means a superficial remedy?", ["un parche", "tirarse a la piscina", "dar en el clavo", "salir del paso"], 0, "“un parche” describes a makeshift or superficial fix."],
+        ["What does “dar en el clavo” mean?", ["To miss the point", "To hit the nail on the head", "To change the subject", "To postpone a decision"], 1, "It means to get to the heart of the matter."],
       ],
     },
     {
@@ -385,8 +388,8 @@ export const spanishLevelContent: Record<Exclude<CefrLevel, "A1">, LevelContentS
         ["El planteamiento se vislumbra ya en el primer párrafo.", "The problem statement already emerges in the first paragraph."],
       ],
       grammarChecks: [
-        ["„La trascendencia de una decisión“ refers to:", ["Its immediate cost", "Its far-reaching significance", "Its wording", "Its popularity"], 1, "„trascendencia“ denotes lasting importance and impact."],
-        ["Choose the correct sentence.", ["Los resultados se vislumbran solo tras años.", "Los resultados vislumbran solo tras años.", "Los resultados se vislumbrar solo tras años.", "Los resultados se han vislumbrado por años."], 0, "„vislumbrarse“ is a pronominal verb: se vislumbran."],
+        ["“La trascendencia de una decisión” refers to:", ["Its immediate cost", "Its far-reaching significance", "Its wording", "Its popularity"], 1, "“trascendencia” denotes lasting importance and impact."],
+        ["Choose the correct sentence.", ["Los resultados se vislumbran solo tras años.", "Los resultados vislumbran solo tras años.", "Los resultados se vislumbrar solo tras años.", "Los resultados se han vislumbrado por años."], 0, "“vislumbrarse” is a pronominal verb: se vislumbran."],
       ],
     },
     {
@@ -407,7 +410,7 @@ export const spanishLevelContent: Record<Exclude<CefrLevel, "A1">, LevelContentS
       ],
       grammarChecks: [
         ["Which sentence uses the most precise formal register?", ["El asunto salió fatal.", "El proyecto fracasó debido a una serie de obstáculos estructurales.", "Fue un poco difícil.", "No salió muy bien."], 1, "Nominal style and precise lexis suit formal discourse."],
-        ["„Requiere concesiones mutuas“ means:", ["It rules out concessions", "It presupposes concessions on both sides", "It replaces concessions", "It delays concessions"], 1, "„requiere“ means to require or presuppose."],
+        ["“Requiere concesiones mutuas” means:", ["It rules out concessions", "It presupposes concessions on both sides", "It replaces concessions", "It delays concessions"], 1, "“requiere” means to require or presuppose."],
       ],
     },
     {
@@ -428,7 +431,7 @@ export const spanishLevelContent: Record<Exclude<CefrLevel, "A1">, LevelContentS
       ],
       grammarChecks: [
         ["Which sentence contains a concessive clause with correct word order?", ["Aunque los datos eran incompletos, se apreciaba un patrón claro.", "Aunque eran los datos incompletos, se apreciaba un patrón claro.", "Aunque los datos incompletos eran, un patrón claro se apreciaba.", "Aunque los datos eran incompletos, un patrón claro apreciaba se."], 0, "Aunque introduces a subordinate clause with natural verb–subject order."],
-        ["„Pertinencia“ means:", ["Ambiguity", "Relevance / appropriacy", "Delay", "Opposition"], 1, "„pertinencia“ denotes suitability or relevance to context."],
+        ["“Pertinencia” means:", ["Ambiguity", "Relevance / appropriacy", "Delay", "Opposition"], 1, "“pertinencia” denotes suitability or relevance to context."],
       ],
     },
   ],

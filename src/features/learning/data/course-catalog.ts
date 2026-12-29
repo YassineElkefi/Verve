@@ -1,4 +1,4 @@
-import { cefrBlueprints } from "./cefr-blueprints.ts";
+import { getLanguageBlueprints } from "./blueprints/index.ts";
 import { cefrLevelNames, cefrLevels, countries, getCourseId } from "./countries.ts";
 
 export type { CefrLevel } from "@/features/learning/types/course";
@@ -23,7 +23,7 @@ export const courseCatalog: CatalogCourse[] = countries.flatMap((country) =>
     level,
     title: `${country.language} ${cefrLevelNames[level]}`,
     description:
-      cefrBlueprints[level][0].canDo ??
+      getLanguageBlueprints(country.languageSlug, level)[0].canDo ??
       `Build confidence in ${country.language} at CEFR ${level}.`,
     lessonCount: 20,
     accent: country.accent,

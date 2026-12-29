@@ -21,7 +21,7 @@ export const russianLevelContent: Record<Exclude<CefrLevel, "A1">, LevelContentS
       ],
       grammarChecks: [
         ["Choose the correct sentence: “I get up at seven.”", ["Я встаю в семь часов.", "Я вставать в семь часов.", "Я встаю на семь часов.", "Встаю я в семь часов иногда."], 0, "Present tense of вставать: я встаю; time uses в + clock time."],
-        ["How do you say “I never work”?", ["Я nunca работаю.", "Я никогда не работаю.", "Я не никогда работаю.", "Я никогда работаю не."], 1, "Double negative is standard: никогда не + verb."],
+        ["How do you say “I never work”?", ["Я никогда работаю.", "Я никогда не работаю.", "Я не никогда работаю.", "Я никогда работаю не."], 1, "Double negative is standard: никогда не + verb."],
       ],
     },
     {
@@ -41,8 +41,9 @@ export const russianLevelContent: Record<Exclude<CefrLevel, "A1">, LevelContentS
         ["С какой платформы отправляется поезд?", "From which platform does the train leave?"],
       ],
       grammarChecks: [
-        ["Complete: „Поезд ___ в восемь часов.“", ["отправляться", "отправляется", "отправляюсь", "отправляются"], 1, "Поезд is third-person singular: отправляется."],
-        ["How do you ask for a ticket politely?", ["Дайте билет до Казани, пожалуйста.", "Где билет Казань?", "Билет есть Казань?", "Мне Казань дать."], 0, "„Билет до + city, пожалуйста“ is polite and standard."],
+        ["Complete: «Поезд ___ в восемь часов.»", ["отправляться", "отправляется", "отправляюсь", "отправляются"], 1, "Поезд is third-person singular: отправляется."],
+        ["How do you ask for a ticket politely?", ["Дайте билет до Казани, пожалуйста.", "Где билет Казань?", "Билет есть Казань?", "Мне Казань дать."], 0, "«Билет до + city, пожалуйста» is polite and standard."],
+        ["Choose the right verb of motion (on foot vs by transport): “Я сейчас ___ на вокзал на такси.”", ["иду", "еду", "хожу", "езжу"], 1, "Use unidirectional «ехать» (я еду) for going somewhere right now by vehicle."],
       ],
     },
     {
@@ -62,8 +63,9 @@ export const russianLevelContent: Record<Exclude<CefrLevel, "A1">, LevelContentS
         ["Счёт, пожалуйста.", "The bill, please."],
       ],
       grammarChecks: [
-        ["Polite order: „___ чашку кофе, пожалуйста.“", ["Я хотел бы", "Я хочу быть", "Я хочу", "Дай быть"], 0, "„Я хотел бы ...“ is the standard polite order."],
-        ["Which phrase means “too expensive”?", ["слишком дорого", "очень рано", "немного дорого", "совсем дешёво"], 0, "„слишком“ means too / excessively."],
+        ["Polite order: «___ чашку кофе, пожалуйста.»", ["Я хотел бы", "Я хочу быть", "Я хочу", "Дай быть"], 0, "«Я хотел бы ...» is the standard polite order."],
+        ["Which phrase means “too expensive”?", ["слишком дорого", "очень рано", "немного дорого", "совсем дешёво"], 0, "«слишком» means too / excessively."],
+        ["Complete with genitive after «нет» (there is no bread): “У нас нет ___.”", ["хлеб", "хлеба", "хлебу", "хлебом"], 1, "Absence with «нет» always requires the Genitive case: «нет хлеба»."],
       ],
     },
     {
@@ -83,8 +85,8 @@ export const russianLevelContent: Record<Exclude<CefrLevel, "A1">, LevelContentS
         ["Давай встретимся в субботу в пять?", "Shall we meet on Saturday at five?"],
       ],
       grammarChecks: [
-        ["Choose the correct past sentence.", ["Вчера я посещаю друга.", "Вчера я посетил друга.", "Вчера я буду посещать друга.", "Вчера посетить я друга."], 1, "„вчера“ signals completed past: посетил."],
-        ["Which sentence proposes a meeting?", ["Давай встретимся в субботу?", "Мы встретились в субботу.", "Встречаться в субботу я.", "В субботу я встречал."], 0, "„Давай + verb“ makes a suggestion: давай встретимся."],
+        ["Choose the correct past sentence.", ["Вчера я посещаю друга.", "Вчера я посетил друга.", "Вчера я буду посещать друга.", "Вчера посетить я друга."], 1, "«вчера» signals completed past: посетил."],
+        ["Which sentence proposes a meeting?", ["Давай встретимся в субботу?", "Мы встретились в субботу.", "Встречаться в субботу я.", "В субботу я встречал."], 0, "«Давай + verb» makes a suggestion: давай встретимся."],
       ],
     },
   ],
@@ -107,7 +109,7 @@ export const russianLevelContent: Record<Exclude<CefrLevel, "A1">, LevelContentS
       ],
       grammarChecks: [
         ["Choose the correct sentence about life experience.", ["Я уже был в Москве один раз.", "Я уже быть в Москве один раз.", "Я был в Москве вчера один раз.", "Я уже буду в Москве один раз."], 0, "Past imperfective был expresses life experience."],
-        ["Complete: „Это было ___ , чем я ожидал.“", ["интереснее", "интересный", "самый интересный", "очень интересный"], 0, "Comparative with „чем“: интереснее, чем."],
+        ["Complete: «Это было ___ , чем я ожидал.»", ["интереснее", "интересный", "самый интересный", "очень интересный"], 0, "Comparative with «чем»: интереснее, чем."],
       ],
     },
     {
@@ -127,8 +129,8 @@ export const russianLevelContent: Record<Exclude<CefrLevel, "A1">, LevelContentS
         ["По моему мнению, эти усилия стоят того.", "In my opinion, the effort is worthwhile."],
       ],
       grammarChecks: [
-        ["Complete: „Это коллега, ___ объяснил мне проект.“", ["которая", "который", "которого", "где"], 1, "„коллега“ is masculine; avoir/subject pronoun is который."],
-        ["Which connector expresses contrast?", ["поэтому", "хотя", "кроме того", "следовательно"], 1, "„хотя“ means although."],
+        ["Complete: «Это коллега, ___ объяснил мне проект.»", ["которая", "который", "которого", "где"], 1, "«объяснил» is masculine past tense, so the nominative relative pronoun is «который»."],
+        ["Which connector expresses contrast?", ["поэтому", "хотя", "кроме того", "следовательно"], 1, "«хотя» means although."],
       ],
     },
     {
@@ -148,8 +150,9 @@ export const russianLevelContent: Record<Exclude<CefrLevel, "A1">, LevelContentS
         ["Собеседование состоится в четверг.", "The job interview is on Thursday."],
       ],
       grammarChecks: [
-        ["What does „подавать заявление на должность“ mean?", ["To resign", "To apply for a position", "To change departments", "To found a company"], 1, "„подавать заявление“ means to submit an application."],
-        ["Complete: „Я ___ заявление на эту должность.“", ["подал", "подавать", "буду подавать", "подаю быть"], 0, "Completed application: подал заявление."],
+        ["What does «подавать заявление на должность» mean?", ["To resign", "To apply for a position", "To change departments", "To found a company"], 1, "«подавать заявление» means to submit an application."],
+        ["Complete: «Я ___ заявление на эту должность.»", ["подал", "подавать", "буду подавать", "подаю быть"], 0, "Completed application: подал заявление."],
+        ["Complete with instrumental case for professions: “Она работает ___ в Москве.”", ["инженер", "инженером", "инженера", "инженеру"], 1, "Professions after «работать» take the Instrumental case: «работать инженером»."],
       ],
     },
     {
@@ -169,8 +172,8 @@ export const russianLevelContent: Record<Exclude<CefrLevel, "A1">, LevelContentS
         ["Не могли бы вы передать это сообщение?", "Could you pass on this message?"],
       ],
       grammarChecks: [
-        ["Which sentence gives polite advice?", ["Ты должен сразу идти к врачу.", "Если бы я был на твоём месте, я бы пошёл к врачу.", "Иди к врачу!", "К врачу тебе идти."], 1, "„Если бы я был на твоём месте, я бы ...“ is polite conditional advice."],
-        ["Complete: „Я приглашаю тебя ___ ужин.“", ["на", "в", "с", "к"], 0, "„приглашать на + event“: пригласить на ужин."],
+        ["Which sentence gives polite advice?", ["Ты должен сразу идти к врачу.", "Если бы я был на твоём месте, я бы пошёл к врачу.", "Иди к врачу!", "К врачу тебе идти."], 1, "«Если бы я был на твоём месте, я бы ...» is polite conditional advice."],
+        ["Complete: «Я приглашаю тебя ___ ужин.»", ["на", "в", "с", "к"], 0, "«приглашать на + event»: пригласить на ужин."],
       ],
     },
   ],
@@ -192,8 +195,8 @@ export const russianLevelContent: Record<Exclude<CefrLevel, "A1">, LevelContentS
         ["В то время как некоторые соглашались, другие высказывали сомнения.", "While some agreed, others expressed doubts."],
       ],
       grammarChecks: [
-        ["Which connector means “nevertheless”?", ["поэтому", "тем не менее", "как только", "в то время как"], 1, "„тем не менее“ means nevertheless."],
-        ["What happened? „Мера не была отменена, а пересмотрена.“", ["It was abolished.", "It was revised.", "It was ignored.", "It was left unchanged."], 1, "„не ... а ...“ contrasts отменена with пересмотрена."],
+        ["Which connector means “nevertheless”?", ["поэтому", "тем не менее", "как только", "в то время как"], 1, "«тем не менее» means nevertheless."],
+        ["What happened? «Мера не была отменена, а пересмотрена.»", ["It was abolished.", "It was revised.", "It was ignored.", "It was left unchanged."], 1, "«не ... а ...» contrasts отменена with пересмотрена."],
       ],
     },
     {
@@ -213,8 +216,8 @@ export const russianLevelContent: Record<Exclude<CefrLevel, "A1">, LevelContentS
         ["Новые меры были критически оценены населением.", "The new measures were critically assessed by the public."],
       ],
       grammarChecks: [
-        ["Complete: „Решение ___ комиссией.“", ["было принято", "приняло", "есть принять", "будет принято быть"], 0, "Past passive: было принято (neuter agreeing with решение)."],
-        ["Which phrase means “to affect”?", ["подавать заявление", "влиять на", "вспоминать", "отказываться от"], 1, "„влиять на + accusative“ means to influence or affect."],
+        ["Complete: «Решение ___ комиссией.»", ["было принято", "приняло", "есть принять", "будет принято быть"], 0, "Past passive: было принято (neuter agreeing with решение)."],
+        ["Which phrase means “to affect”?", ["подавать заявление", "влиять на", "вспоминать", "отказываться от"], 1, "«влиять на + accusative» means to influence or affect."],
       ],
     },
     {
@@ -234,8 +237,8 @@ export const russianLevelContent: Record<Exclude<CefrLevel, "A1">, LevelContentS
         ["Мы достигли соглашения об ответственности.", "We reached an agreement on responsibilities."],
       ],
       grammarChecks: [
-        ["Which response supports a proposal while acknowledging a concern?", ["Мне всё равно.", "Предложение разумно, при условии что расходы останутся прозрачными.", "У меня нет времени.", "Может, завтра."], 1, "„при условии что“ introduces a constructive condition."],
-        ["Complete: „Отчёт ___ быть представлен до пятницы.“", ["должен", "имеет", "есть", "будет иметь"], 0, "„должен быть представлен“ expresses obligation in the passive."],
+        ["Which response supports a proposal while acknowledging a concern?", ["Мне всё равно.", "Предложение разумно, при условии что расходы останутся прозрачными.", "У меня нет времени.", "Может, завтра."], 1, "«при условии что» introduces a constructive condition."],
+        ["Complete: «Отчёт ___ быть представлен до пятницы.»", ["должен", "имеет", "есть", "будет иметь"], 0, "«должен быть представлен» expresses obligation in the passive."],
       ],
     },
     {
@@ -255,8 +258,8 @@ export const russianLevelContent: Record<Exclude<CefrLevel, "A1">, LevelContentS
         ["Если бы у нас было больше времени, мы могли бы рассмотреть оба варианта.", "If we had more time, we could examine both options."],
       ],
       grammarChecks: [
-        ["Complete: „Я хотел бы узнать, ___ вы помочь мне.“", ["смогли бы", "можете", "смогли иметь", "помочь"], 0, "„смогли бы“ is conditional and polite in indirect questions."],
-        ["Which is an unreal conditional?", ["Если идёт дождь, мы остаёмся дома.", "Если бы у нас было больше времени, мы бы пришли.", "Когда я пришёл, уже была ночь.", "Потому что пошёл дождь, мы остались дома."], 1, "„если бы ... было ... бы пришли“ is an unreal conditional."],
+        ["Complete: «Я хотел бы узнать, ___ вы помочь мне.»", ["смогли бы", "можете", "смогли иметь", "помочь"], 0, "«смогли бы» is conditional and polite in indirect questions."],
+        ["Which is an unreal conditional?", ["Если идёт дождь, мы остаёмся дома.", "Если бы у нас было больше времени, мы бы пришли.", "Когда я пришёл, уже была ночь.", "Потому что пошёл дождь, мы остались дома."], 1, "«если бы ... было ... бы пришли» is an unreal conditional."],
       ],
     },
   ],
@@ -278,8 +281,8 @@ export const russianLevelContent: Record<Exclude<CefrLevel, "A1">, LevelContentS
         ["Формулировка допускает большую точность.", "The wording allows for greater precision."],
       ],
       grammarChecks: [
-        ["Which expression means “notwithstanding the objections”?", ["несмотря на возражения", "из-за возражений", "вместо возражений", "при отсутствии возражений"], 0, "„несмотря на“ means despite / notwithstanding."],
-        ["Which opening fits a formal written objection?", ["Эй, это не годится!", "Настоящим я заявляю возражение.", "Ну, я против.", "Это ужасно."], 1, "„Настоящим ...“ is formal written register."],
+        ["Which expression means “notwithstanding the objections”?", ["несмотря на возражения", "из-за возражений", "вместо возражений", "при отсутствии возражений"], 0, "«несмотря на» means despite / notwithstanding."],
+        ["Which opening fits a formal written objection?", ["Эй, это не годится!", "Настоящим я заявляю возражение.", "Ну, я против.", "Это ужасно."], 1, "«Настоящим ...» is formal written register."],
       ],
     },
     {
@@ -299,7 +302,7 @@ export const russianLevelContent: Record<Exclude<CefrLevel, "A1">, LevelContentS
         ["Автор признаёт противоположную позицию, не принимая её.", "The author acknowledges the opposing position without adopting it."],
       ],
       grammarChecks: [
-        ["„Исследование свидетельствует о том, что ...“ means:", ["The study proves definitively.", "The study indicates / suggests.", "The study denies.", "The study commissions."], 1, "„свидетельствовать о“ indicates evidence rather than absolute proof."],
+        ["«Исследование свидетельствует о том, что ...» means:", ["The study proves definitively.", "The study indicates / suggests.", "The study denies.", "The study commissions."], 1, "«свидетельствовать о» indicates evidence rather than absolute proof."],
         ["Choose the correct reported speech.", ["Представительница заявила, что результаты ещё предварительные.", "Представительница заявила, что результаты были бы ещё предварительные.", "Представительница заявила, что результаты будут ещё предварительные.", "Представительница заявила, что результаты быть ещё предварительные."], 0, "Reported assertion after a past verb keeps the indicative in Russian."],
       ],
     },
@@ -320,8 +323,8 @@ export const russianLevelContent: Record<Exclude<CefrLevel, "A1">, LevelContentS
         ["Законность процедуры была проверена.", "The lawfulness of the procedure was examined."],
       ],
       grammarChecks: [
-        ["Which modal expresses a binding rule?", ["Мог бы", "Следовало бы", "Должен", "Хотел бы"], 2, "„должен“ states a binding obligation."],
-        ["„За отсутствием обоснований“ means:", ["Because of the reasoning", "For lack of justification", "Despite the reasoning", "Regarding the reasoning"], 1, "„за отсутствием“ means for want of."],
+        ["Which modal expresses a binding rule?", ["Мог бы", "Следовало бы", "Должен", "Хотел бы"], 2, "«должен» states a binding obligation."],
+        ["«За отсутствием обоснований» means:", ["Because of the reasoning", "For lack of justification", "Despite the reasoning", "Regarding the reasoning"], 1, "«за отсутствием» means for want of."],
       ],
     },
     {
@@ -341,8 +344,8 @@ export const russianLevelContent: Record<Exclude<CefrLevel, "A1">, LevelContentS
         ["Решение действует при условии окончательной проверки.", "The decision applies subject to final review."],
       ],
       grammarChecks: [
-        ["Which phrase politely concedes a point?", ["Это неверно.", "Я признаю, что ...", "Меня это не интересует.", "Я настаиваю на том, что ..."], 1, "„Я признаю, что ...“ concedes a point in measured register."],
-        ["„При условии окончательной проверки“ means:", ["In addition to final review", "Subject to final review", "Instead of final review", "Regardless of final review"], 1, "„при условии“ introduces a condition or reservation."],
+        ["Which phrase politely concedes a point?", ["Это неверно.", "Я признаю, что ...", "Меня это не интересует.", "Я настаиваю на том, что ..."], 1, "«Я признаю, что ...» concedes a point in measured register."],
+        ["«При условии окончательной проверки» means:", ["In addition to final review", "Subject to final review", "Instead of final review", "Regardless of final review"], 1, "«при условии» introduces a condition or reservation."],
       ],
     },
   ],
@@ -364,8 +367,8 @@ export const russianLevelContent: Record<Exclude<CefrLevel, "A1">, LevelContentS
         ["Подтекст её ответа было трудно не заметить.", "The subtext of her reply was hard to miss."],
       ],
       grammarChecks: [
-        ["Which expression describes a grossly inadequate remedy?", ["капля в море", "прыгнуть с головой", "попасть в яблочко", "выкарабкаться"], 0, "„капля в море“ means a tiny contribution to a huge problem."],
-        ["What does „попасть в яблочко“ mean?", ["To miss the point", "To hit the nail on the head", "To change the subject", "To postpone a decision"], 1, "It means to identify the essential point precisely."],
+        ["Which expression describes a grossly inadequate remedy?", ["капля в море", "прыгнуть с головой", "попасть в яблочко", "выкарабкаться"], 0, "«капля в море» means a tiny contribution to a huge problem."],
+        ["What does «попасть в яблочко» mean?", ["To miss the point", "To hit the nail on the head", "To change the subject", "To postpone a decision"], 1, "It means to identify the essential point precisely."],
       ],
     },
     {
@@ -385,7 +388,7 @@ export const russianLevelContent: Record<Exclude<CefrLevel, "A1">, LevelContentS
         ["Постановка проблемы проступает уже в первом абзаце.", "The problem statement already emerges in the first paragraph."],
       ],
       grammarChecks: [
-        ["„Дальнозначимость решения“ refers to:", ["Its immediate cost", "Its far-reaching significance", "Its exact wording", "Its popularity"], 1, "„дальнозначимость“ denotes wide and lasting consequence."],
+        ["«Дальнозначимость решения» refers to:", ["Its immediate cost", "Its far-reaching significance", "Its exact wording", "Its popularity"], 1, "«дальнозначимость» denotes wide and lasting consequence."],
         ["Choose the correct sentence.", ["Результаты проступают лишь спустя годы.", "Результаты проступать лишь спустя годы.", "Результаты проступают быть лишь спустя годы.", "Результаты проступали быть лишь спустя годы."], 0, "Present imperfective проступают agrees with plural результаты."],
       ],
     },
@@ -407,7 +410,7 @@ export const russianLevelContent: Record<Exclude<CefrLevel, "A1">, LevelContentS
       ],
       grammarChecks: [
         ["Which sentence uses the most precise formal register?", ["Всё пошло не так.", "Предприятие потерпело неудачу из-за ряда структурных препятствий.", "Было довольно сложно.", "Не очень получилось."], 1, "Nominal style and precise lexis suit high-register discourse."],
-        ["„Соглашение предполагает взаимные уступки“ means:", ["It rules out concessions", "It requires concessions on both sides", "It replaces concessions", "It delays concessions"], 1, "„предполагает“ here means presupposes or requires."],
+        ["«Соглашение предполагает взаимные уступки» means:", ["It rules out concessions", "It requires concessions on both sides", "It replaces concessions", "It delays concessions"], 1, "«предполагает» here means presupposes or requires."],
       ],
     },
     {
@@ -427,8 +430,8 @@ export const russianLevelContent: Record<Exclude<CefrLevel, "A1">, LevelContentS
         ["Фокус внимания — уравновешенность изложения.", "The focus is on the balance of the presentation."],
       ],
       grammarChecks: [
-        ["Which sentence contains a concessive clause with correct word order?", ["Хотя данные были неполными, чёткая закономерность проявилась.", "Хотя были данные неполными, чёткая закономерность проявилась.", "Хотя данные неполными были, проявилась закономерность чёткая.", "Хотя данные были неполными, проявилась ли закономерность чёткая."], 0, "„хотя“ takes normal subject–verb order; the main clause follows."],
-        ["„Уместность“ means:", ["Ambiguity", "Relevance / appropriacy", "Delay", "Opposition"], 1, "„уместность“ denotes suitability to context."],
+        ["Which sentence contains a concessive clause with correct word order?", ["Хотя данные были неполными, чёткая закономерность проявилась.", "Хотя были данные неполными, чёткая закономерность проявилась.", "Хотя данные неполными были, проявилась закономерность чёткая.", "Хотя данные были неполными, проявилась ли закономерность чёткая."], 0, "«хотя» takes normal subject–verb order; the main clause follows."],
+        ["«Уместность» means:", ["Ambiguity", "Relevance / appropriacy", "Delay", "Opposition"], 1, "«уместность» denotes suitability to context."],
       ],
     },
   ],

@@ -2,12 +2,14 @@
 
 import { motion, useReducedMotion } from "framer-motion";
 import { useState } from "react";
+import Link from "next/link";
 import { Menu, Moon, Sun, Bell, LogOut, Volume2, VolumeX } from "lucide-react";
 import { usePathname, useRouter } from "next/navigation";
 import { useTheme } from "@/providers/theme-provider";
 import { useLocale } from "@/providers/locale-provider";
 import { useSoundEffects } from "@/providers/sound-provider";
 import { useUserPreferences } from "@/features/settings/hooks/use-user-preferences";
+import { UserAvatar } from "@/components/ui/user-avatar";
 import { LocaleSwitcher } from "./locale-switcher";
 import { requestJson } from "@/lib/api-client";
 import { resetAccountData } from "@/lib/account-client";
@@ -133,10 +135,15 @@ export function AppHeader({
 
         <div className="hidden h-8 w-px bg-border sm:block" />
 
-        <div className="flex items-center gap-2 rounded-xl p-1.5">
-          <div className="flex h-9 w-9 items-center justify-center rounded-full bg-primary/10 text-sm font-bold text-primary">
-            {preferences.displayName.charAt(0).toUpperCase()}
-          </div>
+        <Link
+          href="/settings"
+          className="flex items-center gap-2.5 rounded-xl p-1.5 transition hover:bg-background"
+        >
+          <UserAvatar
+            avatarId={preferences.avatarId}
+            displayName={preferences.displayName}
+            size="sm"
+          />
           <div className="hidden text-start sm:block">
             <p className="max-w-32 truncate text-xs font-bold">
               {preferences.displayName}
@@ -145,7 +152,7 @@ export function AppHeader({
               {t("nav.linguisticEnthusiast")}
             </p>
           </div>
-        </div>
+        </Link>
         <button
           type="button"
           onClick={signOut}

@@ -22,6 +22,7 @@ export const germanLevelContent: Record<Exclude<CefrLevel, "A1">, LevelContentSe
       grammarChecks: [
         ["Which sentence says “I get up at seven”?", ["Ich gehe um sieben auf.", "Ich stehe um sieben auf.", "Ich mache um sieben auf.", "Ich komme um sieben auf."], 1, "Separable verb: aufstehen → Ich stehe ... auf."],
         ["Complete: „Ich ___ Kaffee.“", ["trink immer", "immer trinke", "trinke immer", "immer trinkst"], 2, "The verb is in second position; frequency adverbs follow the verb."],
+        ["Choose the correct V2 word order starting with „Morgens“:", ["Morgens ich stehe früh auf.", "Morgens stehe ich früh auf.", "Morgens aufstehe ich früh.", "Morgens ich früh stehe auf."], 1, "In German main clauses, the conjugated verb stays in position 2 after an initial time adverb."],
       ],
     },
     {
@@ -43,6 +44,7 @@ export const germanLevelContent: Record<Exclude<CefrLevel, "A1">, LevelContentSe
       grammarChecks: [
         ["Choose the correct sentence about the train.", ["Der Zug fährt um 14:30 Uhr ab.", "Der Zug abfährt um 14:30 Uhr.", "Der Zug fährt ab um 14:30 Uhr.", "Der Zug fährt um 14:30 Uhr an."], 0, "The separable prefix goes to the end: fährt ... ab."],
         ["Complete: „Ich ___ ein Doppelzimmer reserviert.“", ["habe", "bin", "werde", "hätte gern"], 0, "Reservieren takes haben in the perfect: ich habe reserviert."],
+        ["Complete with mit + dative: „Ich fahre mit ___ Zug nach München.“", ["der", "den", "dem", "des"], 2, "The preposition „mit“ always governs the dative: der Zug → dem Zug."],
       ],
     },
     {
@@ -85,6 +87,7 @@ export const germanLevelContent: Record<Exclude<CefrLevel, "A1">, LevelContentSe
       grammarChecks: [
         ["Choose the correct sentence about yesterday.", ["Gestern besuche ich meine Freundin.", "Gestern habe ich meine Freundin besucht.", "Gestern bin ich meine Freundin besucht.", "Gestern besucht ich meine Freundin."], 1, "Most verbs form the perfect with haben: habe ... besucht."],
         ["Which sentence expresses a plan for tomorrow?", ["Morgen gehe ich ins Kino.", "Morgen gegangen ich ins Kino.", "Morgen bin ich ins Kino gehen.", "Morgen gehe ich ins Kino gegangen."], 0, "German often uses the present with a future time expression: morgen gehe ich."],
+        ["Choose the right auxiliary for movement: „Gestern ___ wir nach Köln gefahren.“", ["haben", "sind", "werden", "waren"], 1, "Verbs of motion from A to B take „sein“ in the Perfekt: wir sind gefahren."],
       ],
     },
   ],
@@ -129,6 +132,7 @@ export const germanLevelContent: Record<Exclude<CefrLevel, "A1">, LevelContentSe
       grammarChecks: [
         ["Complete: „Das ist die Kollegin, ___ mir das Projekt erklärt hat.“", ["der", "die", "den", "das"], 1, "„Kollegin“ is feminine, so the relative pronoun is die."],
         ["Which connector expresses a contrast?", ["deshalb", "obwohl", "außerdem", "deswegen"], 1, "„obwohl“ means although and introduces a contrast."],
+        ["Choose the correct verb-final clause with „weil“:", ["Ich bleibe zu Hause, weil ich habe keine Zeit.", "Ich bleibe zu Hause, weil ich keine Zeit habe.", "Ich bleibe zu Hause, weil habe ich keine Zeit.", "Ich bleibe zu Hause, weil keine Zeit ich habe."], 1, "Subordinating conjunctions like „weil“ send the conjugated verb to the end."],
       ],
     },
     {

@@ -12,6 +12,7 @@ test("preferences are normalized and an empty display name is rejected", () => {
 
   assert.deepEqual(saved, {
     displayName: "Sam",
+    avatarId: "fox",
     weeklyLessonGoal: 7,
     learningFocus: "lessons",
     activeCourseId: "german-a1",
@@ -86,5 +87,16 @@ test("sound preference persists and defaults to enabled", () => {
     normalizePreferences({ displayName: "Sam", soundEnabled: "no" })
       .soundEnabled,
     true,
+  );
+});
+
+test("avatar selection persists and unknown avatars default to fox", () => {
+  assert.equal(
+    normalizePreferences({ displayName: "Sam", avatarId: "owl" }).avatarId,
+    "owl",
+  );
+  assert.equal(
+    normalizePreferences({ displayName: "Sam", avatarId: "unknown" }).avatarId,
+    "fox",
   );
 });

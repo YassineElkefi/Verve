@@ -21,7 +21,7 @@ export const italianLevelContent: Record<Exclude<CefrLevel, "A1">, LevelContentS
       ],
       grammarChecks: [
         ["Which sentence says “I wake up at seven”?", ["Mi sveglio alle sette.", "Sveglio mi alle sette.", "Mi sveglio a sette.", "Si sveglio alle sette."], 0, "The reflexive pronoun precedes the verb: mi sveglio."],
-        ["How do you say “I never work”?", ["Non lavoro mai.", "Non mai lavoro.", "Lavoro non mai.", "Mai non lavoro."], 0, "„non ... mai“ brackets the verb."],
+        ["How do you say “I never work”?", ["Non lavoro mai.", "Non mai lavoro.", "Lavoro non mai.", "Mai non lavoro."], 0, "“non ... mai” brackets the verb."],
       ],
     },
     {
@@ -41,8 +41,9 @@ export const italianLevelContent: Record<Exclude<CefrLevel, "A1">, LevelContentS
         ["Da quale binario parte il treno?", "From which platform does the train leave?"],
       ],
       grammarChecks: [
-        ["Complete: „Il treno ___ alle otto.“", ["partire", "parte", "parto", "parti"], 1, "Il treno is third-person singular: parte."],
-        ["How do you ask for a ticket politely?", ["Un biglietto per Roma, per favore.", "Dove biglietto Roma?", "Un biglietto è Roma?", "Dammi Roma."], 0, "„Un biglietto per + destination, per favore“ is standard."],
+        ["Complete: “Il treno ___ alle otto.”", ["partire", "parte", "parto", "parti"], 1, "Il treno is third-person singular: parte."],
+        ["How do you ask for a ticket politely?", ["Un biglietto per Roma, per favore.", "Dove biglietto Roma?", "Un biglietto è Roma?", "Dammi Roma."], 0, "“Un biglietto per + destination, per favore” is standard."],
+        ["Choose the right articulated preposition: “Il treno arriva ___ binario 4.”", ["a il", "al", "nel il", "su il"], 1, "Italian combines “a + il” into the articulated preposition “al”."],
       ],
     },
     {
@@ -62,8 +63,8 @@ export const italianLevelContent: Record<Exclude<CefrLevel, "A1">, LevelContentS
         ["Il conto, per favore.", "The bill, please."],
       ],
       grammarChecks: [
-        ["Polite order: „___ un caffè, per favore.“", ["Vorrei", "Voglio essere", "Ho volere", "Sarei volere"], 0, "„Vorrei ...“ is the standard polite order."],
-        ["Which agreement is correct?", ["È troppo caro.", "È troppo cara.", "È troppo cari.", "È troppo care."], 0, "„troppo caro“ agrees with a masculine singular noun."],
+        ["Polite order: “___ un caffè, per favore.”", ["Vorrei", "Voglio essere", "Ho volere", "Sarei volere"], 0, "“Vorrei ...” is the standard polite order."],
+        ["Which agreement is correct?", ["È troppo caro.", "È troppo cara.", "È troppo cari.", "È troppo care."], 0, "“troppo caro” agrees with a masculine singular noun."],
       ],
     },
     {
@@ -84,7 +85,7 @@ export const italianLevelContent: Record<Exclude<CefrLevel, "A1">, LevelContentS
       ],
       grammarChecks: [
         ["Choose the correct passato prossimo.", ["Ieri visito la mia amica.", "Ieri ho visitato la mia amica.", "Ieri visiting la mia amica.", "Ieri ho visitare la mia amica."], 1, "Ieri signals a completed action: ho visitato."],
-        ["Which sentence uses the near future?", ["Domani vado al cinema.", "Domani sono andato al cinema.", "Domani andare io al cinema.", "Domani ero al cinema."], 0, "„vado al cinema“ with domani expresses a near-future plan."],
+        ["Which sentence uses the near future?", ["Domani vado al cinema.", "Domani sono andato al cinema.", "Domani andare io al cinema.", "Domani ero al cinema."], 0, "“vado al cinema” with domani expresses a near-future plan."],
       ],
     },
   ],
@@ -107,7 +108,7 @@ export const italianLevelContent: Record<Exclude<CefrLevel, "A1">, LevelContentS
       ],
       grammarChecks: [
         ["Choose the correct passato prossimo with andare.", ["Sono già andato a Roma.", "Ho già andato a Roma.", "Sono già andare a Roma.", "Ho già stato andato a Roma."], 0, "Andare uses essere in the passato prossimo: sono andato(a)."],
-        ["Complete: „È ___ di quanto pensassi.“", ["più interessante", "molto interessante", "il più interessante", "così interessante"], 0, "„più ... di quanto“ forms a comparison."],
+        ["Complete: “È ___ di quanto pensassi.”", ["più interessante", "molto interessante", "il più interessante", "così interessante"], 0, "“più ... di quanto” forms a comparison."],
       ],
     },
     {
@@ -127,8 +128,9 @@ export const italianLevelContent: Record<Exclude<CefrLevel, "A1">, LevelContentS
         ["Secondo me, lo sforzo vale la pena.", "In my opinion, the effort is worthwhile."],
       ],
       grammarChecks: [
-        ["Complete: „Questa è la collega ___ mi ha spiegato il progetto.“", ["che", "cui", "di cui", "dove"], 0, "„che“ is the subject of mi ha spiegato."],
-        ["Which connector expresses contrast?", ["per questo", "anche se", "inoltre", "quindi"], 1, "„anche se“ means although / even though."],
+        ["Complete: “Questa è la collega ___ mi ha spiegato il progetto.”", ["che", "cui", "di cui", "dove"], 0, "“che” is the subject of mi ha spiegato."],
+        ["Which connector expresses contrast?", ["per questo", "anche se", "inoltre", "quindi"], 1, "“anche se” means although / even though."],
+        ["Complete with the congiuntivo presente: “Penso che questo progetto ___ molto utile.”", ["è", "sia", "era", "sarà"], 1, "Verbs of opinion like “pensare che” trigger the Italian subjunctive: “sia”."],
       ],
     },
     {
@@ -148,8 +150,8 @@ export const italianLevelContent: Record<Exclude<CefrLevel, "A1">, LevelContentS
         ["Il colloquio di lavoro è giovedì.", "The job interview is on Thursday."],
       ],
       grammarChecks: [
-        ["What does „candidarsi a un posto“ mean?", ["To resign", "To apply for a position", "To change departments", "To found a company"], 1, "„candidarsi a“ means to apply for."],
-        ["Complete: „Mi ___ al posto.“", ["sono candidato", "ho candidato", "candidato", "candidarmi"], 0, "Reflexive with essere: mi sono candidato(a)."],
+        ["What does “candidarsi a un posto” mean?", ["To resign", "To apply for a position", "To change departments", "To found a company"], 1, "“candidarsi a” means to apply for."],
+        ["Complete: “Mi ___ al posto.”", ["sono candidato", "ho candidato", "candidato", "candidarmi"], 0, "Reflexive with essere: mi sono candidato(a)."],
       ],
     },
     {
@@ -169,8 +171,8 @@ export const italianLevelContent: Record<Exclude<CefrLevel, "A1">, LevelContentS
         ["Può passargli questo messaggio, per favore?", "Could you pass on this message?"],
       ],
       grammarChecks: [
-        ["Which sentence gives polite advice?", ["Devi andare dal medico subito.", "Se fossi in te, andrei dal medico.", "Vai dal medico!", "Dal medico andrei tu."], 1, "„Se fossi in te, andrei ...“ is polite conditional advice."],
-        ["Complete: „Ti invito ___ cena.“", ["per", "a", "con", "in"], 1, "„invitare a + infinitive“: invitare a cena."],
+        ["Which sentence gives polite advice?", ["Devi andare dal medico subito.", "Se fossi in te, andrei dal medico.", "Vai dal medico!", "Dal medico andrei tu."], 1, "“Se fossi in te, andrei ...” is polite conditional advice."],
+        ["Complete: “Ti invito ___ cena.”", ["per", "a", "con", "in"], 1, "“invitare a + infinitive”: invitare a cena."],
       ],
     },
   ],
@@ -192,8 +194,8 @@ export const italianLevelContent: Record<Exclude<CefrLevel, "A1">, LevelContentS
         ["Mentre alcuni approvavano, altri sollevavano dubbi.", "While some approved, others raised doubts."],
       ],
       grammarChecks: [
-        ["Which connector means “nevertheless”?", ["per questo", "nondimeno", "non appena", "mentre"], 1, "„nondimeno“ means nevertheless."],
-        ["What happened? „La misura non è stata abolita, ma riveduta.“", ["It was abolished.", "It was revised.", "It was ignored.", "It was introduced unchanged."], 1, "„non ... ma ...“ contrasts abolished with revised."],
+        ["Which connector means “nevertheless”?", ["per questo", "nondimeno", "non appena", "mentre"], 1, "“nondimeno” means nevertheless."],
+        ["What happened? “La misura non è stata abolita, ma riveduta.”", ["It was abolished.", "It was revised.", "It was ignored.", "It was introduced unchanged."], 1, "“non ... ma ...” contrasts abolished with revised."],
       ],
     },
     {
@@ -213,8 +215,8 @@ export const italianLevelContent: Record<Exclude<CefrLevel, "A1">, LevelContentS
         ["La popolazione ha valutato con attenzione le nuove misure.", "The public carefully assessed the new measures."],
       ],
       grammarChecks: [
-        ["Complete: „La decisione ___ dalla commissione.“", ["è stata presa", "ha preso", "è prendere", "ha stato presa"], 0, "Passive in passato prossimo: è stata presa."],
-        ["Which phrase means “to affect”?", ["candidarsi a", "incidere su", "ricordarsi di", "rinunciare a"], 1, "„incidere su“ means to have an impact on."],
+        ["Complete: “La decisione ___ dalla commissione.”", ["è stata presa", "ha preso", "è prendere", "ha stato presa"], 0, "Passive in passato prossimo: è stata presa."],
+        ["Which phrase means “to affect”?", ["candidarsi a", "incidere su", "ricordarsi di", "rinunciare a"], 1, "“incidere su” means to have an impact on."],
       ],
     },
     {
@@ -234,8 +236,8 @@ export const italianLevelContent: Record<Exclude<CefrLevel, "A1">, LevelContentS
         ["Abbiamo raggiunto un accordo sulle responsabilità.", "We reached an agreement on responsibilities."],
       ],
       grammarChecks: [
-        ["Which response supports a proposal while acknowledging a concern?", ["Non mi interessa.", "La proposta è sensata purché i costi restino trasparenti.", "Non ho tempo.", "Forse domani."], 1, "„purché“ introduces a constructive condition."],
-        ["Complete: „Il rapporto ___ presentato entro venerdì.“", ["deve essere", "ha", "è stato essere", "avrà"], 0, "„deve essere + past participle“ expresses passive obligation."],
+        ["Which response supports a proposal while acknowledging a concern?", ["Non mi interessa.", "La proposta è sensata purché i costi restino trasparenti.", "Non ho tempo.", "Forse domani."], 1, "“purché” introduces a constructive condition."],
+        ["Complete: “Il rapporto ___ presentato entro venerdì.”", ["deve essere", "ha", "è stato essere", "avrà"], 0, "“deve essere + past participle” expresses passive obligation."],
       ],
     },
     {
@@ -255,8 +257,8 @@ export const italianLevelContent: Record<Exclude<CefrLevel, "A1">, LevelContentS
         ["Se avessimo più tempo, potremmo esaminare entrambe le opzioni.", "If we had more time, we could examine both options."],
       ],
       grammarChecks: [
-        ["Complete: „Vorrei sapere se ___ aiutarmi.“", ["potessi", "puoi", "potessi avere", "potere"], 0, "„potessi“ (imperfect subjunctive) is polite in indirect questions."],
-        ["Which is an unreal conditional?", ["Se piove, restiamo a casa.", "Se avessimo più tempo, verremmo.", "Quando sono arrivato, era già notte.", "Perché ha piovuto, siamo rimasti."], 1, "„avessimo ... verremmo“ forms an unreal conditional."],
+        ["Complete: “Vorrei sapere se ___ aiutarmi.”", ["potessi", "puoi", "potessi avere", "potere"], 0, "“potessi” (imperfect subjunctive) is polite in indirect questions."],
+        ["Which is an unreal conditional?", ["Se piove, restiamo a casa.", "Se avessimo più tempo, verremmo.", "Quando sono arrivato, era già notte.", "Perché ha piovuto, siamo rimasti."], 1, "“avessimo ... verremmo” forms an unreal conditional."],
       ],
     },
   ],
@@ -278,8 +280,8 @@ export const italianLevelContent: Record<Exclude<CefrLevel, "A1">, LevelContentS
         ["La formulazione consente maggiore precisione.", "The wording allows for greater precision."],
       ],
       grammarChecks: [
-        ["Which expression means “notwithstanding the objections”?", ["nonostante le obiezioni", "a causa delle obiezioni", "al posto delle obiezioni", "in assenza di obiezioni"], 0, "„nonostante“ means despite / notwithstanding."],
-        ["Which opening fits a formal written objection?", ["Ehi, non va bene!", "Con la presente deseo sollevare un'obiezione.", "Be', sono contro.", "È una schifezza."], 1, "„Con la presente“ is formal written register."],
+        ["Which expression means “notwithstanding the objections”?", ["nonostante le obiezioni", "a causa delle obiezioni", "al posto delle obiezioni", "in assenza di obiezioni"], 0, "“nonostante” means despite / notwithstanding."],
+        ["Which opening fits a formal written objection?", ["Ehi, non va bene!", "Con la presente deseo sollevare un'obiezione.", "Be', sono contro.", "È una schifezza."], 1, "“Con la presente” is formal written register."],
       ],
     },
     {
@@ -299,8 +301,8 @@ export const italianLevelContent: Record<Exclude<CefrLevel, "A1">, LevelContentS
         ["L'autore riconosce la posizione avversa senza adottarla.", "The author acknowledges the opposing position without adopting it."],
       ],
       grammarChecks: [
-        ["„Lo studio suggerisce che ...“ means:", ["The study proves definitively.", "The study suggests.", "The study denies.", "The study commissions."], 1, "In academic Italian, „suggerire“ means to indicate or imply."],
-        ["Choose the correct subjunctive after „suggerisce che“.", ["la regolarità conti più della durata", "la regolarità conta più della durata", "la regolarità conterà più della durata", "la regolarità contava più della durata"], 0, "„suggerire che“ takes the subjunctive: conti."],
+        ["“Lo studio suggerisce che ...” means:", ["The study proves definitively.", "The study suggests.", "The study denies.", "The study commissions."], 1, "In academic Italian, “suggerire” means to indicate or imply."],
+        ["Choose the correct subjunctive after “suggerisce che”.", ["la regolarità conti più della durata", "la regolarità conta più della durata", "la regolarità conterà più della durata", "la regolarità contava più della durata"], 0, "“suggerire che” takes the subjunctive: conti."],
       ],
     },
     {
@@ -320,8 +322,8 @@ export const italianLevelContent: Record<Exclude<CefrLevel, "A1">, LevelContentS
         ["È stata verificata la legittimità della procedura.", "The lawfulness of the procedure was examined."],
       ],
       grammarChecks: [
-        ["Which modal expresses a binding rule?", ["Potrebbe", "Dovrebbe", "Deve", "Vorrebbe"], 2, "„deve“ states an obligation; „dovrebbe“ is softer advice."],
-        ["„Per mancanza di motivazione“ means:", ["Because of the reasoning", "For lack of reasoning", "Despite the reasoning", "Regarding reasoning"], 1, "„per mancanza di“ means for lack of."],
+        ["Which modal expresses a binding rule?", ["Potrebbe", "Dovrebbe", "Deve", "Vorrebbe"], 2, "“deve” states an obligation; “dovrebbe” is softer advice."],
+        ["“Per mancanza di motivazione” means:", ["Because of the reasoning", "For lack of reasoning", "Despite the reasoning", "Regarding reasoning"], 1, "“per mancanza di” means for lack of."],
       ],
     },
     {
@@ -341,8 +343,8 @@ export const italianLevelContent: Record<Exclude<CefrLevel, "A1">, LevelContentS
         ["La decisione vale salvo verifica finale.", "The decision applies subject to final review."],
       ],
       grammarChecks: [
-        ["Which phrase politely concedes a point?", ["È falso.", "Concedo che ...", "Non mi interessa.", "Insisto sul fatto che ..."], 1, "„Concedo che ...“ concedes a point calmly."],
-        ["„Salvo verifica finale“ means:", ["In addition to final review", "Subject to final review", "Instead of final review", "Regardless of final review"], 1, "„salvo“ introduces a condition or exception."],
+        ["Which phrase politely concedes a point?", ["È falso.", "Concedo che ...", "Non mi interessa.", "Insisto sul fatto che ..."], 1, "“Concedo che ...” concedes a point calmly."],
+        ["“Salvo verifica finale” means:", ["In addition to final review", "Subject to final review", "Instead of final review", "Regardless of final review"], 1, "“salvo” introduces a condition or exception."],
       ],
     },
   ],
@@ -364,8 +366,8 @@ export const italianLevelContent: Record<Exclude<CefrLevel, "A1">, LevelContentS
         ["Il sottotesto della sua risposta era difficile da ignorare.", "The subtext of his reply was hard to ignore."],
       ],
       grammarChecks: [
-        ["Which expression means a superficial remedy?", ["un palliativo", "buttarsi nell'acqua", "colpire nel segno", "tirarsi fuori"], 0, "„un palliativo“ is a makeshift or superficial fix."],
-        ["What does „colpire nel segno“ mean?", ["To miss the point", "To hit the nail on the head", "To change the subject", "To postpone a decision"], 1, "It means to identify the essential point precisely."],
+        ["Which expression means a superficial remedy?", ["un palliativo", "buttarsi nell'acqua", "colpire nel segno", "tirarsi fuori"], 0, "“un palliativo” is a makeshift or superficial fix."],
+        ["What does “colpire nel segno” mean?", ["To miss the point", "To hit the nail on the head", "To change the subject", "To postpone a decision"], 1, "It means to identify the essential point precisely."],
       ],
     },
     {
@@ -385,8 +387,8 @@ export const italianLevelContent: Record<Exclude<CefrLevel, "A1">, LevelContentS
         ["La problematica si profila già nel primo paragrafo.", "The problem statement already emerges in the first paragraph."],
       ],
       grammarChecks: [
-        ["„La portata di una decisione“ refers to:", ["Its immediate cost", "Its far-reaching significance", "Its wording", "Its popularity"], 1, "„portata“ denotes the scope and lasting impact."],
-        ["Choose the correct sentence.", ["I risultati si profilano solo dopo anni.", "I risultati profilano solo dopo anni.", "I risultati si profilare solo dopo anni.", "I risultati si sono profilati per anni."], 0, "„profilarsi“ is pronominal: si profilano."],
+        ["“La portata di una decisione” refers to:", ["Its immediate cost", "Its far-reaching significance", "Its wording", "Its popularity"], 1, "“portata” denotes the scope and lasting impact."],
+        ["Choose the correct sentence.", ["I risultati si profilano solo dopo anni.", "I risultati profilano solo dopo anni.", "I risultati si profilare solo dopo anni.", "I risultati si sono profilati per anni."], 0, "“profilarsi” is pronominal: si profilano."],
       ],
     },
     {
@@ -407,7 +409,7 @@ export const italianLevelContent: Record<Exclude<CefrLevel, "A1">, LevelContentS
       ],
       grammarChecks: [
         ["Which sentence uses the most precise formal register?", ["La faccenda è andata male.", "Il progetto è fallito a causa di una serie di ostacoli strutturali.", "È stato un po' difficile.", "Non è andata proprio bene."], 1, "Nominal style and precise lexis suit formal discourse."],
-        ["„Ogni intesa presuppone ...“ means:", ["It rules out ...", "It presupposes ...", "It replaces ...", "It delays ..."], 1, "„presuppore“ means to presuppose."],
+        ["“Ogni intesa presuppone ...” means:", ["It rules out ...", "It presupposes ...", "It replaces ...", "It delays ..."], 1, "“presuppore” means to presuppose."],
       ],
     },
     {
@@ -427,8 +429,8 @@ export const italianLevelContent: Record<Exclude<CefrLevel, "A1">, LevelContentS
         ["L'attenzione si concentra sull'equilibrio dell'analisi.", "The focus is on the balance of the analysis."],
       ],
       grammarChecks: [
-        ["Which sentence contains a concessive clause with correct subjunctive?", ["Benché i dati siano incompleti, emerge un chiaro schema.", "Benché sono i dati incompleti, emerge un chiaro schema.", "Benché i dati incompleti siano, emerge un chiaro schema.", "Benché i dati siano incompleti, emerge uno schema chiaro no."], 0, "„benché“ takes the subjunctive: siano."],
-        ["„Pertinenza“ means:", ["Ambiguity", "Relevance / appropriacy", "Delay", "Opposition"], 1, "„pertinenza“ denotes suitability to context."],
+        ["Which sentence contains a concessive clause with correct subjunctive?", ["Benché i dati siano incompleti, emerge un chiaro schema.", "Benché sono i dati incompleti, emerge un chiaro schema.", "Benché i dati incompleti siano, emerge un chiaro schema.", "Benché i dati siano incompleti, emerge uno schema chiaro no."], 0, "“benché” takes the subjunctive: siano."],
+        ["“Pertinenza” means:", ["Ambiguity", "Relevance / appropriacy", "Delay", "Opposition"], 1, "“pertinenza” denotes suitability to context."],
       ],
     },
   ],

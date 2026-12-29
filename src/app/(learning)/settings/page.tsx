@@ -1,13 +1,15 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
-import { Check, Globe, Settings2, Target, UserRound, Volume2, VolumeX } from "lucide-react";
+import { Check, Globe, Settings2, Target, Volume2, VolumeX } from "lucide-react";
 import { AppShell } from "@/components/layout/app-shell";
 import { LocaleSwitcher } from "@/components/layout/locale-switcher";
+import { UserAvatar } from "@/components/ui/user-avatar";
 import { useTheme } from "@/providers/theme-provider";
 import { useLocale } from "@/providers/locale-provider";
 import { useSoundEffects } from "@/providers/sound-provider";
 import { useUserPreferences } from "@/features/settings/hooks/use-user-preferences";
+import { AVATAR_OPTIONS } from "@/features/settings/lib/avatars";
 import type { UserPreferences } from "@/features/settings/types/preferences";
 
 const lessonGoals = [1, 3, 5, 7, 10, 14];
@@ -63,10 +65,13 @@ export default function SettingsPage() {
             aria-labelledby="profile-heading"
             className="verve-card space-y-5 p-5 sm:p-7"
           >
-            <div className="flex items-center gap-3">
-              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary/10 text-primary">
-                <UserRound size={19} />
-              </div>
+            <div className="flex items-center gap-4">
+              <UserAvatar
+                avatarId={formPreferences.avatarId}
+                displayName={formPreferences.displayName}
+                size="lg"
+                className="ring-4 ring-primary/15"
+              />
               <div>
                 <h2 id="profile-heading" className="font-bold">
                   {t("settings.profile")}
@@ -74,6 +79,57 @@ export default function SettingsPage() {
                 <p className="mt-1 text-xs text-muted">
                   {t("settings.profileBody")}
                 </p>
+              </div>
+            </div>
+
+            <div>
+              <p className="mb-1 text-sm font-semibold">
+                {t("settings.avatar")}
+              </p>
+              <p className="mb-3 text-xs text-muted">
+                {t("settings.avatarHint")}
+              </p>
+              <div
+                role="radiogroup"
+                aria-label={t("settings.avatar")}
+                className="grid grid-cols-4 gap-2.5 sm:grid-cols-6"
+              >
+                {AVATAR_OPTIONS.map((option) => {
+                  const selected = formPreferences.avatarId === option.id;
+                  return (
+                    <button
+                      key={option.id}
+                      type="button"
+                      role="radio"
+                      aria-checked={selected}
+                      aria-label={option.label}
+                      title={option.label}
+                      disabled={isLoading || isSaving}
+                      onClick={() => {
+                        play("tap");
+                        setDraft({
+                          ...formPreferences,
+                          avatarId: option.id,
+                        });
+                        setSaved(false);
+                      }}
+                      className={`group flex flex-col items-center gap-1.5 rounded-2xl border p-2.5 transition disabled:opacity-60 ${
+                        selected
+                          ? "border-primary bg-primary/10 shadow-sm ring-2 ring-primary/20"
+                          : "border-border bg-background/60 hover:border-primary/40 hover:bg-background"
+                      }`}
+                    >
+                      <UserAvatar
+                        avatarId={option.id}
+                        size="md"
+                        className="transition-transform group-hover:scale-105"
+                      />
+                      <span className="max-w-full truncate text-[11px] font-semibold text-foreground/80">
+                        {option.label.split(" ")[1] ?? option.label}
+                      </span>
+                    </button>
+                  );
+                })}
               </div>
             </div>
 

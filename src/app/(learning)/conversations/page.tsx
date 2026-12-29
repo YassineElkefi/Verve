@@ -16,6 +16,7 @@ import {
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 
 import { AppShell } from "@/components/layout/app-shell";
+import { UserAvatar } from "@/components/ui/user-avatar";
 import {
   ActiveCourseSwitcher,
   useActiveCourse,
@@ -27,6 +28,7 @@ import {
 } from "@/features/learning/components/celebration";
 import { getCourseId } from "@/features/learning/data/countries";
 import {
+  formatConversationExample,
   getConversationScenarios,
   isAcceptedConversationAnswer,
 } from "@/features/learning/data/conversations";
@@ -34,6 +36,7 @@ import type { ConversationScenario } from "@/features/learning/data/conversation
 import { useLanguageSpeech } from "@/features/learning/hooks/use-german-speech";
 import { useSpeechRecognition } from "@/features/learning/hooks/use-german-speech-recognition";
 import type { CefrLevel } from "@/features/learning/types/course";
+import { useUserPreferences } from "@/features/settings/hooks/use-user-preferences";
 import { useCefrLevelName, useLocale } from "@/providers/locale-provider";
 import { useSoundEffects } from "@/providers/sound-provider";
 
@@ -55,6 +58,7 @@ function ConversationPractice({
   const { locale, t } = useLocale();
   const levelName = useCefrLevelName();
   const { play } = useSoundEffects();
+  const { preferences } = useUserPreferences();
   const course = activeCourse.course;
   const activeLevel: CefrLevel = course.level ?? "A1";
   const scenarios = useMemo(
@@ -400,13 +404,18 @@ function ConversationPractice({
                       </p>
                     </div>
                   </div>
-                  <div className="flex justify-end">
+                  <div className="flex items-end justify-end gap-2">
                     <div className="max-w-[82%] rounded-2xl rounded-br-md bg-primary px-4 py-3 text-white">
                       <p className="mb-1 text-[10px] font-bold text-white/70">
                         {t("conversations.you")}
                       </p>
                       <p className="text-sm font-medium">{response}</p>
                     </div>
+                    <UserAvatar
+                      avatarId={preferences.avatarId}
+                      displayName={preferences.displayName}
+                      size="xs"
+                    />
                   </div>
                 </div>
               ))}
@@ -594,39 +603,45 @@ function ConversationPractice({
                       </div>
                       {showExamples && (
                         <ul className="mt-3 space-y-2 text-xs text-muted">
-                          {turn.examples.map((example) => (
-                            <li
-                              key={example}
-                              className="flex flex-wrap items-center gap-2 rounded-lg bg-surface px-3 py-2"
-                            >
-                              <button
-                                type="button"
-                                onClick={() => {
-                                  setDraft(example);
-                                  setFeedback(null);
-                                  setShowExamples(false);
-                                }}
-                                className="flex-1 text-start font-semibold text-foreground hover:text-primary"
-                                title={t("conversations.usePhrasing")}
+                          {turn.examples.map((rawExample) => {
+                            const example = formatConversationExample(
+                              rawExample,
+                              preferences.displayName,
+                            );
+                            return (
+                              <li
+                                key={rawExample}
+                                className="flex flex-wrap items-center gap-2 rounded-lg bg-surface px-3 py-2"
                               >
-                                {example}
-                              </button>
-                              {isSpeechSupported && (
                                 <button
                                   type="button"
-                                  onClick={() =>
-                                    speak(example, scenario.languageCode)
-                                  }
-                                  aria-label={t("vocabulary.listenTo", {
-                                    term: example,
-                                  })}
-                                  className="rounded-md p-1 text-primary hover:bg-primary/10"
+                                  onClick={() => {
+                                    setDraft(example);
+                                    setFeedback(null);
+                                    setShowExamples(false);
+                                  }}
+                                  className="flex-1 text-start font-semibold text-foreground hover:text-primary"
+                                  title={t("conversations.usePhrasing")}
                                 >
-                                  <Volume2 size={14} />
+                                  {example}
                                 </button>
-                              )}
-                            </li>
-                          ))}
+                                {isSpeechSupported && (
+                                  <button
+                                    type="button"
+                                    onClick={() =>
+                                      speak(example, scenario.languageCode)
+                                    }
+                                    aria-label={t("vocabulary.listenTo", {
+                                      term: example,
+                                    })}
+                                    className="rounded-md p-1 text-primary hover:bg-primary/10"
+                                  >
+                                    <Volume2 size={14} />
+                                  </button>
+                                )}
+                              </li>
+                            );
+                          })}
                         </ul>
                       )}
                     </motion.div>

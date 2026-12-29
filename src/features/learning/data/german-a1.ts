@@ -7,6 +7,8 @@ export const germanA1Course = {
   flag: "🇩🇪",
   level: "A1",
   title: "German for beginners",
+  titleKey: "course.title.a1",
+  titleParams: { language: "German" },
   description:
     "Build a solid foundation in German. Learn to introduce yourself, communicate in everyday situations, and understand simple conversations.",
   units: [

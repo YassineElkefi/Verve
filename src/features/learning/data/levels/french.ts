@@ -21,7 +21,8 @@ export const frenchLevelContent: Record<Exclude<CefrLevel, "A1">, LevelContentSe
       ],
       grammarChecks: [
         ["Which sentence says “I get up at seven”?", ["Je me lève à sept heures.", "Je lève me à sept heures.", "Je me lève en sept heures.", "Je se lève à sept heures."], 0, "The reflexive pronoun precedes the conjugated verb: je me lève."],
-        ["How do you say “I never work”?", ["Je ne travaille jamais.", "Je ne jamais travaille.", "Je travaille ne jamais.", "Jamais je ne travaille pas."], 0, "„ne ... jamais“ brackets the conjugated verb."],
+        ["How do you say “I never work”?", ["Je ne travaille jamais.", "Je ne jamais travaille.", "Je travaille ne jamais.", "Jamais je ne travaille pas."], 0, "« ne ... jamais » brackets the conjugated verb."],
+        ["How do you say “I have lived in Lyon for three years” (and still live there)?", ["J'habite à Lyon depuis trois ans.", "J'ai habité à Lyon depuis trois ans.", "J'habite à Lyon pour trois ans.", "J'habitais à Lyon depuis trois ans."], 0, "French uses « depuis » + present tense for an action that started in the past and continues now."],
       ],
     },
     {
@@ -41,8 +42,9 @@ export const frenchLevelContent: Record<Exclude<CefrLevel, "A1">, LevelContentSe
         ["De quel quai part le train ?", "From which platform does the train leave?"],
       ],
       grammarChecks: [
-        ["Complete: „Le train ___ à huit heures.“", ["partir", "part", "pars", "partent"], 1, "Le train is third-person singular: part."],
-        ["How do you ask for a ticket politely?", ["Un billet pour Marseille, s'il vous plaît.", "Où billet Marseille ?", "Un billet est Marseille ?", "Donnez Marseille."], 0, "„Un billet pour + destination, s'il vous plaît“ is standard."],
+        ["Complete: « Le train ___ à huit heures. »", ["partir", "part", "pars", "partent"], 1, "Le train is third-person singular: part."],
+        ["How do you ask for a ticket politely?", ["Un billet pour Marseille, s'il vous plaît.", "Où billet Marseille ?", "Un billet est Marseille ?", "Donnez Marseille."], 0, "« Un billet pour + destination, s'il vous plaît » is standard."],
+        ["Choose the right transport prepositions: “Je vais ___ train, puis ___ pied.”", ["à / en", "en / à", "dans / sur", "par / en"], 1, "Use « en » for enclosed transport (en train, en métro) and « à » for à pied / à vélo."],
       ],
     },
     {
@@ -62,8 +64,8 @@ export const frenchLevelContent: Record<Exclude<CefrLevel, "A1">, LevelContentSe
         ["L'addition, s'il vous plaît.", "The bill, please."],
       ],
       grammarChecks: [
-        ["Polite order: „___ un café, s'il vous plaît.“", ["Je voudrais", "Je veux être", "J'ai vouloir", "Je serais vouloir"], 0, "„Je voudrais ...“ is the standard polite order."],
-        ["Which agreement is correct for a masculine singular item?", ["C'est trop cher.", "C'est trop chère.", "C'est trop chers.", "C'est trop chères."], 0, "„cher“ agrees in gender and number with the noun."],
+        ["Polite order: « ___ un café, s'il vous plaît. »", ["Je voudrais", "Je veux être", "J'ai vouloir", "Je serais vouloir"], 0, "« Je voudrais ... » is the standard polite order."],
+        ["Which agreement is correct for a masculine singular item?", ["C'est trop cher.", "C'est trop chère.", "C'est trop chers.", "C'est trop chères."], 0, "« cher » agrees in gender and number with the noun."],
       ],
     },
     {
@@ -84,7 +86,7 @@ export const frenchLevelContent: Record<Exclude<CefrLevel, "A1">, LevelContentSe
       ],
       grammarChecks: [
         ["Choose the correct passé composé.", ["Hier je visite mon amie.", "Hier j'ai visité mon amie.", "Hier je visiting mon amie.", "Hier j'ai visiter mon amie."], 1, "Hier signals a completed action: j'ai visité."],
-        ["Which sentence expresses a near-future plan?", ["Demain je vais au cinéma.", "Demain je suis allé au cinéma.", "Demain aller je au cinéma.", "Demain j'étais au cinéma."], 0, "„je vais au cinéma“ with demain expresses a near-future plan."],
+        ["Which sentence expresses a near-future plan?", ["Demain je vais au cinéma.", "Demain je suis allé au cinéma.", "Demain aller je au cinéma.", "Demain j'étais au cinéma."], 0, "« je vais au cinéma » with demain expresses a near-future plan."],
       ],
     },
   ],
@@ -107,7 +109,8 @@ export const frenchLevelContent: Record<Exclude<CefrLevel, "A1">, LevelContentSe
       ],
       grammarChecks: [
         ["Choose the correct passé composé with aller.", ["Je suis déjà allé à Paris.", "J'ai déjà allé à Paris.", "Je suis déjà aller à Paris.", "J'ai déjà été allé à Paris."], 0, "Aller uses être in the passé composé: je suis allé(e)."],
-        ["Complete: „C'est ___ que je ne pensais.“", ["plus intéressant", "très intéressant", "le plus intéressant", "si intéressant"], 0, "„plus ... que“ forms a comparison."],
+        ["Complete: « C'est ___ que je ne pensais. »", ["plus intéressant", "très intéressant", "le plus intéressant", "si intéressant"], 0, "« plus ... que » forms a comparison."],
+        ["Choose the right contrast of imparfait (scene) and passé composé (event):", ["Il pleuvait quand le train est arrivé.", "Il a plu quand le train arrivait souvent.", "Il pleut quand le train est arrivé hier.", "Il pleuvait quand le train arrivait soudain."], 0, "Use « imparfait » for background weather (« il pleuvait ») and « passé composé » for the sudden event (« est arrivé »)."],
       ],
     },
     {
@@ -127,8 +130,9 @@ export const frenchLevelContent: Record<Exclude<CefrLevel, "A1">, LevelContentSe
         ["À mon avis, l'effort vaut la peine.", "In my opinion, the effort is worthwhile."],
       ],
       grammarChecks: [
-        ["Complete: „Voici la collègue ___ m'a expliqué le projet.“", ["qui", "que", "dont", "où"], 0, "„qui“ is the subject of m'a expliqué."],
-        ["Which connector expresses contrast?", ["c'est pourquoi", "bien que", "en outre", "donc"], 1, "„bien que“ means although and takes the subjunctive."],
+        ["Complete: « Voici la collègue ___ m'a expliqué le projet. »", ["qui", "que", "dont", "où"], 0, "« qui » is the subject of m'a expliqué."],
+        ["Which connector expresses contrast?", ["c'est pourquoi", "bien que", "en outre", "donc"], 1, "« bien que » means although and takes the subjunctive."],
+        ["Complete with the present subjunctive: « Bien qu'il ___ tard, nous continuons. »", ["est", "soit", "était", "sera"], 1, "« bien que » triggers the subjunctive: « soit » (être)."],
       ],
     },
     {
@@ -148,8 +152,8 @@ export const frenchLevelContent: Record<Exclude<CefrLevel, "A1">, LevelContentSe
         ["L'entretien d'embauche a lieu jeudi.", "The job interview is on Thursday."],
       ],
       grammarChecks: [
-        ["What does „postuler à un poste“ mean?", ["To resign", "To apply for a position", "To change departments", "To found a company"], 1, "„postuler à“ means to apply for."],
-        ["Complete: „J'ai ___ à ce poste.“", ["postulé", "postuler", "postule", "postulant"], 0, "Passé composé with avoir: j'ai postulé."],
+        ["What does « postuler à un poste » mean?", ["To resign", "To apply for a position", "To change departments", "To found a company"], 1, "« postuler à » means to apply for."],
+        ["Complete: « J'ai ___ à ce poste. »", ["postulé", "postuler", "postule", "postulant"], 0, "Passé composé with avoir: j'ai postulé."],
       ],
     },
     {
@@ -169,8 +173,8 @@ export const frenchLevelContent: Record<Exclude<CefrLevel, "A1">, LevelContentSe
         ["Pouvez-vous lui transmettre ce message ?", "Could you pass on this message?"],
       ],
       grammarChecks: [
-        ["Which sentence gives polite advice?", ["Tu dois aller chez le médecin tout de suite.", "Si j'étais toi, j'irais chez le médecin.", "Va chez le médecin !", "Chez le médecin irais tu."], 1, "„Si j'étais toi, j'irais ...“ is polite conditional advice."],
-        ["Complete: „Je t'invite ___ dîner.“", ["pour", "à", "avec", "en"], 1, "„inviter à + infinitive“: inviter à dîner."],
+        ["Which sentence gives polite advice?", ["Tu dois aller chez le médecin tout de suite.", "Si j'étais toi, j'irais chez le médecin.", "Va chez le médecin !", "Chez le médecin irais tu."], 1, "« Si j'étais toi, j'irais ... » is polite conditional advice."],
+        ["Complete: « Je t'invite ___ dîner. »", ["pour", "à", "avec", "en"], 1, "« inviter à + infinitive »: inviter à dîner."],
       ],
     },
   ],
@@ -192,8 +196,8 @@ export const frenchLevelContent: Record<Exclude<CefrLevel, "A1">, LevelContentSe
         ["Tandis que certains approuvaient, d'autres exprimaient des réserves.", "While some approved, others voiced reservations."],
       ],
       grammarChecks: [
-        ["Which connector means “nevertheless”?", ["c'est pourquoi", "néanmoins", "dès que", "tandis que"], 1, "„néanmoins“ means nevertheless."],
-        ["What happened? „La mesure n'a pas été supprimée, mais révisée.“", ["It was abolished.", "It was revised.", "It was ignored.", "It was introduced unchanged."], 1, "„pas ... mais ...“ contrasts suppressed with revised."],
+        ["Which connector means “nevertheless”?", ["c'est pourquoi", "néanmoins", "dès que", "tandis que"], 1, "« néanmoins » means nevertheless."],
+        ["What happened? « La mesure n'a pas été supprimée, mais révisée. »", ["It was abolished.", "It was revised.", "It was ignored.", "It was introduced unchanged."], 1, "« pas ... mais ... » contrasts suppressed with revised."],
       ],
     },
     {
@@ -213,8 +217,8 @@ export const frenchLevelContent: Record<Exclude<CefrLevel, "A1">, LevelContentSe
         ["La population a examiné les nouvelles mesures avec attention.", "The public scrutinised the new measures carefully."],
       ],
       grammarChecks: [
-        ["Complete: „La décision ___ par la commission.“", ["a été prise", "a pris", "est prendre", "a été prendre"], 0, "Passive in passé composé: a été prise."],
-        ["Which phrase means “to affect”?", ["postuler à", "avoir un effet sur", "se souvenir de", "renoncer à"], 1, "„avoir un effet sur“ means to have an effect on."],
+        ["Complete: « La décision ___ par la commission. »", ["a été prise", "a pris", "est prendre", "a été prendre"], 0, "Passive in passé composé: a été prise."],
+        ["Which phrase means “to affect”?", ["postuler à", "avoir un effet sur", "se souvenir de", "renoncer à"], 1, "« avoir un effet sur » means to have an effect on."],
       ],
     },
     {
@@ -234,8 +238,8 @@ export const frenchLevelContent: Record<Exclude<CefrLevel, "A1">, LevelContentSe
         ["Nous sommes parvenus à un accord sur les responsabilités.", "We reached an agreement on responsibilities."],
       ],
       grammarChecks: [
-        ["Which response supports a proposal while acknowledging a concern?", ["Cela m'est égal.", "La proposition est pertinente à condition que les coûts restent transparents.", "Je n'ai pas le temps.", "Peut-être demain."], 1, "„à condition que“ introduces a constructive condition."],
-        ["Complete: „Le rapport ___ être remis avant vendredi.“", ["doit", "a", "est", "aura"], 0, "„doit + infinitive“ expresses obligation."],
+        ["Which response supports a proposal while acknowledging a concern?", ["Cela m'est égal.", "La proposition est pertinente à condition que les coûts restent transparents.", "Je n'ai pas le temps.", "Peut-être demain."], 1, "« à condition que » introduces a constructive condition."],
+        ["Complete: « Le rapport ___ être remis avant vendredi. »", ["doit", "a", "est", "aura"], 0, "« doit + infinitive » expresses obligation."],
       ],
     },
     {
@@ -255,8 +259,8 @@ export const frenchLevelContent: Record<Exclude<CefrLevel, "A1">, LevelContentSe
         ["Si nous avions plus de temps, nous pourrions examiner les deux options.", "If we had more time, we could examine both options."],
       ],
       grammarChecks: [
-        ["Complete: „J'aimerais savoir si vous ___ m'aider.“", ["pourriez", "pouvez", "pourriez avoir", "pouvoir"], 0, "„pourriez“ (conditional) is polite in indirect questions."],
-        ["Which is an unreal conditional?", ["S'il pleut, nous restons chez nous.", "Si nous avions plus de temps, nous viendrions.", "Quand je suis arrivé, il faisait nuit.", "Parce qu'il a plu, nous sommes restés."], 1, "„avions ... viendrions“ is a second conditional."],
+        ["Complete: « J'aimerais savoir si vous ___ m'aider. »", ["pourriez", "pouvez", "pourriez avoir", "pouvoir"], 0, "« pourriez » (conditional) is polite in indirect questions."],
+        ["Which is an unreal conditional?", ["S'il pleut, nous restons chez nous.", "Si nous avions plus de temps, nous viendrions.", "Quand je suis arrivé, il faisait nuit.", "Parce qu'il a plu, nous sommes restés."], 1, "« avions ... viendrions » is a second conditional."],
       ],
     },
   ],
@@ -278,8 +282,8 @@ export const frenchLevelContent: Record<Exclude<CefrLevel, "A1">, LevelContentSe
         ["La formulation permet une plus grande précision.", "The wording allows for greater precision."],
       ],
       grammarChecks: [
-        ["Which expression means “notwithstanding the objections”?", ["nonobstant les objections", "en raison des objections", "à la place des objections", "malgré l'absence d'objections"], 0, "„nonobstant“ is formal for notwithstanding / despite."],
-        ["Which opening fits a formal written objection?", ["Hé, c'est inacceptable !", "Par la présente, je souhaite formuler une objection.", "Ben, je suis contre.", "C'est vraiment nul."], 1, "„Par la présente“ is formal written register."],
+        ["Which expression means “notwithstanding the objections”?", ["nonobstant les objections", "en raison des objections", "à la place des objections", "malgré l'absence d'objections"], 0, "« nonobstant » is formal for notwithstanding / despite."],
+        ["Which opening fits a formal written objection?", ["Hé, c'est inacceptable !", "Par la présente, je souhaite formuler une objection.", "Ben, je suis contre.", "C'est vraiment nul."], 1, "« Par la présente » is formal written register."],
       ],
     },
     {
@@ -299,8 +303,8 @@ export const frenchLevelContent: Record<Exclude<CefrLevel, "A1">, LevelContentSe
         ["L'auteur reconnaît la position adverse sans l'adopter.", "The author acknowledges the opposing position without adopting it."],
       ],
       grammarChecks: [
-        ["„L'étude suggère que ...“ means:", ["The study proves definitively.", "The study suggests.", "The study denies.", "The study commissions."], 1, "In academic French, „suggérer“ means to indicate or imply."],
-        ["Choose the correct reported speech after „elle a déclaré que ...“.", ["les résultats étaient encore provisoires", "les résultats soient encore provisoires", "les résultats seraient encore provisoires", "les résultats fussent encore provisoires"], 0, "Reported speech after a past verb keeps the indicative in French: étaient."],
+        ["« L'étude suggère que ... » means:", ["The study proves definitively.", "The study suggests.", "The study denies.", "The study commissions."], 1, "In academic French, « suggérer » means to indicate or imply."],
+        ["Choose the correct reported speech after « elle a déclaré que ... ».", ["les résultats étaient encore provisoires", "les résultats soient encore provisoires", "les résultats seraient encore provisoires", "les résultats fussent encore provisoires"], 0, "Reported speech after a past verb keeps the indicative in French: étaient."],
       ],
     },
     {
@@ -320,8 +324,8 @@ export const frenchLevelContent: Record<Exclude<CefrLevel, "A1">, LevelContentSe
         ["La légalité de la procédure a été vérifiée.", "The lawfulness of the procedure was examined."],
       ],
       grammarChecks: [
-        ["Which modal expresses a binding rule?", ["Pourrait", "Devrait", "Doit", "Voudrait"], 2, "„doit“ states an obligation; „devrait“ is softer advice."],
-        ["„Faute de motivation“ means:", ["Because of the reasoning", "For lack of reasoning", "Despite the reasoning", "Regarding reasoning"], 1, "„faute de“ means for lack of."],
+        ["Which modal expresses a binding rule?", ["Pourrait", "Devrait", "Doit", "Voudrait"], 2, "« doit » states an obligation; « devrait » is softer advice."],
+        ["« Faute de motivation » means:", ["Because of the reasoning", "For lack of reasoning", "Despite the reasoning", "Regarding reasoning"], 1, "« faute de » means for lack of."],
       ],
     },
     {
@@ -341,8 +345,8 @@ export const frenchLevelContent: Record<Exclude<CefrLevel, "A1">, LevelContentSe
         ["La décision s'applique sous réserve d'une vérification finale.", "The decision applies subject to final review."],
       ],
       grammarChecks: [
-        ["Which phrase politely concedes a point?", ["C'est faux.", "Je concède que ...", "Cela ne m'intéresse pas.", "J'insiste sur le fait que ..."], 1, "„Je concède que ...“ concedes a point in measured register."],
-        ["„Sous réserve de“ means:", ["In addition to", "Subject to / conditional on", "Instead of", "Regardless of"], 1, "„sous réserve de“ introduces a condition or reservation."],
+        ["Which phrase politely concedes a point?", ["C'est faux.", "Je concède que ...", "Cela ne m'intéresse pas.", "J'insiste sur le fait que ..."], 1, "« Je concède que ... » concedes a point in measured register."],
+        ["« Sous réserve de » means:", ["In addition to", "Subject to / conditional on", "Instead of", "Regardless of"], 1, "« sous réserve de » introduces a condition or reservation."],
       ],
     },
   ],
@@ -364,8 +368,8 @@ export const frenchLevelContent: Record<Exclude<CefrLevel, "A1">, LevelContentSe
         ["Le sous-texte de sa réponse était difficile à ignorer.", "The subtext of his reply was hard to ignore."],
       ],
       grammarChecks: [
-        ["Which expression means a superficial or makeshift remedy?", ["un pis-aller", "se jeter à l'eau", "mettre le doigt sur", "se tirer d'affaire"], 0, "„un pis-aller“ is a fallback solution, not a real fix."],
-        ["What does „mettre le doigt sur“ mean?", ["To miss the point", "To hit the nail on the head", "To change the subject", "To postpone a decision"], 1, "It means to pinpoint the essential issue."],
+        ["Which expression means a superficial or makeshift remedy?", ["un pis-aller", "se jeter à l'eau", "mettre le doigt sur", "se tirer d'affaire"], 0, "« un pis-aller » is a fallback solution, not a real fix."],
+        ["What does « mettre le doigt sur » mean?", ["To miss the point", "To hit the nail on the head", "To change the subject", "To postpone a decision"], 1, "It means to pinpoint the essential issue."],
       ],
     },
     {
@@ -385,8 +389,8 @@ export const frenchLevelContent: Record<Exclude<CefrLevel, "A1">, LevelContentSe
         ["La problématique se dessine dès le premier paragraphe.", "The problem statement already emerges in the first paragraph."],
       ],
       grammarChecks: [
-        ["„La portée d'une décision“ refers to:", ["Its immediate cost", "Its far-reaching significance", "Its wording", "Its popularity"], 1, "„portée“ denotes the scope and lasting consequence of an act."],
-        ["Choose the correct sentence.", ["Les résultats se dessinent seulement après plusieurs années.", "Les résultats dessinent seulement après plusieurs années.", "Les résultats se dessiner seulement après plusieurs années.", "Les résultats se sont dessinés par plusieurs années."], 0, "„se dessiner“ is pronominal: se dessinent."],
+        ["« La portée d'une décision » refers to:", ["Its immediate cost", "Its far-reaching significance", "Its wording", "Its popularity"], 1, "« portée » denotes the scope and lasting consequence of an act."],
+        ["Choose the correct sentence.", ["Les résultats se dessinent seulement après plusieurs années.", "Les résultats dessinent seulement après plusieurs années.", "Les résultats se dessiner seulement après plusieurs années.", "Les résultats se sont dessinés par plusieurs années."], 0, "« se dessiner » is pronominal: se dessinent."],
       ],
     },
     {
@@ -407,7 +411,7 @@ export const frenchLevelContent: Record<Exclude<CefrLevel, "A1">, LevelContentSe
       ],
       grammarChecks: [
         ["Which sentence uses the most precise formal register?", ["L'affaire a complètement raté.", "Le projet a échoué en raison d'une série d'obstacles structurels.", "C'était un peu difficile.", "Ça ne s'est pas très bien passé."], 1, "Nominal style and precise lexis suit high-register discourse."],
-        ["„Tout accord suppose ...“ means:", ["It rules out ...", "It presupposes ...", "It replaces ...", "It delays ..."], 1, "„supposer“ here means to presuppose or require."],
+        ["« Tout accord suppose ... » means:", ["It rules out ...", "It presupposes ...", "It replaces ...", "It delays ..."], 1, "« supposer » here means to presuppose or require."],
       ],
     },
     {
@@ -427,8 +431,8 @@ export const frenchLevelContent: Record<Exclude<CefrLevel, "A1">, LevelContentSe
         ["L'attention porte sur l'équilibre de l'analyse.", "The focus is on the balance of the analysis."],
       ],
       grammarChecks: [
-        ["Which sentence contains a concessive clause with correct structure?", ["Bien que les données soient incomplètes, un schéma clair se dégage.", "Bien que sont les données incomplètes, un schéma clair se dégage.", "Bien que les données incomplètes soient, un schéma clair se dégage.", "Bien que les données soient incomplètes, se dégage un schéma clair non."], 0, "„bien que“ takes the subjunctive: soient."],
-        ["„Pertinence“ means:", ["Ambiguity", "Relevance / appropriacy", "Delay", "Opposition"], 1, "„pertinence“ denotes suitability to context."],
+        ["Which sentence contains a concessive clause with correct structure?", ["Bien que les données soient incomplètes, un schéma clair se dégage.", "Bien que sont les données incomplètes, un schéma clair se dégage.", "Bien que les données incomplètes soient, un schéma clair se dégage.", "Bien que les données soient incomplètes, se dégage un schéma clair non."], 0, "« bien que » takes the subjunctive: soient."],
+        ["« Pertinence » means:", ["Ambiguity", "Relevance / appropriacy", "Delay", "Opposition"], 1, "« pertinence » denotes suitability to context."],
       ],
     },
   ],

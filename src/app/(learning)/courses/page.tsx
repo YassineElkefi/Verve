@@ -22,6 +22,10 @@ import {
 } from "@/features/learning/components/active-course-switcher";
 import { getRegisteredLesson } from "@/features/learning/data/course-registry";
 import { countries } from "@/features/learning/data/countries";
+import {
+  localizeCourseTitle,
+  localizeLanguageName,
+} from "@/features/learning/lib/localize-content";
 import { useLearningProgress } from "@/features/progress/hooks/use-learning-progress";
 import { getCourseProgress } from "@/features/progress/lib/progress-metrics";
 
@@ -255,7 +259,7 @@ export default function CoursesPage() {
               </div>
 
               <h2 className="mt-6 text-2xl font-bold sm:text-3xl">
-                {course.title}
+                {localizeCourseTitle(t, course)}
               </h2>
 
               <p className="mt-3 max-w-xl text-sm leading-6 text-emerald-100/80">
@@ -275,7 +279,7 @@ export default function CoursesPage() {
 
                 <span className="flex items-center gap-2">
                   <Sparkles size={15} />
-                  {course.language} · CEFR {course.level} {levelName(course.level ?? "A1")}
+                  {localizeLanguageName(t, course.language)} · CEFR {course.level} {levelName(course.level ?? "A1")}
                 </span>
               </div>
 
