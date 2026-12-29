@@ -22,6 +22,18 @@ export interface AuthenticMaterial {
   registerNote?: string;
 }
 
+export type ExerciseFormat =
+  | "multiple-choice"
+  | "typing"
+  | "word-bank"
+  | "dictation"
+  | "matching";
+
+export interface MatchingPair {
+  left: string;
+  right: string;
+}
+
 export type ExerciseType =
   | "comprehension"
   | "register-shift"
@@ -44,6 +56,7 @@ export interface LessonExplanation {
 }
 
 export interface LessonQuestion {
+  format?: ExerciseFormat;
   prompt: string;
   promptKey?: MessageKey;
   promptParams?: TranslationParams;
@@ -54,6 +67,20 @@ export interface LessonQuestion {
   explanationParams?: TranslationParams;
   audioText?: string;
   exerciseType?: ExerciseType;
+  /** Accepted answers for typing and dictation exercises (first is canonical). */
+  acceptedAnswers?: string[];
+  /** Language code used for normalization, direction, and accent helper chips. */
+  typingLanguageCode?: string;
+  /** Optional hint (e.g. pronunciation reading) shown on demand. */
+  hint?: string;
+  /** Ordered target tokens for word-bank sentence assembly. */
+  wordBankTokens?: string[];
+  /** Extra distractor tokens mixed into the word bank. */
+  wordBankDistractors?: string[];
+  /** Language code of the word-bank tiles (for TTS and direction). */
+  wordBankLanguageCode?: string;
+  /** Term-to-translation pairs for matching exercises. */
+  pairs?: MatchingPair[];
 }
 
 export interface SpeakingExercise {

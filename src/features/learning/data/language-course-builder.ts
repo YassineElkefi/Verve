@@ -16,6 +16,12 @@ import type {
   VocabularyItem,
 } from "@/features/vocabulary/types/vocabulary";
 
+import { getPronunciation } from "../lib/pronunciation.ts";
+import {
+  isNonLatinLanguage,
+  tokenizeForWordBank,
+} from "../lib/exercise-grading.ts";
+
 export interface LanguageLessonSeed {
   title: string;
   description: string;
@@ -130,6 +136,7 @@ export function buildLanguageCourse(seed: LanguageCourseSeed): BuiltLanguageCour
               term,
               translation,
               languageCode: seed.languageCode,
+              pronunciation: getPronunciation(term, seed.languageCode),
               example: lessonSeed.example,
               exampleTranslation: lessonSeed.exampleTranslation,
               category,
@@ -147,6 +154,8 @@ export function buildLanguageCourse(seed: LanguageCourseSeed): BuiltLanguageCour
         grammarChecks,
         bespokeQuestions: lessonSeed.bespokeQuestions ?? [],
         language: seed.language,
+        languageCode: seed.languageCode,
+        isReview: type === "review",
       });
 
       lessonContent[id] = {
@@ -265,6 +274,56 @@ interface QuestionBuildInput {
   grammarChecks: readonly GrammarQuestionSeed[];
   bespokeQuestions: readonly GrammarQuestionSeed[];
   language: string;
+  languageCode: string;
+  isReview: boolean;
+}
+
+function buildAcceptedVariants(
+  term: string,
+  pronunciation: string | undefined,
+  languageCode: string,
+): string[] {
+  const variants = new Set<string>([term.trim()]);
+  if (term.includes("/")) {
+    for (const part of term.split("/")) {
+      const cleaned = part.trim();
+      if (cleaned) variants.add(cleaned);
+    }
+  }
+  if (isNonLatinLanguage(languageCode) && pronunciation?.trim()) {
+    variants.add(pronunciation.trim());
+    if (pronunciation.includes("/")) {
+      for (const part of pronunciation.split("/")) {
+        const cleaned = part.trim();
+        if (cleaned) variants.add(cleaned);
+      }
+    }
+  }
+  return [...variants];
+}
+
+function pickWordDistractors(
+  pool: readonly string[],
+  existingTokens: readonly string[],
+  offset: number,
+  amount = 2,
+): string[] {
+  const existing = new Set(existingTokens.map((t) => t.toLowerCase()));
+  const candidates: string[] = [];
+  for (const phrase of pool) {
+    for (const token of tokenizeForWordBank(phrase)) {
+      if (token.length >= 2 && !existing.has(token.toLowerCase())) {
+        candidates.push(token);
+      }
+    }
+  }
+  const unique = [...new Set(candidates)];
+  const chosen: string[] = [];
+  for (let i = 0; i < unique.length && chosen.length < amount; i++) {
+    const word = unique[(offset + i) % unique.length];
+    if (!chosen.includes(word)) chosen.push(word);
+  }
+  return chosen;
 }
 
 function buildQuestions(input: QuestionBuildInput): LessonQuestion[] {
@@ -280,6 +339,8 @@ function buildQuestions(input: QuestionBuildInput): LessonQuestion[] {
     grammarChecks,
     bespokeQuestions,
     language,
+    languageCode,
+    isReview,
   } = input;
 
   const questions: LessonQuestion[] = [];
@@ -317,15 +378,189 @@ function buildQuestions(input: QuestionBuildInput): LessonQuestion[] {
     return { options, correct: position };
   }
 
-  // 1. Listening comprehension
+  // Reserve slots for the 4 rich interactive formats so every lesson feels varied.
+  const interactiveFormats: LessonQuestion[] = [];
+
+  // A. Matching (3–4 term ↔ meaning pairs)
+  const uniquePairs = vocabulary
+    .filter(
+      (item, index, list) =>
+        list.findIndex((other) => other.term === item.term) === index &&
+        list.findIndex((other) => other.translation === item.translation) === index,
+    )
+    .slice(0, isReview ? 4 : Math.min(4, vocabulary.length));
+  if (uniquePairs.length >= 3) {
+    interactiveFormats.push({
+      format: "matching",
+      prompt: `Match each ${language} expression with its meaning.`,
+      promptKey: "lesson.q.matchPairs",
+      promptParams: { language },
+      options: [],
+      correct: 0,
+      pairs: uniquePairs.map((item) => ({
+        left: item.term,
+        right: item.translation,
+      })),
+      explanation: uniquePairs
+        .map((item) => `“${item.term}” = ${item.translation}`)
+        .join(" · "),
+    });
+  }
+
+  // B. Word bank (sentence assembly)
+  const isJapanese = languageCode.toLowerCase().startsWith("ja");
+  const targetTokens = isJapanese ? [] : tokenizeForWordBank(example);
+  if (targetTokens.length >= 3 && targetTokens.length <= 10) {
+    interactiveFormats.push({
+      format: "word-bank",
+      prompt: `Build the ${language} sentence for: “${exampleTranslation}”`,
+      promptKey: "lesson.q.buildSentence",
+      promptParams: { language, translation: exampleTranslation },
+      options: [],
+      correct: 0,
+      wordBankTokens: targetTokens,
+      wordBankDistractors: pickWordDistractors(
+        terms,
+        targetTokens,
+        nextQuestionNumber(),
+        2,
+      ),
+      wordBankLanguageCode: languageCode,
+      explanation: `“${example}” means “${exampleTranslation}.”`,
+      explanationKey: "lesson.q.explainRead",
+      explanationParams: { example, translation: exampleTranslation },
+    });
+  } else {
+    const translationTokens = tokenizeForWordBank(exampleTranslation);
+    if (translationTokens.length >= 3 && translationTokens.length <= 10) {
+      interactiveFormats.push({
+        format: "word-bank",
+        prompt: `Arrange the words to translate: “${example}”`,
+        promptKey: "lesson.q.buildTranslation",
+        promptParams: { example },
+        options: [],
+        correct: 0,
+        wordBankTokens: translationTokens,
+        wordBankDistractors: pickWordDistractors(
+          meanings,
+          translationTokens,
+          nextQuestionNumber(),
+          2,
+        ),
+        wordBankLanguageCode: "en-GB",
+        explanation: `“${example}” translates as “${exampleTranslation}.”`,
+        explanationKey: "lesson.q.explainRead",
+        explanationParams: { example, translation: exampleTranslation },
+      });
+    }
+  }
+
+  // C. Dictation (listen & type what you hear)
+  const dictationItem =
+    vocabulary.find((item) => !item.term.includes("/")) ?? vocabulary[0];
+  if (dictationItem) {
+    interactiveFormats.push({
+      format: "dictation",
+      prompt: `Listen carefully and type what you hear in ${language}.`,
+      promptKey: "lesson.q.dictation",
+      promptParams: { language },
+      audioText: dictationItem.term,
+      options: [],
+      correct: 0,
+      acceptedAnswers: buildAcceptedVariants(
+        dictationItem.term,
+        dictationItem.pronunciation,
+        languageCode,
+      ),
+      typingLanguageCode: languageCode,
+      hint: dictationItem.pronunciation,
+      explanation: `“${dictationItem.term}” means “${dictationItem.translation}.”`,
+      explanationKey: "lesson.q.explainMeans",
+      explanationParams: {
+        term: dictationItem.term,
+        translation: dictationItem.translation,
+      },
+    });
+  }
+
+  // D. Typing (active recall)
+  const typingItem =
+    vocabulary.find(
+      (item) => item.term !== dictationItem?.term && !item.term.includes("/"),
+    ) ??
+    vocabulary[1] ??
+    vocabulary[0];
+  if (typingItem) {
+    interactiveFormats.push({
+      format: "typing",
+      prompt: `Type “${typingItem.translation}” in ${language}.`,
+      promptKey: "lesson.q.typeExpression",
+      promptParams: { translation: typingItem.translation, language },
+      options: [],
+      correct: 0,
+      acceptedAnswers: buildAcceptedVariants(
+        typingItem.term,
+        typingItem.pronunciation,
+        languageCode,
+      ),
+      typingLanguageCode: languageCode,
+      hint: typingItem.pronunciation,
+      explanation: `“${typingItem.translation}” is “${typingItem.term}” in ${language}.`,
+      explanationKey: "lesson.q.explainHowToSay",
+      explanationParams: {
+        translation: typingItem.translation,
+        term: typingItem.term,
+        language,
+      },
+    });
+  }
+
+  const mcBudget = Math.max(2, count - interactiveFormats.length);
+  const mcQuestions: LessonQuestion[] = [];
+
+  function addMc(question: LessonQuestion) {
+    if (mcQuestions.length >= mcBudget) return;
+    if (usedPrompts.has(question.prompt)) return;
+    usedPrompts.add(question.prompt);
+    mcQuestions.push(question);
+  }
+
+  // 1. Prioritise authored bespoke exercises (used heavily in B2–C2 courses)
+  for (let index = 0; index < bespokeQuestions.length && mcQuestions.length < mcBudget; index++) {
+    const [prompt, options, correct, explanation, exerciseType] = bespokeQuestions[index];
+    addMc({
+      format: "multiple-choice",
+      prompt,
+      options: [...options],
+      correct,
+      explanation,
+      ...(exerciseType ? { exerciseType } : {}),
+    });
+  }
+
+  // 2. Authored grammar / usage checks
+  for (let index = 0; index < grammarChecks.length && mcQuestions.length < mcBudget; index++) {
+    const [prompt, options, correct, explanation, exerciseType] = grammarChecks[index];
+    addMc({
+      format: "multiple-choice",
+      prompt,
+      options: [...options],
+      correct,
+      explanation,
+      ...(exerciseType ? { exerciseType } : {}),
+    });
+  }
+
+  // 3. Listening comprehension MC (when space remains)
   const first = vocabulary[0];
-  if (first) {
+  if (first && mcQuestions.length < mcBudget) {
     const { options, correct } = withCorrect(
       first.translation,
       pickDistractors(meanings, first.translation, nextQuestionNumber()),
       nextQuestionNumber(),
     );
-    addUnique({
+    addMc({
+      format: "multiple-choice",
       prompt: "Listen to the phrase. What does it mean?",
       promptKey: "lesson.q.listenMeaning",
       audioText: example,
@@ -337,32 +572,8 @@ function buildQuestions(input: QuestionBuildInput): LessonQuestion[] {
     });
   }
 
-  // 2. Prioritise authored bespoke exercises (used heavily in B2–C2 courses)
-  for (let index = 0; index < bespokeQuestions.length && questions.length < count - 1; index++) {
-    const [prompt, options, correct, explanation, exerciseType] = bespokeQuestions[index];
-    addUnique({
-      prompt,
-      options: [...options],
-      correct,
-      explanation,
-      ...(exerciseType ? { exerciseType } : {}),
-    });
-  }
-
-  // 3. Authored grammar / usage checks
-  for (let index = 0; index < grammarChecks.length && questions.length < count - 1; index++) {
-    const [prompt, options, correct, explanation, exerciseType] = grammarChecks[index];
-    addUnique({
-      prompt,
-      options: [...options],
-      correct,
-      explanation,
-      ...(exerciseType ? { exerciseType } : {}),
-    });
-  }
-
-  // 4. Vocabulary, translation and sentence completion
-  for (let index = 0; index < vocabulary.length && questions.length < count; index++) {
+  // 4. Vocabulary, translation and sentence completion MC
+  for (let index = 0; index < vocabulary.length && mcQuestions.length < mcBudget; index++) {
     const item = vocabulary[index];
     const rotation = nextQuestionNumber();
 
@@ -371,7 +582,8 @@ function buildQuestions(input: QuestionBuildInput): LessonQuestion[] {
       pickDistractors(meanings, item.translation, rotation),
       rotation + index,
     );
-    addUnique({
+    addMc({
+      format: "multiple-choice",
       prompt: `What does “${item.term}” mean?`,
       promptKey: "lesson.q.whatMeans",
       promptParams: { term: item.term },
@@ -382,14 +594,15 @@ function buildQuestions(input: QuestionBuildInput): LessonQuestion[] {
       explanationParams: { term: item.term, translation: item.translation },
     });
 
-    if (questions.length >= count) break;
+    if (mcQuestions.length >= mcBudget) break;
 
     const termOptions = withCorrect(
       item.term,
       pickDistractors(terms, item.term, rotation + 1),
       rotation + index + 1,
     );
-    addUnique({
+    addMc({
+      format: "multiple-choice",
       prompt: `How do you say “${item.translation}” in ${language}?`,
       promptKey: "lesson.q.howToSay",
       promptParams: { translation: item.translation, language },
@@ -400,7 +613,7 @@ function buildQuestions(input: QuestionBuildInput): LessonQuestion[] {
       explanationParams: { translation: item.translation, term: item.term, language },
     });
 
-    if (questions.length >= count) break;
+    if (mcQuestions.length >= mcBudget) break;
 
     const hasTerm = example
       .toLocaleLowerCase()
@@ -416,7 +629,8 @@ function buildQuestions(input: QuestionBuildInput): LessonQuestion[] {
       pickDistractors(terms, item.term, rotation + 2),
       rotation + index + 2,
     );
-    addUnique({
+    addMc({
+      format: "multiple-choice",
       prompt: gapPrompt,
       promptKey: hasTerm ? "lesson.q.completeSentence" : "lesson.q.whichBelongs",
       promptParams: hasTerm ? { sentence: maskedSentence } : { example },
@@ -432,14 +646,15 @@ function buildQuestions(input: QuestionBuildInput): LessonQuestion[] {
     });
   }
 
-  // 5. Reading comprehension
-  if (questions.length < count) {
+  // 5. Reading comprehension MC
+  if (mcQuestions.length < mcBudget) {
     const readingOptions = withCorrect(
       exampleTranslation,
       pickDistractors(translations, exampleTranslation, nextQuestionNumber()),
       nextQuestionNumber(),
     );
-    addUnique({
+    addMc({
+      format: "multiple-choice",
       prompt: `Read carefully: “${example}” — what does it mean?`,
       promptKey: "lesson.q.readCarefully",
       promptParams: { example },
@@ -451,7 +666,15 @@ function buildQuestions(input: QuestionBuildInput): LessonQuestion[] {
     });
   }
 
-  // Fill remaining review slots with cycling vocabulary checks.
+  // Interleave multiple-choice and interactive formats so consecutive questions vary in feel.
+  // mcQuestions are already deduplicated in usedPrompts; interactiveFormats are checked against usedPrompts.
+  const maxLen = Math.max(mcQuestions.length, interactiveFormats.length);
+  for (let i = 0; i < maxLen; i++) {
+    if (mcQuestions[i]) questions.push(mcQuestions[i]);
+    if (interactiveFormats[i]) addUnique(interactiveFormats[i]);
+  }
+
+  // Fill any remaining review slots with cycling vocabulary checks.
   let cycle = 0;
   while (questions.length < count && vocabulary.length > 0) {
     const item = vocabulary[cycle % vocabulary.length];
@@ -462,6 +685,7 @@ function buildQuestions(input: QuestionBuildInput): LessonQuestion[] {
       rotation + cycle,
     );
     addUnique({
+      format: "multiple-choice",
       prompt: `Review: what does “${item.term}” mean?`,
       promptKey: "lesson.q.reviewWhatMeans",
       promptParams: { term: item.term },

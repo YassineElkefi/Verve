@@ -428,11 +428,13 @@ function VocabularyContent({
                       </div>
                     </div>
 
-                    <p className="mt-4 text-sm text-muted">
-                      {t("vocabulary.pronunciation", {
-                        pronunciation: item.pronunciation ?? "",
-                      })}
-                    </p>
+                    {item.pronunciation && (
+                      <p className="mt-4 text-sm text-muted">
+                        {t("vocabulary.pronunciation", {
+                          pronunciation: item.pronunciation,
+                        })}
+                      </p>
+                    )}
 
                     <div className="mt-4 rounded-xl bg-muted/50 p-4">
                       <p className="font-medium">{item.example}</p>

@@ -42,7 +42,19 @@ test("each new A1 course has four complete units with playable lessons", () => {
         assert.ok(content.speakingExercise.expectedAnswers.length > 0);
         assert.equal(content.questions.length, lesson.type === "review" ? 10 : 6);
         for (const question of content.questions) {
-          assert.ok(question.options[question.correct]);
+          const format = question.format ?? "multiple-choice";
+          if (format === "multiple-choice") {
+            assert.ok(question.options[question.correct]);
+          } else if (format === "typing") {
+            assert.ok(question.acceptedAnswers?.length > 0);
+          } else if (format === "dictation") {
+            assert.ok(question.audioText?.trim());
+            assert.ok(question.acceptedAnswers?.length > 0);
+          } else if (format === "word-bank") {
+            assert.ok(question.wordBankTokens?.length >= 2);
+          } else if (format === "matching") {
+            assert.ok(question.pairs?.length >= 3);
+          }
         }
         for (const item of content.vocabulary) {
           assert.equal(item.languageCode, course.curriculum.languageCode);

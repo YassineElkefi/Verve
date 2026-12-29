@@ -49,12 +49,48 @@ export function validateRegistration({
     }
 
     for (const question of content.questions) {
-      if (
-        !Number.isInteger(question.correct) ||
-        question.correct < 0 ||
-        question.correct >= question.options.length
-      ) {
-        errors.push(`${lesson.id} has an invalid question answer.`);
+      const format = question.format ?? "multiple-choice";
+      if (format === "multiple-choice") {
+        if (
+          !Number.isInteger(question.correct) ||
+          question.correct < 0 ||
+          question.correct >= question.options.length
+        ) {
+          errors.push(`${lesson.id} has an invalid question answer.`);
+        }
+      } else if (format === "typing") {
+        if (
+          !question.acceptedAnswers ||
+          question.acceptedAnswers.length === 0 ||
+          question.acceptedAnswers.some((a) => !a.trim())
+        ) {
+          errors.push(`${lesson.id} has a typing question without accepted answers.`);
+        }
+      } else if (format === "dictation") {
+        if (
+          !question.audioText?.trim() ||
+          !question.acceptedAnswers ||
+          question.acceptedAnswers.length === 0 ||
+          question.acceptedAnswers.some((a) => !a.trim())
+        ) {
+          errors.push(`${lesson.id} has an invalid dictation question.`);
+        }
+      } else if (format === "word-bank") {
+        if (
+          !question.wordBankTokens ||
+          question.wordBankTokens.length < 2 ||
+          question.wordBankTokens.some((t) => !t.trim())
+        ) {
+          errors.push(`${lesson.id} has an invalid word-bank question.`);
+        }
+      } else if (format === "matching") {
+        if (
+          !question.pairs ||
+          question.pairs.length < 3 ||
+          question.pairs.some((p) => !p.left.trim() || !p.right.trim())
+        ) {
+          errors.push(`${lesson.id} has an invalid matching question.`);
+        }
       }
     }
     for (const item of content.vocabulary) {

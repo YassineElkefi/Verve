@@ -211,13 +211,27 @@ function buildA1Bank(
   const authoredA1Everyday = seed.units[3]?.grammarChecks?.[1];
 
   const fallbackGrammar =
-    course.lessonContent["lesson-2"].questions.find((question) =>
-      question.prompt.startsWith("How do you say"),
-    ) ?? course.lessonContent["lesson-2"].questions[0];
+    course.lessonContent["lesson-2"].questions.find(
+      (question) =>
+        (question.format ?? "multiple-choice") === "multiple-choice" &&
+        question.prompt.startsWith("How do you say"),
+    ) ??
+    course.lessonContent["lesson-2"].questions.find(
+      (question) =>
+        (question.format ?? "multiple-choice") === "multiple-choice",
+    ) ??
+    course.lessonContent["lesson-2"].questions[0];
   const fallbackEveryday =
-    course.lessonContent["lesson-19"].questions.find((question) =>
-      question.prompt.startsWith("Complete the sentence"),
-    ) ?? course.lessonContent["lesson-19"].questions[1];
+    course.lessonContent["lesson-19"].questions.find(
+      (question) =>
+        (question.format ?? "multiple-choice") === "multiple-choice" &&
+        question.prompt.startsWith("Complete the sentence"),
+    ) ??
+    course.lessonContent["lesson-19"].questions.find(
+      (question) =>
+        (question.format ?? "multiple-choice") === "multiple-choice",
+    ) ??
+    course.lessonContent["lesson-19"].questions[1];
 
   const example = seed.units[0].lessons[0].example;
   const readingOptions = withCorrect(

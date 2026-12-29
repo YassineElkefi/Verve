@@ -73,14 +73,41 @@ export function validateGermanA1Lessons(
     }
 
     content.questions.forEach((question, questionIndex) => {
-      if (
-        !Number.isInteger(question.correct) ||
-        question.correct < 0 ||
-        question.correct >= question.options.length
-      ) {
-        errors.push(
-          `${curriculumLesson.id} question ${questionIndex + 1} has an invalid correct answer index`,
-        );
+      const format = question.format ?? "multiple-choice";
+      if (format === "multiple-choice") {
+        if (
+          !Number.isInteger(question.correct) ||
+          question.correct < 0 ||
+          question.correct >= question.options.length
+        ) {
+          errors.push(
+            `${curriculumLesson.id} question ${questionIndex + 1} has an invalid correct answer index`,
+          );
+        }
+      } else if (format === "typing") {
+        if (!question.acceptedAnswers?.length) {
+          errors.push(
+            `${curriculumLesson.id} question ${questionIndex + 1} has no accepted typing answers`,
+          );
+        }
+      } else if (format === "dictation") {
+        if (!question.audioText?.trim() || !question.acceptedAnswers?.length) {
+          errors.push(
+            `${curriculumLesson.id} question ${questionIndex + 1} is missing dictation audio or answers`,
+          );
+        }
+      } else if (format === "word-bank") {
+        if (!question.wordBankTokens || question.wordBankTokens.length < 2) {
+          errors.push(
+            `${curriculumLesson.id} question ${questionIndex + 1} has invalid word-bank tokens`,
+          );
+        }
+      } else if (format === "matching") {
+        if (!question.pairs || question.pairs.length < 3) {
+          errors.push(
+            `${curriculumLesson.id} question ${questionIndex + 1} has invalid matching pairs`,
+          );
+        }
       }
       if (question.audioText !== undefined && !question.audioText.trim()) {
         errors.push(

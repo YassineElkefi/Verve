@@ -11,8 +11,12 @@ import {
   CheckCircle2,
   Eye,
   FileText,
+  Headphones,
+  Keyboard,
   Lightbulb,
+  Link2,
   Mic,
+  Puzzle,
   RotateCcw,
   Sparkles,
   Square,
@@ -25,6 +29,17 @@ import {
   ConfettiCelebration,
   SuccessBurst,
 } from "@/features/learning/components/celebration";
+import { TypingExercise } from "@/features/learning/components/exercises/typing-exercise";
+import {
+  WordBankExercise,
+  getWordBankValues,
+} from "@/features/learning/components/exercises/word-bank-exercise";
+import { DictationExercise } from "@/features/learning/components/exercises/dictation-exercise";
+import { MatchingExercise } from "@/features/learning/components/exercises/matching-exercise";
+import {
+  evaluateTypedAnswer,
+  isCorrectWordBankAnswer,
+} from "@/features/learning/lib/exercise-grading";
 import { useLearningProgress } from "@/features/progress/hooks/use-learning-progress";
 import { useLanguageSpeech } from "@/features/learning/hooks/use-german-speech";
 import { useSpeechRecognition } from "@/features/learning/hooks/use-german-speech-recognition";
@@ -123,7 +138,12 @@ export function LessonPlayer({ lesson, languageName }: LessonPlayerProps) {
   const [vocabularyIndex, setVocabularyIndex] = useState(0);
   const [questionIndex, setQuestionIndex] = useState(0);
   const [selectedAnswer, setSelectedAnswer] = useState<number | null>(null);
+  const [typedAnswer, setTypedAnswer] = useState("");
+  const [typingAccentHint, setTypingAccentHint] = useState(false);
+  const [selectedWordIndices, setSelectedWordIndices] = useState<number[]>([]);
+  const [practiceAttempt, setPracticeAttempt] = useState(0);
   const [checked, setChecked] = useState(false);
+  const [checkedResult, setCheckedResult] = useState<boolean | null>(null);
   const [answers, setAnswers] = useState<boolean[]>([]);
   const [showSpeakingAnswer, setShowSpeakingAnswer] = useState(false);
   const [showSourceTranslation, setShowSourceTranslation] = useState(false);
@@ -162,7 +182,9 @@ export function LessonPlayer({ lesson, languageName }: LessonPlayerProps) {
   const currentVocabulary = vocabulary[vocabularyIndex];
   const currentEntry = shuffledQuestions[questionIndex];
   const currentQuestion = currentEntry?.question;
-  const listeningText = currentQuestion?.audioText;
+  const currentFormat = currentQuestion?.format ?? "multiple-choice";
+  const listeningText =
+    currentFormat === "multiple-choice" ? currentQuestion?.audioText : undefined;
   const showPracticeSource =
     practiceSourceToggle && practiceSourceToggle.questionIndex === questionIndex
       ? practiceSourceToggle.open
@@ -207,7 +229,19 @@ export function LessonPlayer({ lesson, languageName }: LessonPlayerProps) {
     lesson.completionMessageParams,
   );
 
-  const isCorrect = selectedAnswer === currentQuestion?.correct;
+  const isCorrect =
+    checkedResult ??
+    (currentFormat === "multiple-choice" &&
+      selectedAnswer === currentQuestion?.correct);
+
+  const canCheckAnswer =
+    currentFormat === "multiple-choice"
+      ? selectedAnswer !== null
+      : currentFormat === "typing" || currentFormat === "dictation"
+        ? typedAnswer.trim().length > 0
+        : currentFormat === "word-bank"
+          ? selectedWordIndices.length > 0
+          : false;
 
   const progress = ((stages.indexOf(stage) + 1) / stages.length) * 100;
   const correctAnswers = answers.filter(Boolean).length;
@@ -245,23 +279,75 @@ export function LessonPlayer({ lesson, languageName }: LessonPlayerProps) {
     return () => cancelAnimationFrame(frame);
   }, [stage, earnedXp, shouldReduceMotion]);
 
-  function checkAnswer() {
-    if (selectedAnswer === null || checked || !currentQuestion) return;
+  function resetQuestionInputs() {
+    setSelectedAnswer(null);
+    setTypedAnswer("");
+    setTypingAccentHint(false);
+    setSelectedWordIndices([]);
+    setChecked(false);
+    setCheckedResult(null);
+  }
 
-    play(selectedAnswer === currentQuestion.correct ? "correct" : "wrong");
+  function recordQuestionResult(correct: boolean) {
     setChecked(true);
+    setCheckedResult(correct);
+    setAnswers((previous) => [...previous.slice(0, questionIndex), correct]);
+  }
 
-    setAnswers((previous) => [
-      ...previous.slice(0, questionIndex),
-      selectedAnswer === currentQuestion.correct,
-    ]);
+  function checkAnswer() {
+    if (checked || !currentQuestion) return;
+
+    if (currentFormat === "multiple-choice") {
+      if (selectedAnswer === null) return;
+      const correct = selectedAnswer === currentQuestion.correct;
+      play(correct ? "correct" : "wrong");
+      recordQuestionResult(correct);
+      return;
+    }
+
+    if (currentFormat === "typing" || currentFormat === "dictation") {
+      if (!typedAnswer.trim() || !currentQuestion.acceptedAnswers?.length) return;
+      const evalLang = currentQuestion.typingLanguageCode ?? languageCode;
+      const result = evaluateTypedAnswer(
+        typedAnswer,
+        currentQuestion.acceptedAnswers,
+        evalLang,
+      );
+      setTypingAccentHint(result.accentHint);
+      play(result.isCorrect ? "correct" : "wrong");
+      recordQuestionResult(result.isCorrect);
+      return;
+    }
+
+    if (currentFormat === "word-bank") {
+      if (!selectedWordIndices.length || !currentQuestion.wordBankTokens?.length) {
+        return;
+      }
+      const chosenTokens = getWordBankValues(
+        currentQuestion.wordBankTokens,
+        currentQuestion.wordBankDistractors ?? [],
+        selectedWordIndices,
+        practiceAttempt,
+        true,
+      );
+      const correct = isCorrectWordBankAnswer(
+        chosenTokens,
+        currentQuestion.wordBankTokens,
+      );
+      play(correct ? "correct" : "wrong");
+      recordQuestionResult(correct);
+    }
+  }
+
+  function handleMatchingComplete(perfectMatch: boolean) {
+    if (checked) return;
+    recordQuestionResult(perfectMatch);
   }
 
   function nextQuestion() {
     if (questionIndex < questions.length - 1) {
       setQuestionIndex((previous) => previous + 1);
-      setSelectedAnswer(null);
-      setChecked(false);
+      resetQuestionInputs();
       return;
     }
 
@@ -291,9 +377,9 @@ export function LessonPlayer({ lesson, languageName }: LessonPlayerProps) {
   function restartPractice() {
     play("tap");
     reshuffle();
+    setPracticeAttempt((current) => current + 1);
     setQuestionIndex(0);
-    setSelectedAnswer(null);
-    setChecked(false);
+    resetQuestionInputs();
     setAnswers([]);
   }
 
@@ -734,14 +820,30 @@ export function LessonPlayer({ lesson, languageName }: LessonPlayerProps) {
               <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
                 <div className="flex items-center gap-3">
                   <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-primary/10 text-primary">
-                    <Sparkles size={22} />
+                    {currentFormat === "typing" ? (
+                      <Keyboard size={22} />
+                    ) : currentFormat === "word-bank" ? (
+                      <Puzzle size={22} />
+                    ) : currentFormat === "dictation" ? (
+                      <Headphones size={22} />
+                    ) : currentFormat === "matching" ? (
+                      <Link2 size={22} />
+                    ) : (
+                      <Sparkles size={22} />
+                    )}
                   </div>
-                  {currentQuestion.exerciseType && (
+                  {currentQuestion.exerciseType ? (
                     <span className="rounded-full border border-primary/25 bg-primary/10 px-3 py-1 text-[11px] font-bold text-primary">
                       {t(
                         `lesson.exerciseType.${currentQuestion.exerciseType}` as MessageKey,
                       )}
                     </span>
+                  ) : (
+                    currentFormat !== "multiple-choice" && (
+                      <span className="rounded-full border border-primary/25 bg-primary/10 px-3 py-1 text-[11px] font-bold text-primary">
+                        {t(`lesson.format.${currentFormat}` as MessageKey)}
+                      </span>
+                    )
                   )}
                 </div>
 
@@ -790,9 +892,17 @@ export function LessonPlayer({ lesson, languageName }: LessonPlayerProps) {
               </h2>
 
               <p className="mt-2 text-sm text-muted">
-                {listeningText
-                  ? t("lesson.listenAndChoose")
-                  : t("lesson.chooseAnswer")}
+                {currentFormat === "typing"
+                  ? t("lesson.typing.instruction")
+                  : currentFormat === "word-bank"
+                    ? t("lesson.wordBank.instruction")
+                    : currentFormat === "dictation"
+                      ? t("lesson.dictation.instruction")
+                      : currentFormat === "matching"
+                        ? t("lesson.matching.instruction")
+                        : listeningText
+                          ? t("lesson.listenAndChoose")
+                          : t("lesson.chooseAnswer")}
               </p>
 
               {listeningText && (
@@ -839,79 +949,156 @@ export function LessonPlayer({ lesson, languageName }: LessonPlayerProps) {
               )}
             </div>
 
-            <div className="mt-7 space-y-3">
-              {currentEntry.options.map((option, index) => {
-                const originalIndex = currentEntry.originalIndices[index];
-                const selected = selectedAnswer === originalIndex;
-                const correct =
-                  checked && originalIndex === currentQuestion.correct;
-                const incorrect = checked && selected && !isCorrect;
+            {currentFormat === "multiple-choice" && (
+              <div className="mt-7 space-y-3">
+                {currentEntry.options.map((option, index) => {
+                  const originalIndex = currentEntry.originalIndices[index];
+                  const selected = selectedAnswer === originalIndex;
+                  const correct =
+                    checked && originalIndex === currentQuestion.correct;
+                  const incorrect = checked && selected && !isCorrect;
 
-                return (
-                  <motion.button
-                    key={option}
-                    type="button"
-                    disabled={checked}
-                    onClick={() => {
-                      play("tap");
-                      setSelectedAnswer(originalIndex);
-                      if (isSupported) {
-                        void speak(
-                          option,
-                          getOptionSpeechLanguage(option, languageCode, vocabulary),
-                        );
+                  return (
+                    <motion.button
+                      key={option}
+                      type="button"
+                      disabled={checked}
+                      onClick={() => {
+                        play("tap");
+                        setSelectedAnswer(originalIndex);
+                        if (isSupported) {
+                          void speak(
+                            option,
+                            getOptionSpeechLanguage(option, languageCode, vocabulary),
+                          );
+                        }
+                      }}
+                      whileHover={
+                        shouldReduceMotion || checked ? undefined : { x: 3 }
                       }
-                    }}
-                    whileHover={
-                      shouldReduceMotion || checked ? undefined : { x: 3 }
-                    }
-                    whileTap={
-                      shouldReduceMotion || checked ? undefined : { scale: 0.99 }
-                    }
-                    animate={
-                      shouldReduceMotion || !incorrect
-                        ? undefined
-                        : { x: [0, -6, 5, -3, 0] }
-                    }
-                    transition={{ duration: 0.35 }}
-                    aria-label={t("lesson.option", {
-                      letter: String.fromCharCode(65 + index),
-                      option,
-                    })}
-                    className={`flex w-full items-center gap-3 rounded-xl border p-4 text-start text-sm font-semibold transition ${
-                      correct
-                        ? "border-emerald-500 bg-emerald-500/10 text-emerald-600"
-                        : incorrect
-                          ? "border-red-500 bg-red-500/10 text-red-500"
-                          : selected
-                            ? "border-primary bg-primary/5 ring-2 ring-primary/20"
-                            : "border-border hover:border-primary/50 hover:bg-background"
-                    }`}
-                  >
-                    <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-background text-xs font-bold text-muted">
-                      {String.fromCharCode(65 + index)}
-                    </span>
-
-                    <span
-                      dir={getContentDir(option, languageCode)}
-                      className={`flex-1 ${isPureRtlText(option, languageCode) ? "text-right leading-7" : ""}`}
+                      whileTap={
+                        shouldReduceMotion || checked ? undefined : { scale: 0.99 }
+                      }
+                      animate={
+                        shouldReduceMotion || !incorrect
+                          ? undefined
+                          : { x: [0, -6, 5, -3, 0] }
+                      }
+                      transition={{ duration: 0.35 }}
+                      aria-label={t("lesson.option", {
+                        letter: String.fromCharCode(65 + index),
+                        option,
+                      })}
+                      className={`flex w-full items-center gap-3 rounded-xl border p-4 text-start text-sm font-semibold transition ${
+                        correct
+                          ? "border-emerald-500 bg-emerald-500/10 text-emerald-600"
+                          : incorrect
+                            ? "border-red-500 bg-red-500/10 text-red-500"
+                            : selected
+                              ? "border-primary bg-primary/5 ring-2 ring-primary/20"
+                              : "border-border hover:border-primary/50 hover:bg-background"
+                      }`}
                     >
-                      <BidiText text={option} languageCode={languageCode} />
-                    </span>
+                      <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-background text-xs font-bold text-muted">
+                        {String.fromCharCode(65 + index)}
+                      </span>
 
-                    {selected && !checked && (
-                      <Volume2
-                        size={16}
-                        className={`shrink-0 text-primary ${isSpeaking ? "animate-pulse" : ""}`}
-                        aria-hidden="true"
-                      />
-                    )}
-                    {correct && <Check size={18} />}
-                    {incorrect && <X size={18} />}
-                  </motion.button>
-                );
-              })}
-            </div>
+                      <span
+                        dir={getContentDir(option, languageCode)}
+                        className={`flex-1 ${isPureRtlText(option, languageCode) ? "text-right leading-7" : ""}`}
+                      >
+                        <BidiText text={option} languageCode={languageCode} />
+                      </span>
+
+                      {selected && !checked && (
+                        <Volume2
+                          size={16}
+                          className={`shrink-0 text-primary ${isSpeaking ? "animate-pulse" : ""}`}
+                          aria-hidden="true"
+                        />
+                      )}
+                      {correct && <Check size={18} />}
+                      {incorrect && <X size={18} />}
+                    </motion.button>
+                  );
+                })}
+              </div>
+            )}
+
+            {currentFormat === "typing" && (
+              <TypingExercise
+                key={`typing-${questionIndex}-${practiceAttempt}`}
+                value={typedAnswer}
+                onChange={setTypedAnswer}
+                onSubmit={checkAnswer}
+                checked={checked}
+                isCorrect={isCorrect}
+                accentHint={typingAccentHint}
+                expectedAnswer={currentQuestion.acceptedAnswers?.[0] ?? ""}
+                hint={currentQuestion.hint}
+                languageCode={currentQuestion.typingLanguageCode ?? languageCode}
+                localizedLanguageName={localizedLanguageName}
+                isSpeechSupported={isSupported}
+                isSpeaking={isSpeaking}
+                onSpeak={(text, lang) => void speak(text, lang)}
+              />
+            )}
+
+            {currentFormat === "dictation" && (
+              <DictationExercise
+                key={`dictation-${questionIndex}-${practiceAttempt}`}
+                audioText={currentQuestion.audioText ?? ""}
+                value={typedAnswer}
+                onChange={setTypedAnswer}
+                onSubmit={checkAnswer}
+                checked={checked}
+                isCorrect={isCorrect}
+                accentHint={typingAccentHint}
+                expectedAnswer={
+                  currentQuestion.acceptedAnswers?.[0] ??
+                  currentQuestion.audioText ??
+                  ""
+                }
+                hint={currentQuestion.hint}
+                languageCode={currentQuestion.typingLanguageCode ?? languageCode}
+                localizedLanguageName={localizedLanguageName}
+                isSpeechSupported={isSupported}
+                isSpeaking={isSpeaking}
+                onSpeak={(text, lang, options) => void speak(text, lang, options)}
+              />
+            )}
+
+            {currentFormat === "word-bank" && (
+              <WordBankExercise
+                key={`word-bank-${questionIndex}-${practiceAttempt}`}
+                tokens={currentQuestion.wordBankTokens ?? []}
+                distractors={currentQuestion.wordBankDistractors ?? []}
+                selectedIndices={selectedWordIndices}
+                onChangeSelected={setSelectedWordIndices}
+                checked={checked}
+                isCorrect={isCorrect}
+                languageCode={
+                  currentQuestion.wordBankLanguageCode ?? languageCode
+                }
+                attempt={practiceAttempt}
+                isSpeechSupported={isSupported}
+                isSpeaking={isSpeaking}
+                onSpeak={(text, lang) => void speak(text, lang)}
+              />
+            )}
+
+            {currentFormat === "matching" && (
+              <MatchingExercise
+                key={`matching-${questionIndex}-${practiceAttempt}`}
+                pairs={currentQuestion.pairs ?? []}
+                languageCode={languageCode}
+                attempt={practiceAttempt}
+                checked={checked}
+                onComplete={handleMatchingComplete}
+                isSpeechSupported={isSupported}
+                onSpeak={(text, lang) => void speak(text, lang)}
+              />
+            )}
 
             {checked && (
               <motion.div
@@ -963,13 +1150,15 @@ export function LessonPlayer({ lesson, languageName }: LessonPlayerProps) {
               </button>
 
               {!checked ? (
-                <button
-                  disabled={selectedAnswer === null}
-                  onClick={checkAnswer}
-                  className="rounded-xl bg-primary px-6 py-3 text-sm font-bold text-white transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40"
-                >
-                  {t("lesson.checkAnswer")}
-                </button>
+                currentFormat !== "matching" && (
+                  <button
+                    disabled={!canCheckAnswer}
+                    onClick={checkAnswer}
+                    className="rounded-xl bg-primary px-6 py-3 text-sm font-bold text-white transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40"
+                  >
+                    {t("lesson.checkAnswer")}
+                  </button>
+                )
               ) : (
                 <button
                   onClick={nextQuestion}

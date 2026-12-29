@@ -46,13 +46,13 @@ function getBrowserVoice(languageCode: string): SpeechSynthesisVoice | undefined
   );
 }
 
-function speakWithBrowser(text: string, languageCode: string) {
+function speakWithBrowser(text: string, languageCode: string, rate = 1) {
   if (typeof window === "undefined" || !("speechSynthesis" in window)) return false;
   const synthesis = window.speechSynthesis;
   synthesis.cancel();
   const utterance = new SpeechSynthesisUtterance(text);
   utterance.lang = languageCode;
-  utterance.rate = 0.92;
+  utterance.rate = Math.max(0.5, Math.min(1.5, 0.92 * rate));
   const voice = getBrowserVoice(languageCode);
   if (voice) {
     utterance.voice = voice;
@@ -103,9 +103,14 @@ export function useLanguageSpeech(languageCode: string) {
   }, []);
 
   const speak = useCallback(
-    async (text: string, speechLanguageCode = languageCode) => {
+    async (
+      text: string,
+      speechLanguageCode = languageCode,
+      options?: { rate?: number },
+    ) => {
       const trimmed = text.trim();
       if (!trimmed || typeof window === "undefined") return;
+      const rate = options?.rate ?? 1;
 
       stop();
 
@@ -143,7 +148,7 @@ export function useLanguageSpeech(languageCode: string) {
 
       const fallbackToBrowser = () => {
         if (cancelled || activePlayback !== controller) return;
-        if (!speakWithBrowser(trimmed, speechLanguageCode)) {
+        if (!speakWithBrowser(trimmed, speechLanguageCode, rate)) {
           finish();
           return;
         }
@@ -181,6 +186,7 @@ export function useLanguageSpeech(languageCode: string) {
 
         objectUrl = URL.createObjectURL(blob);
         audio = new Audio(objectUrl);
+        audio.playbackRate = Math.max(0.5, Math.min(1.5, rate));
         audio.onended = () => {
           if (objectUrl) URL.revokeObjectURL(objectUrl);
           objectUrl = null;
