@@ -17,6 +17,7 @@ test("preferences are normalized and an empty display name is rejected", () => {
     activeCourseId: "german-a1",
     placedLevels: {},
     locale: "en",
+    soundEnabled: true,
   });
   assert.throws(
     () =>
@@ -72,5 +73,18 @@ test("supported UI locales persist and unsupported locales default to English", 
   assert.equal(
     normalizePreferences({ displayName: "Sam", locale: "de" }).locale,
     "en",
+  );
+});
+
+test("sound preference persists and defaults to enabled", () => {
+  assert.equal(
+    normalizePreferences({ displayName: "Sam", soundEnabled: false })
+      .soundEnabled,
+    false,
+  );
+  assert.equal(
+    normalizePreferences({ displayName: "Sam", soundEnabled: "no" })
+      .soundEnabled,
+    true,
   );
 });

@@ -1,6 +1,8 @@
 "use client";
 
 import { useCallback, useSyncExternalStore } from "react";
+import { translate } from "@/lib/i18n/dictionary";
+import { getActiveAppLocale } from "@/lib/i18n/locales";
 import { preferencesRepository } from "../lib/preferences-repository";
 import type { UserPreferences } from "../types/preferences";
 
@@ -19,7 +21,7 @@ export function useUserPreferences() {
       preferencesRepository.setError(
         reason instanceof Error
           ? reason.message
-          : "Your preferences could not be saved.",
+          : translate(getActiveAppLocale(), "api.error.saveFailed"),
       );
       return false;
     }

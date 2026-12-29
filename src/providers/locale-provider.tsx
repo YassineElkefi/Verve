@@ -29,6 +29,7 @@ import {
   type AppLocale,
 } from "@/lib/i18n/locales";
 import { useUserPreferences } from "@/features/settings/hooks/use-user-preferences";
+import type { CefrLevel } from "@/features/learning/types/course";
 
 interface LocaleContextValue {
   locale: AppLocale;
@@ -189,4 +190,13 @@ export function useLocale(): LocaleContextValue {
   }
 
   return context;
+}
+
+/** Localized CEFR level name for the active app locale. */
+export function useCefrLevelName(): (level: CefrLevel) => string {
+  const { t } = useLocale();
+  return useCallback(
+    (level: CefrLevel) => t(`cefr.level.${level}` as MessageKey),
+    [t],
+  );
 }

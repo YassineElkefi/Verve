@@ -1,4 +1,6 @@
 import { requestJson } from "@/lib/api-client";
+import { translate } from "@/lib/i18n/dictionary";
+import { getActiveAppLocale } from "@/lib/i18n/locales";
 import {
   ACHIEVEMENTS,
   type UnlockedAchievement,
@@ -55,7 +57,7 @@ function loadAchievements(): Promise<void> {
         error:
           error instanceof Error
             ? error.message
-            : "Your achievements could not be loaded.",
+            : translate(getActiveAppLocale(), "api.error.loadFailed"),
       });
     })
     .finally(() => {
@@ -117,7 +119,7 @@ export const achievementRepository = {
           error:
             error instanceof Error
               ? error.message
-              : "Achievements could not be saved.",
+              : translate(getActiveAppLocale(), "api.error.saveFailed"),
         });
       })
       .finally(() => {

@@ -155,6 +155,8 @@ export function buildLanguageCourse(seed: LanguageCourseSeed): BuiltLanguageCour
         speakingExercise: {
           prompt: lessonSeed.speakingPrompt,
           instruction: `Say this naturally in ${seed.language}.`,
+          promptKey: "lesson.speakingGenericPrompt",
+          promptParams: { focus: lessonSeed.focus, language: seed.language },
           expectedAnswers: [lessonSeed.example],
         },
         completionMessage: `You practised ${lesson.title.toLocaleLowerCase()}. Try using it in a real conversation.`,

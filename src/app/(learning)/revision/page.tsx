@@ -21,6 +21,7 @@ import {
 import { useVocabularyReview } from "@/features/vocabulary/hooks/use-vocabulary-review";
 import { useLanguageSpeech } from "@/features/learning/hooks/use-german-speech";
 import { useLocale } from "@/providers/locale-provider";
+import { useSoundEffects } from "@/providers/sound-provider";
 import type { ReviewRating } from "@/features/vocabulary/types/review";
 
 const ratings: {
@@ -69,6 +70,7 @@ function RevisionContent({
   activeCourse: ReturnType<typeof useActiveCourse>;
 }) {
   const { t } = useLocale();
+  const { play } = useSoundEffects();
   const course = activeCourse.course;
   const shouldReduceMotion = useReducedMotion();
   const {
@@ -94,6 +96,7 @@ function RevisionContent({
     if (!currentCard) return;
 
     stop();
+    play(rating === "again" || rating === "hard" ? "wrong" : "correct");
     setSessionTotal((currentTotal) =>
       currentTotal ?? dueVocabulary.length,
     );
@@ -320,7 +323,10 @@ function RevisionContent({
 
               {!showAnswer ? (
                 <motion.button
-                  onClick={() => setShowAnswer(true)}
+                  onClick={() => {
+                    play("reveal");
+                    setShowAnswer(true);
+                  }}
                   whileHover={shouldReduceMotion ? undefined : { scale: 1.015 }}
                   whileTap={shouldReduceMotion ? undefined : { scale: 0.985 }}
                   className="mt-8 flex w-full items-center justify-center gap-2 rounded-xl bg-primary px-5 py-4 font-semibold text-primary-foreground transition-opacity hover:opacity-90"

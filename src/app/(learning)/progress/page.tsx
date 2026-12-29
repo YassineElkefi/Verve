@@ -25,8 +25,7 @@ import {
   getAllRegisteredVocabulary,
   getCurriculumLessons,
 } from "@/features/learning/data/course-registry";
-import { cefrLevelNames } from "@/features/learning/data/countries";
-import { useLocale } from "@/providers/locale-provider";
+import { useCefrLevelName, useLocale } from "@/providers/locale-provider";
 import { useLearningProgress } from "@/features/progress/hooks/use-learning-progress";
 import { useVocabularyReview } from "@/features/vocabulary/hooks/use-vocabulary-review";
 import type { LearningActivity } from "@/features/progress/types/progress";
@@ -41,6 +40,7 @@ const allRegisteredVocabulary = getAllRegisteredVocabulary();
 
 export default function ProgressPage() {
   const { t, locale } = useLocale();
+  const levelName = useCefrLevelName();
   const shouldReduceMotion = useReducedMotion();
   const { progress, isLoading } = useLearningProgress();
   const activeCourse = useActiveCourse();
@@ -221,7 +221,7 @@ export default function ProgressPage() {
                 {t("progress.courseLanguageLevel", {
                   language: course.language,
                   level: course.level,
-                  name: cefrLevelNames[course.level],
+                  name: levelName(course.level),
                 })}
               </p>
             </div>

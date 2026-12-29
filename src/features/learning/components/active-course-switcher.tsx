@@ -13,7 +13,7 @@ import {
 } from "lucide-react";
 
 import {
-  cefrLevelNames,
+
   countries,
   getCourseId,
   getCourseLanguageSlug,
@@ -26,7 +26,7 @@ import { registeredCourses } from "@/features/learning/data/course-registry";
 import { DEFAULT_ACTIVE_COURSE_ID } from "@/features/settings/lib/preferences-validation";
 import type { PlacedLevels } from "@/features/settings/types/preferences";
 import { useUserPreferences } from "@/features/settings/hooks/use-user-preferences";
-import { useLocale } from "@/providers/locale-provider";
+import { useCefrLevelName, useLocale } from "@/providers/locale-provider";
 
 const dropdownVariants = {
   hidden: {
@@ -194,6 +194,7 @@ export function ActiveCourseSwitcher({
 }) {
   const shouldReduceMotion = useReducedMotion();
   const { t } = useLocale();
+  const levelName = useCefrLevelName();
   const [isOpen, setIsOpen] = useState(false);
   const [activeIndex, setActiveIndex] = useState(0);
 
@@ -369,7 +370,7 @@ export function ActiveCourseSwitcher({
 
           <span className="mt-0.5 block text-xs text-muted">
             {hasLoaded
-              ? `CEFR ${selectedCourse.level} · ${cefrLevelNames[selectedCourse.level ?? "A1"]}`
+              ? `CEFR ${selectedCourse.level} · ${levelName(selectedCourse.level ?? "A1")}`
               : t("switcher.yourLearningPath")}
           </span>
         </span>
@@ -484,7 +485,7 @@ export function ActiveCourseSwitcher({
 
                     <span className="relative min-w-0 flex-1">
                       <span className="block truncate text-sm font-semibold">
-                        CEFR {curriculum.level} · {cefrLevelNames[curriculum.level ?? "A1"]}
+                        CEFR {curriculum.level} · {levelName(curriculum.level ?? "A1")}
                       </span>
                       <span className="block text-xs text-muted">
                         {curriculum.title}

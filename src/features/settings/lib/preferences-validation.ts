@@ -22,6 +22,7 @@ export const DEFAULT_PREFERENCES: UserPreferences = {
   activeCourseId: DEFAULT_ACTIVE_COURSE_ID,
   placedLevels: {},
   locale: DEFAULT_LOCALE,
+  soundEnabled: true,
 };
 
 export function normalizePreferences(value: unknown): UserPreferences {
@@ -92,5 +93,9 @@ export function normalizePreferences(value: unknown): UserPreferences {
     locale: isAppLocale(candidate.locale)
       ? candidate.locale
       : DEFAULT_PREFERENCES.locale,
+    soundEnabled:
+      typeof candidate.soundEnabled === "boolean"
+        ? candidate.soundEnabled
+        : DEFAULT_PREFERENCES.soundEnabled,
   };
 }

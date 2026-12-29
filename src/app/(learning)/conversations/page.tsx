@@ -25,10 +25,7 @@ import {
   ConfettiCelebration,
   SuccessBurst,
 } from "@/features/learning/components/celebration";
-import {
-  cefrLevelNames,
-  getCourseId,
-} from "@/features/learning/data/countries";
+import { getCourseId } from "@/features/learning/data/countries";
 import {
   getConversationScenarios,
   isAcceptedConversationAnswer,
@@ -37,7 +34,8 @@ import type { ConversationScenario } from "@/features/learning/data/conversation
 import { useLanguageSpeech } from "@/features/learning/hooks/use-german-speech";
 import { useSpeechRecognition } from "@/features/learning/hooks/use-german-speech-recognition";
 import type { CefrLevel } from "@/features/learning/types/course";
-import { useLocale } from "@/providers/locale-provider";
+import { useCefrLevelName, useLocale } from "@/providers/locale-provider";
+import { useSoundEffects } from "@/providers/sound-provider";
 
 export default function ConversationsPage() {
   const activeCourse = useActiveCourse();
@@ -54,7 +52,9 @@ function ConversationPractice({
 }: {
   activeCourse: ReturnType<typeof useActiveCourse>;
 }) {
-  const { t } = useLocale();
+  const { locale, t } = useLocale();
+  const levelName = useCefrLevelName();
+  const { play } = useSoundEffects();
   const course = activeCourse.course;
   const activeLevel: CefrLevel = course.level ?? "A1";
   const scenarios = useMemo(
@@ -90,7 +90,7 @@ function ConversationPractice({
     start: startRecognition,
     stop: stopRecognition,
     reset: resetRecognition,
-  } = useSpeechRecognition(course.languageCode);
+  } = useSpeechRecognition(course.languageCode, locale);
 
   const scenario =
     scenarios.find((item) => item.id === selectedId) ?? scenarios[0];
@@ -107,6 +107,7 @@ function ConversationPractice({
   }
 
   function chooseScenario(id: string) {
+    play("tap");
     stopSpeech();
     resetRecognition();
     setSelectedId(id);
@@ -126,6 +127,7 @@ function ConversationPractice({
       turn.acceptedAnswers,
       scenario.languageCode,
     );
+    play(isAccepted ? "correct" : "wrong");
     setFeedback(isAccepted ? "correct" : "incorrect");
     setShowExamples(false);
     if (isListening) stopRecognition();
@@ -138,9 +140,11 @@ function ConversationPractice({
     if (!scenario || !turn || feedback !== "correct") return;
     setResponses((previous) => [...previous, draft.trim()]);
     if (turnIndex === scenario.turns.length - 1) {
+      play("complete");
       setCompleted(true);
       return;
     }
+    play("nav");
     setTurnIndex((previous) => previous + 1);
     setDraft("");
     setFeedback(null);
@@ -157,6 +161,7 @@ function ConversationPractice({
   }
 
   function resetPractice() {
+    play("tap");
     stopSpeech();
     setTurnIndex(0);
     setDraft("");
@@ -213,7 +218,7 @@ function ConversationPractice({
             {t("conversations.introBody", {
               language: course.language,
               level: activeLevel,
-              name: cefrLevelNames[activeLevel],
+              name: levelName(activeLevel),
             })}
           </p>
         </header>
@@ -493,6 +498,7 @@ function ConversationPractice({
                     <button
                       type="button"
                       onClick={() => {
+                        play("record");
                         if (isListening) stopRecognition();
                         else startRecognition();
                       }}
@@ -576,7 +582,10 @@ function ConversationPractice({
                         </button>
                         <button
                           type="button"
-                          onClick={() => setShowExamples((value) => !value)}
+                          onClick={() => {
+                            play("reveal");
+                            setShowExamples((value) => !value);
+                          }}
                         >
                           {showExamples
                             ? t("conversations.hideExamples")

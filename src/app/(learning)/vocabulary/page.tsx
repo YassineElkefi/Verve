@@ -22,6 +22,7 @@ import {
 import { useVocabularyReview } from "@/features/vocabulary/hooks/use-vocabulary-review";
 import { useLanguageSpeech } from "@/features/learning/hooks/use-german-speech";
 import { useLocale } from "@/providers/locale-provider";
+import { useSoundEffects } from "@/providers/sound-provider";
 
 const masteryLabels = {
   new: "vocabulary.new",
@@ -35,6 +36,7 @@ function VocabularyContent({
   activeCourse: ReturnType<typeof useActiveCourse>;
 }) {
   const { t } = useLocale();
+  const { play } = useSoundEffects();
   const course = activeCourse.course;
   const [search, setSearch] = useState("");
   const [selectedCategory, setSelectedCategory] = useState("all");
@@ -303,7 +305,10 @@ function VocabularyContent({
                 <motion.button
                   key={category.id}
                   type="button"
-                  onClick={() => setSelectedCategory(category.id)}
+                  onClick={() => {
+                    play("tap");
+                    setSelectedCategory(category.id);
+                  }}
                   whileHover={shouldReduceMotion ? undefined : { y: -2 }}
                   whileTap={shouldReduceMotion ? undefined : { scale: 0.96 }}
                   aria-pressed={isSelected}

@@ -1,11 +1,12 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
-import { Check, Globe, Settings2, Target, UserRound } from "lucide-react";
+import { Check, Globe, Settings2, Target, UserRound, Volume2, VolumeX } from "lucide-react";
 import { AppShell } from "@/components/layout/app-shell";
 import { LocaleSwitcher } from "@/components/layout/locale-switcher";
 import { useTheme } from "@/providers/theme-provider";
 import { useLocale } from "@/providers/locale-provider";
+import { useSoundEffects } from "@/providers/sound-provider";
 import { useUserPreferences } from "@/features/settings/hooks/use-user-preferences";
 import type { UserPreferences } from "@/features/settings/types/preferences";
 
@@ -14,6 +15,7 @@ const lessonGoals = [1, 3, 5, 7, 10, 14];
 export default function SettingsPage() {
   const { theme, setTheme } = useTheme();
   const { t } = useLocale();
+  const { soundEnabled, setSoundEnabled, play } = useSoundEffects();
   const { preferences, isLoading, error, savePreferences } =
     useUserPreferences();
   const [draft, setDraft] = useState<UserPreferences | null>(null);
@@ -26,9 +28,17 @@ export default function SettingsPage() {
     event.preventDefault();
     setIsSaving(true);
     try {
-      const didSave = await savePreferences(formPreferences);
+      const didSave = await savePreferences({
+        ...formPreferences,
+        soundEnabled,
+      });
       setSaved(didSave);
-      if (didSave) setDraft(null);
+      if (didSave) {
+        play("save");
+        setDraft(null);
+      } else {
+        play("error");
+      }
     } finally {
       setIsSaving(false);
     }
@@ -233,6 +243,47 @@ export default function SettingsPage() {
                   }`}
                 >
                   {t(option === "light" ? "settings.themeLight" : "settings.themeDark")}
+                </button>
+              ))}
+            </div>
+          </section>
+
+          <section
+            aria-labelledby="sound-heading"
+            className="verve-card space-y-4 p-5 sm:p-7"
+          >
+            <div className="flex items-center gap-3">
+              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary/10 text-primary">
+                {soundEnabled ? <Volume2 size={19} /> : <VolumeX size={19} />}
+              </div>
+              <div>
+                <h2 id="sound-heading" className="font-bold">
+                  {t("settings.sound")}
+                </h2>
+                <p className="mt-1 text-xs text-muted">
+                  {t("settings.soundBody")}
+                </p>
+              </div>
+            </div>
+            <div className="flex flex-wrap gap-2" aria-label={t("settings.sound")}>
+              {(
+                [
+                  [true, t("settings.soundOn")],
+                  [false, t("settings.soundOff")],
+                ] as const
+              ).map(([enabled, label]) => (
+                <button
+                  key={label}
+                  type="button"
+                  aria-pressed={soundEnabled === enabled}
+                  onClick={() => setSoundEnabled(enabled)}
+                  className={`min-h-11 rounded-xl border px-4 py-2 text-sm font-semibold transition ${
+                    soundEnabled === enabled
+                      ? "border-primary bg-primary/10 text-primary"
+                      : "border-border text-muted hover:bg-background"
+                  }`}
+                >
+                  {label}
                 </button>
               ))}
             </div>

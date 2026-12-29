@@ -10,6 +10,7 @@ import { AppSidebar } from "./app-sidebar";
 import { AchievementCelebration } from "@/features/gamification/hooks/use-achievements";
 import { useLearningProgress } from "@/features/progress/hooks/use-learning-progress";
 import { useLocale } from "@/providers/locale-provider";
+import { useSoundEffects } from "@/providers/sound-provider";
 
 export function AppShell({ children }: { children: ReactNode }) {
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -19,6 +20,7 @@ export function AppShell({ children }: { children: ReactNode }) {
 
   const { error: progressError } = useLearningProgress();
   const { isLocaleTransitioning } = useLocale();
+  const { play } = useSoundEffects();
 
   const menuButtonRef = useRef<HTMLButtonElement>(null);
   const closeButtonRef = useRef<HTMLButtonElement>(null);
@@ -80,14 +82,20 @@ export function AppShell({ children }: { children: ReactNode }) {
     >
       <AppSidebar
         mobileOpen={mobileOpen}
-        onClose={() => setMobileOpen(false)}
+        onClose={() => {
+          play("tap");
+          setMobileOpen(false);
+        }}
         closeButtonRef={closeButtonRef}
         sidebarRef={sidebarRef}
       />
 
       <div className="min-h-screen lg:ps-[260px]">
         <AppHeader
-          onMenuClick={() => setMobileOpen(true)}
+          onMenuClick={() => {
+            play("tap");
+            setMobileOpen(true);
+          }}
           mobileMenuOpen={mobileOpen}
           menuButtonRef={menuButtonRef}
         />

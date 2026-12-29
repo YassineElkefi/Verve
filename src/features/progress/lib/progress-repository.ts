@@ -1,4 +1,6 @@
 import { requestJson } from "@/lib/api-client";
+import { translate } from "@/lib/i18n/dictionary";
+import { getActiveAppLocale } from "@/lib/i18n/locales";
 import type {
   CompleteLessonInput,
   LearningActivity,
@@ -66,7 +68,7 @@ async function loadProgress(): Promise<void> {
         error:
           error instanceof Error
             ? error.message
-            : "Your learning progress could not be loaded.",
+            : translate(getActiveAppLocale(), "api.error.loadFailed"),
       });
     })
     .finally(() => {
@@ -121,7 +123,7 @@ function completeLesson(input: CompleteLessonInput): void {
         error:
           error instanceof Error
             ? error.message
-            : "Your lesson progress could not be saved.",
+            : translate(getActiveAppLocale(), "api.error.saveFailed"),
       });
       void loadProgress();
     });

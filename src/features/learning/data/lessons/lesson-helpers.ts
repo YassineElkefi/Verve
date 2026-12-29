@@ -1,3 +1,4 @@
+import type { MessageKey } from "@/lib/i18n/dictionary";
 import type {
   LessonContent,
   LessonExplanation,
@@ -98,7 +99,10 @@ export function lesson(
     vocabulary,
     explanations,
     questions,
-    speakingExercise,
+    speakingExercise: {
+      ...speakingExercise,
+      promptKey: `speaking.german-a1.${id}` as MessageKey,
+    },
     reminder,
     completionMessage,
   };

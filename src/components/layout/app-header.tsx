@@ -2,10 +2,11 @@
 
 import { motion, useReducedMotion } from "framer-motion";
 import { useState } from "react";
-import { Menu, Moon, Sun, Bell, LogOut } from "lucide-react";
+import { Menu, Moon, Sun, Bell, LogOut, Volume2, VolumeX } from "lucide-react";
 import { usePathname, useRouter } from "next/navigation";
 import { useTheme } from "@/providers/theme-provider";
 import { useLocale } from "@/providers/locale-provider";
+import { useSoundEffects } from "@/providers/sound-provider";
 import { useUserPreferences } from "@/features/settings/hooks/use-user-preferences";
 import { LocaleSwitcher } from "./locale-switcher";
 import { requestJson } from "@/lib/api-client";
@@ -37,6 +38,7 @@ export function AppHeader({
 }: AppHeaderProps) {
   const { theme, toggleTheme } = useTheme();
   const { t } = useLocale();
+  const { soundEnabled, setSoundEnabled, play } = useSoundEffects();
   const { preferences } = useUserPreferences();
   const [signOutError, setSignOutError] = useState<string | null>(null);
   const pathname = usePathname();
@@ -93,13 +95,30 @@ export function AppHeader({
           <LocaleSwitcher compact />
         </div>
         <motion.button
-          onClick={toggleTheme}
+          type="button"
+          onClick={() => {
+            play("tap");
+            toggleTheme();
+          }}
           aria-label={t("nav.toggleTheme")}
           whileHover={shouldReduceMotion ? undefined : { rotate: 12, scale: 1.05 }}
           whileTap={shouldReduceMotion ? undefined : { scale: 0.92 }}
           className="flex h-10 w-10 items-center justify-center rounded-xl border border-border text-muted transition hover:bg-background hover:text-foreground"
         >
           {theme === "light" ? <Moon size={18} /> : <Sun size={18} />}
+        </motion.button>
+
+        <motion.button
+          type="button"
+          onClick={() => setSoundEnabled(!soundEnabled)}
+          aria-label={t("nav.toggleSound")}
+          aria-pressed={soundEnabled}
+          title={soundEnabled ? t("nav.soundOn") : t("nav.soundOff")}
+          whileHover={shouldReduceMotion ? undefined : { scale: 1.05 }}
+          whileTap={shouldReduceMotion ? undefined : { scale: 0.92 }}
+          className="flex h-10 w-10 items-center justify-center rounded-xl border border-border text-muted transition hover:bg-background hover:text-foreground"
+        >
+          {soundEnabled ? <Volume2 size={18} /> : <VolumeX size={18} />}
         </motion.button>
 
         <motion.button

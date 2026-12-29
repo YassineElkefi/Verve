@@ -18,6 +18,7 @@ import {
 } from "../lib/achievements";
 import { achievementRepository } from "../lib/achievement-repository";
 import { useLocale } from "@/providers/locale-provider";
+import { useSoundEffects } from "@/providers/sound-provider";
 
 interface AchievementsValue {
   achievements: AchievementStatus[];
@@ -101,7 +102,12 @@ export function AchievementCelebration() {
     error,
   } = useAchievements();
   const { t } = useLocale();
+  const { play } = useSoundEffects();
   const dismissButtonRef = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => {
+    if (celebration) play("achievement");
+  }, [celebration, play]);
 
   useEffect(() => {
     if (!celebration) return;

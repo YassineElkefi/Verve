@@ -1,4 +1,8 @@
 
+import type {
+  MessageKey,
+  TranslationParams,
+} from "@/lib/i18n/dictionary";
 import type { VocabularyItem } from "@/features/vocabulary/types/vocabulary";
 
 export interface LessonExplanation {
@@ -19,6 +23,9 @@ export interface LessonQuestion {
 export interface SpeakingExercise {
   prompt: string;
   instruction: string;
+  /** Locale-independent key resolved with the active app locale. */
+  promptKey?: MessageKey;
+  promptParams?: TranslationParams;
   expectedAnswers: string[];
 }
 

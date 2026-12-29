@@ -24,6 +24,14 @@ export function isRtlLocale(locale: AppLocale): boolean {
   return localeMetadata[locale].dir === "rtl";
 }
 
+/** Read the locale applied to <html lang> by LocaleProvider (client only). */
+export function getActiveAppLocale(): AppLocale {
+  if (typeof document === "undefined") return DEFAULT_LOCALE;
+  return isAppLocale(document.documentElement.lang)
+    ? (document.documentElement.lang as AppLocale)
+    : DEFAULT_LOCALE;
+}
+
 /** Match a browser Accept-Language header to one of the supported app locales. */
 export function matchLocale(acceptLanguage: string | null): AppLocale {
   if (!acceptLanguage) return DEFAULT_LOCALE;

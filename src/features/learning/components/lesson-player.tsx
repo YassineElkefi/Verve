@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
 import {
@@ -29,6 +29,8 @@ import { useLanguageSpeech } from "@/features/learning/hooks/use-german-speech";
 import { useSpeechRecognition } from "@/features/learning/hooks/use-german-speech-recognition";
 import { useShuffledQuestions } from "../hooks/use-shuffled-questions";
 import { useLocale } from "@/providers/locale-provider";
+import { useSoundEffects } from "@/providers/sound-provider";
+import type { AppLocale } from "@/lib/i18n/locales";
 import type { LessonContent } from "@/features/learning/types/lesson-content";
 import type { VocabularyItem } from "@/features/vocabulary/types/vocabulary";
 
@@ -39,13 +41,11 @@ interface LessonPlayerProps {
   languageName: string;
 }
 
-const completionCheer: Record<string, string> = {
-  German: "Sehr gut! 🎉",
-  Spanish: "¡Muy bien! 🎉",
-  French: "Très bien ! 🎉",
-  Italian: "Benissimo! 🎉",
-  English: "Well done! 🎉",
-  Russian: "Отлично! 🎉",
+const appLocaleSpeechCode: Record<AppLocale, string> = {
+  en: "en-GB",
+  fr: "fr-FR",
+  ar: "ar-SA",
+  es: "es-ES",
 };
 
 const stages: Stage[] = [
@@ -108,7 +108,8 @@ function getOptionSpeechLanguage(
 }
 
 export function LessonPlayer({ lesson, languageName }: LessonPlayerProps) {
-  const { t } = useLocale();
+  const { locale, t } = useLocale();
+  const { play } = useSoundEffects();
   const shouldReduceMotion = useReducedMotion();
   const [stage, setStage] = useState<Stage>("learn");
   const [vocabularyIndex, setVocabularyIndex] = useState(0);
@@ -135,7 +136,7 @@ export function LessonPlayer({ lesson, languageName }: LessonPlayerProps) {
     start: startRecognition,
     stop: stopRecognition,
     reset: resetRecognition,
-  } = useSpeechRecognition(languageCode);
+  } = useSpeechRecognition(languageCode, locale);
 
   const vocabulary = lesson.vocabulary;
   const questions = lesson.questions;
@@ -153,6 +154,15 @@ export function LessonPlayer({ lesson, languageName }: LessonPlayerProps) {
       normalizeSpeech(transcript, languageCode) ===
       normalizeSpeech(answer, languageCode),
   );
+  const speakingCorrect =
+    hasResult && Boolean(transcript) && transcriptMatchesSpeakingAnswer;
+
+  const localizedSpeakingPrompt = speakingExercise.promptKey
+    ? t(speakingExercise.promptKey, speakingExercise.promptParams)
+    : speakingExercise.prompt;
+  const localizedSpeakingInstruction = t("lesson.speakingInstruction", {
+    language: languageName,
+  });
 
   const isCorrect = selectedAnswer === currentQuestion?.correct;
 
@@ -163,6 +173,21 @@ export function LessonPlayer({ lesson, languageName }: LessonPlayerProps) {
   const earnedXp = correctAnswers * 10;
   const displayedXp =
     shouldReduceMotion || earnedXp === 0 ? earnedXp : xpDisplay;
+
+  const previousStage = useRef(stage);
+  useEffect(() => {
+    if (previousStage.current !== stage) {
+      previousStage.current = stage;
+      if (stage !== "complete") play("nav");
+    }
+  }, [stage, play]);
+
+  const celebratedTranscript = useRef<string | null>(null);
+  useEffect(() => {
+    if (!speakingCorrect || celebratedTranscript.current === transcript) return;
+    celebratedTranscript.current = transcript;
+    play("correct");
+  }, [speakingCorrect, transcript, play]);
 
   useEffect(() => {
     if (stage !== "complete" || shouldReduceMotion || earnedXp === 0) return;
@@ -180,6 +205,7 @@ export function LessonPlayer({ lesson, languageName }: LessonPlayerProps) {
   function checkAnswer() {
     if (selectedAnswer === null || checked || !currentQuestion) return;
 
+    play(selectedAnswer === currentQuestion.correct ? "correct" : "wrong");
     setChecked(true);
 
     setAnswers((previous) => [
@@ -201,7 +227,9 @@ export function LessonPlayer({ lesson, languageName }: LessonPlayerProps) {
   }
 
   function finishLesson() {
+    play("complete");
     stopSpeech();
+    celebratedTranscript.current = null;
     resetRecognition();
     setXpDisplay(0);
     const score = answers.filter(Boolean).length;
@@ -218,6 +246,7 @@ export function LessonPlayer({ lesson, languageName }: LessonPlayerProps) {
   }
 
   function restartPractice() {
+    play("tap");
     reshuffle();
     setQuestionIndex(0);
     setSelectedAnswer(null);
@@ -236,11 +265,13 @@ export function LessonPlayer({ lesson, languageName }: LessonPlayerProps) {
   }
 
   function handleRecognitionToggle() {
+    play("record");
     if (isListening) {
       stopRecognition();
       return;
     }
 
+    celebratedTranscript.current = null;
     stopSpeech();
     startRecognition();
   }
@@ -621,6 +652,7 @@ export function LessonPlayer({ lesson, languageName }: LessonPlayerProps) {
                     type="button"
                     disabled={checked}
                     onClick={() => {
+                      play("tap");
                       setSelectedAnswer(originalIndex);
                       if (isSupported) {
                         void speak(
@@ -770,24 +802,23 @@ export function LessonPlayer({ lesson, languageName }: LessonPlayerProps) {
 
             <div className="mt-7 rounded-2xl bg-background p-6 text-center sm:p-8">
               <p className="text-xs font-semibold uppercase tracking-wider text-muted">
-                {t("lesson.languagePrompt", { language: languageName })}
+                {t("lesson.speakingTask")}
               </p>
-              <p className="mt-3 text-xl font-bold">
-                {speakingExercise.prompt}
-              </p>
+              <p className="mt-3 text-xl font-bold">{localizedSpeakingPrompt}</p>
               <p className="mt-2 text-sm text-muted">
-                {speakingExercise.instruction}
+                {localizedSpeakingInstruction}
               </p>
               <button
                 type="button"
                 disabled={!isSupported}
-                onClick={() => speak(speakingExercise.prompt)}
+                onClick={() =>
+                  speak(localizedSpeakingPrompt, appLocaleSpeechCode[locale])
+                }
+                aria-label={t("lesson.listenToTask")}
                 className="mx-auto mt-4 inline-flex items-center gap-2 rounded-xl border border-border px-4 py-2.5 text-sm font-semibold text-primary transition hover:bg-primary/5 disabled:cursor-not-allowed disabled:opacity-40"
                 title={
                   isSupported
-                    ? t("lesson.listenToLanguagePrompt", {
-                        language: languageName,
-                      })
+                    ? t("lesson.listenToTask")
                     : t("lesson.audioUnavailable")
                 }
               >
@@ -795,7 +826,7 @@ export function LessonPlayer({ lesson, languageName }: LessonPlayerProps) {
                   size={17}
                   className={isSpeaking ? "animate-pulse" : ""}
                 />
-                {t("lesson.listenToPrompt")}
+                {t("lesson.listenToTask")}
               </button>
             </div>
 
@@ -835,26 +866,26 @@ export function LessonPlayer({ lesson, languageName }: LessonPlayerProps) {
               </p>
             )}
 
-            {hasResult && transcript && (
-              <div className="mt-5 rounded-xl bg-primary/5 p-4">
-                <p className="text-xs font-bold uppercase tracking-wider text-primary">
-                  {t("lesson.browserHeard")}
-                </p>
-                <p className="mt-2 text-sm font-semibold">“{transcript}”</p>
-                <p className="mt-2 text-sm leading-6 text-muted">
-                  {transcriptMatchesSpeakingAnswer
-                    ? t("lesson.transcriptMatch")
-                    : t("lesson.transcriptCompare")}
-                </p>
-              </div>
+            {speakingCorrect && (
+              <motion.div
+                role="status"
+                initial={shouldReduceMotion ? false : { opacity: 0, y: 6 }}
+                animate={{ opacity: 1, y: 0 }}
+                className="mt-5 flex items-center gap-3 rounded-xl bg-emerald-500/10 p-4 text-emerald-600 dark:text-emerald-300"
+              >
+                <SuccessBurst compact />
+                <CheckCircle2 size={20} className="shrink-0" />
+                <p className="text-sm font-bold">{t("lesson.speakingCorrect")}</p>
+              </motion.div>
             )}
 
             <div className="mt-5">
               <button
                 type="button"
-                onClick={() =>
-                  setShowSpeakingAnswer((visible) => !visible)
-                }
+                onClick={() => {
+                  play("reveal");
+                  setShowSpeakingAnswer((visible) => !visible);
+                }}
                 className="inline-flex items-center gap-2 rounded-lg px-1 py-2 text-sm font-semibold text-primary hover:underline"
               >
                 <Eye size={16} />
@@ -863,11 +894,18 @@ export function LessonPlayer({ lesson, languageName }: LessonPlayerProps) {
                   : t("lesson.showExpected")}
               </button>
               {showSpeakingAnswer && (
-                <ul className="mt-2 space-y-2 rounded-xl border border-border p-4 text-lg font-bold">
-                  {speakingExercise.expectedAnswers.map((answer) => (
-                    <li key={answer}>{answer}</li>
-                  ))}
-                </ul>
+                <div className="mt-2 rounded-xl border border-border p-4">
+                  <p className="text-xs font-semibold uppercase tracking-wider text-muted">
+                    {t("lesson.speakingExpectedAnswers", {
+                      language: languageName,
+                    })}
+                  </p>
+                  <ul className="mt-2 space-y-2 text-lg font-bold">
+                    {speakingExercise.expectedAnswers.map((answer) => (
+                      <li key={answer}>{answer}</li>
+                    ))}
+                  </ul>
+                </div>
               )}
             </div>
 
@@ -920,7 +958,7 @@ export function LessonPlayer({ lesson, languageName }: LessonPlayerProps) {
                 transition={{ type: "spring", stiffness: 300, damping: 18, delay: 0.2 }}
                 className="mt-3 text-3xl font-extrabold"
               >
-                {completionCheer[languageName] ?? t("lesson.cheer")}
+                {t("lesson.cheer")}
               </motion.h2>
 
               <p className="mx-auto mt-3 max-w-md text-sm leading-6 text-muted">

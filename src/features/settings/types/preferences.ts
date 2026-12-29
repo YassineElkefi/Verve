@@ -12,4 +12,5 @@ export interface UserPreferences {
   activeCourseId: string;
   placedLevels: PlacedLevels;
   locale: AppLocale;
+  soundEnabled: boolean;
 }

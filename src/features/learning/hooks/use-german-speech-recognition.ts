@@ -8,6 +8,13 @@ import {
   useSyncExternalStore,
 } from "react";
 
+import { translate } from "@/lib/i18n/dictionary";
+import {
+  DEFAULT_LOCALE,
+  getActiveAppLocale,
+  type AppLocale,
+} from "@/lib/i18n/locales";
+
 interface SpeechRecognitionResultEvent extends Event {
   results: ArrayLike<ArrayLike<{ transcript: string }>>;
 }
@@ -68,23 +75,26 @@ function getSpeechRecognitionSupportSnapshot() {
   return getSpeechRecognitionConstructor() !== null;
 }
 
-function getRecognitionErrorMessage(error: string) {
+function getRecognitionErrorMessage(error: string, locale: AppLocale) {
   switch (error) {
     case "not-allowed":
     case "service-not-allowed":
-      return "Microphone access was denied. Check your browser permissions and try again.";
+      return translate(locale, "speech.error.notAllowed");
     case "no-speech":
-      return "We didn’t hear anything. Try again in a quiet place.";
+      return translate(locale, "speech.error.noSpeech");
     case "audio-capture":
-      return "No microphone was found. Check your microphone and try again.";
+      return translate(locale, "speech.error.audioCapture");
     case "network":
-      return "Speech recognition couldn’t connect. Please try again later.";
+      return translate(locale, "speech.error.network");
     default:
-      return "Speech recognition stopped unexpectedly. Please try again.";
+      return translate(locale, "speech.error.unexpected");
   }
 }
 
-export function useSpeechRecognition(languageCode: string) {
+export function useSpeechRecognition(
+  languageCode: string,
+  locale: AppLocale = DEFAULT_LOCALE,
+) {
   const isSupported = useSyncExternalStore(
     subscribeToSpeechRecognitionSupport,
     getSpeechRecognitionSupportSnapshot,
@@ -123,12 +133,12 @@ export function useSpeechRecognition(languageCode: string) {
           setTranscript(result);
           setStatus("result");
         } else {
-          setError("No speech could be recognized. Please try again.");
+          setError(translate(locale, "speech.error.noTranscript"));
           setStatus("error");
         }
       };
       recognition.onerror = (event) => {
-        setError(getRecognitionErrorMessage(event.error));
+        setError(getRecognitionErrorMessage(event.error, locale));
         setStatus("error");
       };
       recognition.onend = () => {
@@ -145,11 +155,13 @@ export function useSpeechRecognition(languageCode: string) {
       setStatus("error");
       setError(
         error instanceof Error
-          ? `Could not start speech recognition: ${error.message}`
-          : "Could not start speech recognition. Please try again.",
+          ? translate(locale, "speech.error.startFailed", {
+              message: error.message,
+            })
+          : translate(locale, "speech.error.startFailedGeneric"),
       );
     }
-  }, [languageCode]);
+  }, [languageCode, locale]);
 
   const stop = useCallback(() => {
     recognitionRef.current?.stop();
@@ -175,6 +187,6 @@ export function useSpeechRecognition(languageCode: string) {
   };
 }
 
-export function useGermanSpeechRecognition() {
-  return useSpeechRecognition("de-DE");
+export function useGermanSpeechRecognition(locale?: AppLocale) {
+  return useSpeechRecognition("de-DE", locale ?? getActiveAppLocale());
 }

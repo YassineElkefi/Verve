@@ -18,6 +18,7 @@ import {
 import { motion, useReducedMotion } from "framer-motion";
 
 import { useLocale } from "@/providers/locale-provider";
+import { useSoundEffects } from "@/providers/sound-provider";
 import type { MessageKey } from "@/lib/i18n/dictionary";
 
 const navigation: Array<{
@@ -60,6 +61,7 @@ export function AppSidebar({
   const pathname = usePathname();
   const shouldReduceMotion = useReducedMotion();
   const { t } = useLocale();
+  const { play } = useSoundEffects();
 
   return (
     <>
@@ -152,7 +154,10 @@ export function AppSidebar({
                     >
                       <Link
                         href={item.href}
-                        onClick={onClose}
+                        onClick={() => {
+                          play("nav");
+                          onClose();
+                        }}
                         aria-current={active ? "page" : undefined}
                         className={`group flex items-center gap-3 rounded-xl px-3 py-3 text-[13px] font-semibold transition-all ${
                           active
@@ -198,7 +203,10 @@ export function AppSidebar({
 
           <Link
             href="/settings"
-            onClick={onClose}
+            onClick={() => {
+              play("nav");
+              onClose();
+            }}
             aria-current={pathname === "/settings" ? "page" : undefined}
             className={`mt-3 flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-medium transition ${
               pathname === "/settings"

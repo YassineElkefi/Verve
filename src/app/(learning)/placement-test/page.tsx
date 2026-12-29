@@ -11,24 +11,33 @@ import {
 } from "lucide-react";
 
 import { AppShell } from "@/components/layout/app-shell";
-import { useLocale } from "@/providers/locale-provider";
+import { useCefrLevelName, useLocale } from "@/providers/locale-provider";
 import { useActiveCourse } from "@/features/learning/components/active-course-switcher";
 import {
   evaluateCoursePlacement,
   getCoursePlacementQuestions,
 } from "@/features/learning/data/course-placement-tests";
 import {
-  cefrLevelNames,
   countries,
   getCourseId,
 } from "@/features/learning/data/countries";
+import type { MessageKey } from "@/lib/i18n/dictionary";
 import {
   type PlacementAnswers,
+  type PlacementQuestion,
   type PlacementResult,
 } from "@/features/learning/data/placement-test";
 import { requestJson } from "@/lib/api-client";
 import { useShuffledQuestions } from "@/features/learning/hooks/use-shuffled-questions";
+import { useSoundEffects } from "@/providers/sound-provider";
 import type { UserPreferences } from "@/features/settings/types/preferences";
+
+const skillKeys: Record<PlacementQuestion["skill"], MessageKey> = {
+  grammar: "placement.skill.grammar",
+  vocabulary: "placement.skill.vocabulary",
+  reading: "placement.skill.reading",
+  "everyday-use": "placement.skill.everydayUse",
+};
 
 export default function PlacementTestPage() {
   const activeCourse = useActiveCourse();
@@ -46,6 +55,8 @@ function PlacementTestSession({
   activeCourse: ReturnType<typeof useActiveCourse>;
 }) {
   const { t } = useLocale();
+  const levelName = useCefrLevelName();
+  const { play } = useSoundEffects();
   const country = activeCourse.country;
   const entryCourseId = getCourseId(country.languageSlug, "A1");
   const rawQuestions = useMemo(
@@ -102,16 +113,19 @@ function PlacementTestSession({
     setAnswers(nextAnswers);
 
     if (questionIndex === questions.length - 1) {
+      play("complete");
       setResult(evaluateCoursePlacement(entryCourseId, nextAnswers));
       void saveResult(nextAnswers);
       return;
     }
 
+    play("nav");
     setQuestionIndex((current) => current + 1);
     setSelectedAnswer(null);
   }
 
   function restart() {
+    play("tap");
     reshuffle();
     setQuestionIndex(0);
     setSelectedAnswer(null);
@@ -156,9 +170,10 @@ function PlacementTestSession({
                   type="button"
                   disabled={activeCourse.isSaving}
                   aria-pressed={isCurrent}
-                  onClick={() =>
-                    void activeCourse.selectCountry(option.languageSlug)
-                  }
+                  onClick={() => {
+                    play("tap");
+                    void activeCourse.selectCountry(option.languageSlug);
+                  }}
                   className={`flex min-h-14 items-center gap-2.5 rounded-xl border px-3 py-2 text-start transition disabled:opacity-60 ${
                     isCurrent
                       ? "border-primary/40 bg-primary/10"
@@ -176,7 +191,7 @@ function PlacementTestSession({
                       {placed
                         ? t("placement.currently", {
                             level: placed,
-                            name: cefrLevelNames[placed],
+                            name: levelName(placed),
                           })
                         : t("placement.notAssessed")}
                     </span>
@@ -197,7 +212,7 @@ function PlacementTestSession({
             </p>
             <p className="mt-2 text-5xl font-extrabold">{result.level}</p>
             <p className="text-sm font-semibold text-muted">
-              {cefrLevelNames[result.level]}
+              {levelName(result.level)}
             </p>
             <p className="mx-auto mt-3 max-w-md text-sm leading-6 text-muted">
               {t("placement.resultBody", {
@@ -285,7 +300,7 @@ function PlacementTestSession({
                 })}
               </span>
               <span className="text-muted">
-                CEFR {question.band} · {question.skill.replace("-", " ")}
+                CEFR {question.band} · {t(skillKeys[question.skill])}
               </span>
             </div>
             <div className="h-2 overflow-hidden rounded-full bg-background">
@@ -311,7 +326,10 @@ function PlacementTestSession({
                   <button
                     key={option}
                     type="button"
-                    onClick={() => setSelectedAnswer(originalIndex)}
+                    onClick={() => {
+                      play("tap");
+                      setSelectedAnswer(originalIndex);
+                    }}
                     aria-pressed={selectedAnswer === originalIndex}
                     className={`min-h-12 rounded-xl border px-4 py-3 text-start text-sm font-semibold transition ${
                       selectedAnswer === originalIndex

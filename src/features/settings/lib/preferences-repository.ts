@@ -1,4 +1,6 @@
 import { requestJson } from "@/lib/api-client";
+import { translate } from "@/lib/i18n/dictionary";
+import { getActiveAppLocale } from "@/lib/i18n/locales";
 import type { UserPreferences } from "../types/preferences";
 import {
   DEFAULT_PREFERENCES,
@@ -59,7 +61,7 @@ function loadPreferences(): Promise<void> {
         error:
           error instanceof Error
             ? error.message
-            : "Your preferences could not be loaded.",
+            : translate(getActiveAppLocale(), "api.error.loadFailed"),
       };
       notifyListeners();
     })
@@ -114,7 +116,7 @@ export const preferencesRepository = {
         error:
           error instanceof Error
             ? error.message
-            : "Your preferences could not be saved.",
+            : translate(getActiveAppLocale(), "api.error.saveFailed"),
       });
       throw error;
     }

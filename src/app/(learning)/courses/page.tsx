@@ -15,19 +15,20 @@ import {
 } from "lucide-react";
 
 import { AppShell } from "@/components/layout/app-shell";
-import { useLocale } from "@/providers/locale-provider";
+import { useCefrLevelName, useLocale } from "@/providers/locale-provider";
 import {
   ActiveCourseSwitcher,
   useActiveCourse,
 } from "@/features/learning/components/active-course-switcher";
 import { getRegisteredLesson } from "@/features/learning/data/course-registry";
-import { cefrLevelNames, countries } from "@/features/learning/data/countries";
+import { countries } from "@/features/learning/data/countries";
 import { useLearningProgress } from "@/features/progress/hooks/use-learning-progress";
 import { getCourseProgress } from "@/features/progress/lib/progress-metrics";
 
 export default function CoursesPage() {
   const shouldReduceMotion = useReducedMotion();
   const { t } = useLocale();
+  const levelName = useCefrLevelName();
   const activeCourse = useActiveCourse();
   const { progress, isLoading, isLessonCompleted } =
     useLearningProgress();
@@ -191,7 +192,7 @@ export default function CoursesPage() {
                     >
                       <span>{level}</span>
                       <span className="font-medium opacity-80">
-                        {cefrLevelNames[level]}
+                        {levelName(level)}
                       </span>
                     </button>
                   );
@@ -274,7 +275,7 @@ export default function CoursesPage() {
 
                 <span className="flex items-center gap-2">
                   <Sparkles size={15} />
-                  {course.language} · CEFR {course.level} {cefrLevelNames[course.level ?? "A1"]}
+                  {course.language} · CEFR {course.level} {levelName(course.level ?? "A1")}
                 </span>
               </div>
 
@@ -326,7 +327,7 @@ export default function CoursesPage() {
           <div className="grid grid-cols-2 divide-x divide-border sm:grid-cols-4">
             <CourseMetric
               label={t("courses.courseLevel")}
-              value={`${course.level} ${cefrLevelNames[course.level ?? "A1"]}`}
+              value={`${course.level} ${levelName(course.level ?? "A1")}`}
             />
             <CourseMetric
               label={t("courses.units")}

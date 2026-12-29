@@ -3,6 +3,7 @@ import { Fredoka, Geist, Geist_Mono } from "next/font/google";
 import type { ReactNode } from "react";
 
 import { LocaleProvider } from "@/providers/locale-provider";
+import { SoundProvider } from "@/providers/sound-provider";
 import { ThemeProvider } from "@/providers/theme-provider";
 import "./globals.css";
 
@@ -46,7 +47,9 @@ export default function RootLayout({
     >
       <body suppressHydrationWarning>
         <ThemeProvider>
-          <LocaleProvider>{children}</LocaleProvider>
+          <LocaleProvider>
+            <SoundProvider>{children}</SoundProvider>
+          </LocaleProvider>
         </ThemeProvider>
       </body>
     </html>

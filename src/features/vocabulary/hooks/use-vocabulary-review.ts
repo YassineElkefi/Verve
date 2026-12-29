@@ -10,6 +10,8 @@ import {
 } from "react";
 
 import { useLearningProgress } from "@/features/progress/hooks/use-learning-progress";
+import { translate } from "@/lib/i18n/dictionary";
+import { getActiveAppLocale } from "@/lib/i18n/locales";
 import { progressRepository } from "@/features/progress/lib/progress-repository";
 
 import { getRegisteredVocabulary } from "@/features/learning/data/course-registry";
@@ -76,7 +78,7 @@ export function useVocabularyReview(courseId = "german-a1") {
         setError(
           reason instanceof Error
             ? reason.message
-            : "Your vocabulary reviews could not be loaded.",
+            : translate(getActiveAppLocale(), "api.error.loadFailed"),
         );
       })
       .finally(() => {
@@ -160,7 +162,7 @@ export function useVocabularyReview(courseId = "german-a1") {
           setError(
             reason instanceof Error
               ? reason.message
-              : "Your vocabulary review could not be saved.",
+              : translate(getActiveAppLocale(), "api.error.saveFailed"),
           );
         });
     },

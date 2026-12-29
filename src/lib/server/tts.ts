@@ -11,6 +11,7 @@ export const ttsVoicesByLanguage: Record<string, string> = {
   "it-IT": "it-IT-ElsaNeural",
   "en-GB": "en-GB-SoniaNeural",
   "en-US": "en-US-JennyNeural",
+  "ar-SA": "ar-SA-ZariyahNeural",
   "ru-RU": "ru-RU-SvetlanaNeural",
 };
 
