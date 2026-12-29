@@ -22,7 +22,9 @@ import { useVocabularyReview } from "@/features/vocabulary/hooks/use-vocabulary-
 import { useLanguageSpeech } from "@/features/learning/hooks/use-german-speech";
 import { useLocale } from "@/providers/locale-provider";
 import { useSoundEffects } from "@/providers/sound-provider";
+import { getContentDir, isPureRtlText } from "@/lib/bidi";
 import type { ReviewRating } from "@/features/vocabulary/types/review";
+import type { VocabularyItem } from "@/features/vocabulary/types/vocabulary";
 
 const ratings: {
   value: ReviewRating;
@@ -64,6 +66,183 @@ const ratings: {
   },
 ];
 
+const SMOOTH_EASE = [0.22, 1, 0.36, 1] as const;
+
+function RevisionCard({
+  card,
+  language,
+  languageCode,
+  level,
+  isSupported,
+  isSpeaking,
+  shouldReduceMotion,
+  onSpeak,
+  onRate,
+}: {
+  card: VocabularyItem;
+  language: string;
+  languageCode: string;
+  level: string;
+  isSupported: boolean;
+  isSpeaking: boolean;
+  shouldReduceMotion: boolean | null;
+  onSpeak: (term: string) => void;
+  onRate: (rating: ReviewRating) => void;
+}) {
+  const { t } = useLocale();
+  const { play } = useSoundEffects();
+  const [showAnswer, setShowAnswer] = useState(false);
+
+  return (
+    <motion.div
+      layout={!shouldReduceMotion}
+      initial={
+        shouldReduceMotion ? false : { opacity: 0, x: 44, scale: 0.97 }
+      }
+      animate={{ opacity: 1, x: 0, scale: 1 }}
+      exit={
+        shouldReduceMotion ? undefined : { opacity: 0, x: -44, scale: 0.97 }
+      }
+      transition={{
+        duration: shouldReduceMotion ? 0 : 0.34,
+        ease: SMOOTH_EASE,
+      }}
+      className="w-full rounded-3xl border border-border bg-surface p-6 shadow-sm sm:p-10"
+    >
+      <div className="mb-10 flex items-center justify-between">
+        <span className="rounded-full bg-primary/10 px-3 py-1 text-xs font-semibold text-primary">
+          {language} · {level}
+        </span>
+        <span className="text-xs capitalize text-muted">
+          {card.category.replace("-", " ")}
+        </span>
+      </div>
+
+      <div className="min-h-52 text-center">
+        <p className="text-sm font-medium text-muted">
+          {t("revision.translateExpression")}
+        </p>
+
+        <h2
+          dir={getContentDir(card.term, languageCode)}
+          className="mt-8 text-4xl font-bold tracking-tight sm:text-5xl"
+        >
+          {card.term}
+        </h2>
+
+        <div className="mt-4 flex items-center justify-center gap-2">
+          <p className="text-sm text-muted">{card.pronunciation}</p>
+          <motion.button
+            type="button"
+            disabled={!isSupported}
+            onClick={() => onSpeak(card.term)}
+            whileHover={shouldReduceMotion ? undefined : { scale: 1.08 }}
+            whileTap={shouldReduceMotion ? undefined : { scale: 0.92 }}
+            aria-label={t("vocabulary.listenTo", {
+              term: card.term,
+            })}
+            title={
+              isSupported
+                ? t("vocabulary.listenIn", {
+                    language,
+                  })
+                : t("lesson.audioUnsupported", {
+                    language,
+                  })
+            }
+            className="flex h-9 w-9 items-center justify-center rounded-full border border-border text-primary transition hover:bg-primary/10 disabled:cursor-not-allowed disabled:opacity-40"
+          >
+            <Volume2
+              size={17}
+              className={isSpeaking ? "animate-pulse" : ""}
+            />
+          </motion.button>
+        </div>
+
+        <AnimatePresence initial={false}>
+          {showAnswer && (
+            <motion.div
+              initial={
+                shouldReduceMotion
+                  ? false
+                  : { opacity: 0, height: 0, marginTop: 0 }
+              }
+              animate={{ opacity: 1, height: "auto", marginTop: 32 }}
+              exit={
+                shouldReduceMotion
+                  ? undefined
+                  : { opacity: 0, height: 0, marginTop: 0 }
+              }
+              transition={{
+                duration: shouldReduceMotion ? 0 : 0.28,
+                ease: SMOOTH_EASE,
+              }}
+              className="overflow-hidden border-t border-border"
+            >
+              <div className="pt-6">
+                <p className="text-2xl font-semibold text-primary">
+                  {card.translation}
+                </p>
+
+                <p
+                  dir={getContentDir(card.example, languageCode)}
+                  className={`mt-5 text-sm text-muted ${isPureRtlText(card.example, languageCode) ? "leading-7" : ""}`}
+                >
+                  {card.example}
+                </p>
+
+                <p className="mt-1 text-sm">{card.exampleTranslation}</p>
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
+      </div>
+
+      {!showAnswer ? (
+        <motion.button
+          type="button"
+          onClick={() => {
+            play("reveal");
+            setShowAnswer(true);
+          }}
+          whileHover={shouldReduceMotion ? undefined : { scale: 1.015 }}
+          whileTap={shouldReduceMotion ? undefined : { scale: 0.985 }}
+          className="mt-8 flex w-full items-center justify-center gap-2 rounded-xl bg-primary px-5 py-4 font-semibold text-primary-foreground transition-opacity hover:opacity-90"
+        >
+          {t("revision.showAnswer")}
+          <ArrowRight size={18} className="rtl-flip" />
+        </motion.button>
+      ) : (
+        <div className="mt-8 space-y-3">
+          <p className="mb-4 text-center text-sm font-medium">
+            {t("revision.howWell")}
+          </p>
+
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+            {ratings.map((rating) => (
+              <motion.button
+                key={rating.value}
+                type="button"
+                onClick={() => onRate(rating.value)}
+                whileHover={
+                  shouldReduceMotion ? undefined : { y: -3, scale: 1.02 }
+                }
+                whileTap={shouldReduceMotion ? undefined : { scale: 0.97 }}
+                className={`rounded-xl border bg-background p-3 text-start transition-colors ${rating.className}`}
+              >
+                <p className="font-semibold">{t(rating.labelKey)}</p>
+                <p className="mt-1 text-xs text-muted">
+                  {t(rating.descriptionKey)}
+                </p>
+              </motion.button>
+            ))}
+          </div>
+        </div>
+      )}
+    </motion.div>
+  );
+}
+
 function RevisionContent({
   activeCourse,
 }: {
@@ -86,7 +265,6 @@ function RevisionContent({
     course.languageCode,
   );
 
-  const [showAnswer, setShowAnswer] = useState(false);
   const [sessionReviewed, setSessionReviewed] = useState(0);
   const [sessionTotal, setSessionTotal] = useState<number | null>(null);
 
@@ -102,7 +280,6 @@ function RevisionContent({
     );
     reviewVocabulary(currentCard.id, rating);
     setSessionReviewed((count) => count + 1);
-    setShowAnswer(false);
   }
 
   if (!activeCourse.hasLoaded || isLoading) {
@@ -242,130 +419,22 @@ function RevisionContent({
             />
           </div>
 
-          <AnimatePresence mode="wait">
-            <motion.div
-              key={currentCard.id}
-              initial={shouldReduceMotion ? false : { opacity: 0, y: 12 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={shouldReduceMotion ? undefined : { opacity: 0, y: -12 }}
-              transition={{ duration: shouldReduceMotion ? 0 : 0.2 }}
-              className="rounded-3xl border border-border bg-surface p-6 shadow-sm sm:p-10"
-            >
-              <div className="mb-10 flex items-center justify-between">
-                <span className="rounded-full bg-primary/10 px-3 py-1 text-xs font-semibold text-primary">
-                  {course.language} · {course.level}
-                </span>
-                <span className="text-xs capitalize text-muted">
-                  {currentCard.category.replace("-", " ")}
-                </span>
-              </div>
-
-              <div className="min-h-52 text-center">
-                <p className="text-sm font-medium text-muted">
-                  {t("revision.translateExpression")}
-                </p>
-
-                <h2 className="mt-8 text-4xl font-bold tracking-tight sm:text-5xl">
-                  {currentCard.term}
-                </h2>
-
-                <div className="mt-4 flex items-center justify-center gap-2">
-                  <p className="text-sm text-muted">
-                    {currentCard.pronunciation}
-                  </p>
-                  <motion.button
-                    type="button"
-                    disabled={!isSupported}
-                    onClick={() => speak(currentCard.term)}
-                    whileHover={shouldReduceMotion ? undefined : { scale: 1.08 }}
-                    whileTap={shouldReduceMotion ? undefined : { scale: 0.92 }}
-                    aria-label={t("vocabulary.listenTo", {
-                      term: currentCard.term,
-                    })}
-                    title={
-                      isSupported
-                        ? t("vocabulary.listenIn", {
-                            language: course.language,
-                          })
-                        : t("lesson.audioUnsupported", {
-                            language: course.language,
-                          })
-                    }
-                    className="flex h-9 w-9 items-center justify-center rounded-full border border-border text-primary transition hover:bg-primary/10 disabled:cursor-not-allowed disabled:opacity-40"
-                  >
-                    <Volume2
-                      size={17}
-                      className={isSpeaking ? "animate-pulse" : ""}
-                    />
-                  </motion.button>
-                </div>
-
-                {showAnswer && (
-                  <motion.div
-                    initial={shouldReduceMotion ? false : { opacity: 0, y: 8 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    className="mt-8 border-t border-border pt-6"
-                  >
-                    <p className="text-2xl font-semibold text-primary">
-                      {currentCard.translation}
-                    </p>
-
-                    <p className="mt-5 text-sm text-muted">
-                      {currentCard.example}
-                    </p>
-
-                    <p className="mt-1 text-sm">
-                      {currentCard.exampleTranslation}
-                    </p>
-                  </motion.div>
-                )}
-              </div>
-
-              {!showAnswer ? (
-                <motion.button
-                  onClick={() => {
-                    play("reveal");
-                    setShowAnswer(true);
-                  }}
-                  whileHover={shouldReduceMotion ? undefined : { scale: 1.015 }}
-                  whileTap={shouldReduceMotion ? undefined : { scale: 0.985 }}
-                  className="mt-8 flex w-full items-center justify-center gap-2 rounded-xl bg-primary px-5 py-4 font-semibold text-primary-foreground transition-opacity hover:opacity-90"
-                >
-                  {t("revision.showAnswer")}
-                  <ArrowRight size={18} className="rtl-flip" />
-                </motion.button>
-              ) : (
-                <div className="mt-8 space-y-3">
-                  <p className="mb-4 text-center text-sm font-medium">
-                    {t("revision.howWell")}
-                  </p>
-
-                  <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-                    {ratings.map((rating) => (
-                      <motion.button
-                        key={rating.value}
-                        onClick={() => handleRating(rating.value)}
-                        whileHover={
-                          shouldReduceMotion ? undefined : { y: -3, scale: 1.02 }
-                        }
-                        whileTap={
-                          shouldReduceMotion ? undefined : { scale: 0.97 }
-                        }
-                        className={`rounded-xl border bg-background p-3 text-start transition-colors ${rating.className}`}
-                      >
-                        <p className="font-semibold">
-                          {t(rating.labelKey)}
-                        </p>
-                        <p className="mt-1 text-xs text-muted">
-                          {t(rating.descriptionKey)}
-                        </p>
-                      </motion.button>
-                    ))}
-                  </div>
-                </div>
-              )}
-            </motion.div>
-          </AnimatePresence>
+          <div className="relative">
+            <AnimatePresence mode="popLayout" initial={false}>
+              <RevisionCard
+                key={`${currentCard.id}-${sessionReviewed}`}
+                card={currentCard}
+                language={course.language}
+                languageCode={course.languageCode}
+                level={course.level}
+                isSupported={isSupported}
+                isSpeaking={isSpeaking}
+                shouldReduceMotion={shouldReduceMotion}
+                onSpeak={(term) => void speak(term)}
+                onRate={handleRating}
+              />
+            </AnimatePresence>
+          </div>
         </>
       ) : (
         <motion.div
