@@ -133,5 +133,45 @@ export const englishVerbBank: LanguageVerbBank = {
       base: "work", third: "works", ing: "working", past: "worked", pp: "worked",
       example: { sentence: "By June I will have been working here for five years.", translation: "Future Perfect Continuous." },
     }),
+    buildEnglishVerb({
+      id: "en-make", infinitive: "to make", meaning: "create / produce / cause", regular: false,
+      base: "make", third: "makes", ing: "making", past: "made", pp: "made",
+      example: { sentence: "She made a clear case for the redesign.", translation: "Past Simple with irregular 'made'." },
+    }),
+    buildEnglishVerb({
+      id: "en-know", infinitive: "to know", meaning: "be aware of / understand", regular: false,
+      base: "know", third: "knows", ing: "knowing", past: "knew", pp: "known",
+      example: { sentence: "If I had known earlier, I would have called.", translation: "Third Conditional with 'known'." },
+    }),
+    buildEnglishVerb({
+      id: "en-see", infinitive: "to see", meaning: "perceive / meet / understand", regular: false,
+      base: "see", third: "sees", ing: "seeing", past: "saw", pp: "seen",
+      example: { sentence: "Rarely have we seen such steady progress.", translation: "Present Perfect with 'seen'." },
+    }),
+    buildEnglishVerb({
+      id: "en-give", infinitive: "to give", meaning: "hand over / provide", regular: false,
+      base: "give", third: "gives", ing: "giving", past: "gave", pp: "given",
+      example: { sentence: "Citizens are given clear context alongside the data.", translation: "Present Passive with 'given'." },
+    }),
+    buildEnglishVerb({
+      id: "en-come", infinitive: "to come", meaning: "arrive / approach", regular: false,
+      base: "come", third: "comes", ing: "coming", past: "came", pp: "come",
+      example: { sentence: "They have come from all across the region.", translation: "Present Perfect with 'come'." },
+    }),
+    buildEnglishVerb({
+      id: "en-think", infinitive: "to think", meaning: "believe / consider", regular: false,
+      base: "think", third: "thinks", ing: "thinking", past: "thought", pp: "thought",
+      example: { sentence: "We thought the proposal deserved a second look.", translation: "Past Simple with 'thought'." },
+    }),
+    buildEnglishVerb({
+      id: "en-find", infinitive: "to find", meaning: "discover / locate", regular: false,
+      base: "find", third: "finds", ing: "finding", past: "found", pp: "found",
+      example: { sentence: "Researchers have found a strong link with sleep.", translation: "Present Perfect with 'found'." },
+    }),
+    buildEnglishVerb({
+      id: "en-build", infinitive: "to build", meaning: "construct / develop", regular: false,
+      base: "build", third: "builds", ing: "building", past: "built", pp: "built",
+      example: { sentence: "New cycle lanes are being built downtown.", translation: "Passive with 'built'." },
+    }),
   ],
 };

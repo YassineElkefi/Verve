@@ -15,10 +15,9 @@ test("every supported country has a concise core verb list conjugated across all
     const verbs = getVerbsForLanguage(country.languageCode);
     const allTenses = getAllTensesForLanguage(country.languageCode);
 
-    assert.equal(
-      verbs.length,
-      8,
-      `${country.language} should have a concise core list of 8 verbs`,
+    assert.ok(
+      verbs.length >= 16,
+      `${country.language} should have at least 16 core verbs`,
     );
     assert.ok(
       allTenses.length >= 12,

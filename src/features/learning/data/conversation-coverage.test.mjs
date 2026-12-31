@@ -19,8 +19,8 @@ test("every country and CEFR level has authored conversation scenarios", () => {
     for (const level of cefrLevels) {
       const scenarios = getConversationScenarios(country.languageCode, level);
       assert.ok(
-        scenarios.length >= 2,
-        `${country.language} ${level} needs at least two scenarios`,
+        scenarios.length >= 4,
+        `${country.language} ${level} needs at least four scenarios`,
       );
       for (const scenario of scenarios) {
         assert.equal(scenario.level, level);

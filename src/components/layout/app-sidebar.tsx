@@ -5,9 +5,12 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
   BookOpen,
+  BookText,
   Award,
   ChartNoAxesCombined,
+  FilePenLine,
   GraduationCap,
+  Headphones,
   House,
   Languages,
   MessageCircle,
@@ -41,6 +44,9 @@ const navigation: Array<{
       { labelKey: "nav.vocabulary", href: "/vocabulary", icon: BookOpen },
       { labelKey: "nav.revision", href: "/revision", icon: Languages },
       { labelKey: "nav.verbs", href: "/verbs", icon: PenLine },
+      { labelKey: "nav.grammar", href: "/grammar", icon: BookText },
+      { labelKey: "nav.listening", href: "/listening", icon: Headphones },
+      { labelKey: "nav.writing", href: "/writing", icon: FilePenLine },
       { labelKey: "nav.conversations", href: "/conversations", icon: MessageCircle },
       { labelKey: "nav.placementTest", href: "/placement-test", icon: ClipboardCheck },
       { labelKey: "nav.myProgress", href: "/progress", icon: ChartNoAxesCombined },

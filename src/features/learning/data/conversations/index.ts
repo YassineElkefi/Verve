@@ -3,6 +3,8 @@ import type { ConversationScenario } from "../conversations.ts";
 import { cefrLevels } from "../countries.ts";
 import { arabicConversationSeeds } from "./arabic.ts";
 import { englishConversationSeeds } from "./english.ts";
+import { expandedEuropeanConversations } from "./expanded-european.ts";
+import { expandedGlobalConversations } from "./expanded-global.ts";
 import { frenchConversationSeeds } from "./french.ts";
 import { germanConversationSeeds } from "./german.ts";
 import { italianConversationSeeds } from "./italian.ts";
@@ -21,6 +23,8 @@ export const generatedConversationScenarios: ConversationScenario[] = [
   ...arabicConversationSeeds,
   ...japaneseConversationSeeds,
   ...turkishConversationSeeds,
+  ...expandedEuropeanConversations,
+  ...expandedGlobalConversations,
 ];
 
 /** All CEFR levels have dedicated conversation scenarios for every language. */

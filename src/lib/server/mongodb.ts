@@ -59,6 +59,22 @@ async function ensureIndexes(database: Db): Promise<void> {
         { userId: 1, languageSlug: 1 },
         { unique: true },
       ),
+      database.collection("auth_tokens").createIndex(
+        { tokenHash: 1 },
+        { unique: true },
+      ),
+      database.collection("auth_tokens").createIndex(
+        { expiresAt: 1 },
+        { expireAfterSeconds: 0 },
+      ),
+      database.collection("auth_rate_limits").createIndex(
+        { key: 1 },
+        { unique: true },
+      ),
+      database.collection("auth_rate_limits").createIndex(
+        { resetAt: 1 },
+        { expireAfterSeconds: 0 },
+      ),
     ])
       .then(() => undefined)
       .catch((error: unknown) => {

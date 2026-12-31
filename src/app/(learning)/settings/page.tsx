@@ -1,10 +1,11 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
-import { Check, Globe, Settings2, Target, Volume2, VolumeX } from "lucide-react";
+import { useEffect, useState, type FormEvent } from "react";
+import { Check, CheckCircle2, Globe, MailCheck, Settings2, ShieldCheck, Target, Volume2, VolumeX } from "lucide-react";
 import { AppShell } from "@/components/layout/app-shell";
 import { LocaleSwitcher } from "@/components/layout/locale-switcher";
 import { UserAvatar } from "@/components/ui/user-avatar";
+import { requestJson } from "@/lib/api-client";
 import { useTheme } from "@/providers/theme-provider";
 import { useLocale } from "@/providers/locale-provider";
 import { useSoundEffects } from "@/providers/sound-provider";
@@ -23,6 +24,56 @@ export default function SettingsPage() {
   const [draft, setDraft] = useState<UserPreferences | null>(null);
   const [saved, setSaved] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
+  const [accountInfo, setAccountInfo] = useState<{
+    email: string;
+    emailVerified: boolean;
+  } | null>(null);
+  const [verifyStatus, setVerifyStatus] = useState<string | null>(null);
+  const [verifyDevUrl, setVerifyDevUrl] = useState<string | null>(null);
+  const [verifyError, setVerifyError] = useState<string | null>(null);
+  const [isResending, setIsResending] = useState(false);
+
+  useEffect(() => {
+    let cancelled = false;
+    requestJson<{ user: { email: string; emailVerified: boolean } }>(
+      "/api/auth/me",
+    )
+      .then((res) => {
+        if (!cancelled) setAccountInfo(res.user);
+      })
+      .catch(() => {
+        // Non-blocking if unauthenticated or offline
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  async function handleResendVerification() {
+    setVerifyError(null);
+    setVerifyStatus(null);
+    setVerifyDevUrl(null);
+    setIsResending(true);
+    try {
+      const result = await requestJson<{
+        sent?: boolean;
+        alreadyVerified?: boolean;
+        devPreviewUrl?: string;
+      }>("/api/auth/verify-email/resend", { method: "POST" });
+      if (result.alreadyVerified) {
+        setAccountInfo((prev) => (prev ? { ...prev, emailVerified: true } : prev));
+      } else {
+        setVerifyStatus(t("settings.verificationSent"));
+        setVerifyDevUrl(result.devPreviewUrl ?? null);
+      }
+    } catch (reason) {
+      setVerifyError(
+        reason instanceof Error ? reason.message : t("api.error.requestFailed"),
+      );
+    } finally {
+      setIsResending(false);
+    }
+  }
 
   const formPreferences = draft ?? preferences;
 
@@ -368,6 +419,79 @@ export default function SettingsPage() {
             </button>
           </div>
         </form>
+
+        {accountInfo && (
+          <section
+            aria-labelledby="account-security-heading"
+            className="verve-card space-y-4 p-5 sm:p-7"
+          >
+            <div className="flex items-center gap-3">
+              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary/10 text-primary">
+                <ShieldCheck size={19} />
+              </div>
+              <div>
+                <h2 id="account-security-heading" className="font-bold">
+                  {t("settings.accountSecurity")}
+                </h2>
+                <p className="mt-1 text-xs text-muted">
+                  {t("settings.accountSecurityBody")}
+                </p>
+              </div>
+            </div>
+
+            <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border bg-background/70 p-4">
+              <div>
+                <p className="text-sm font-semibold">{accountInfo.email}</p>
+                <div className="mt-1 inline-flex items-center gap-1.5 text-xs font-semibold">
+                  {accountInfo.emailVerified ? (
+                    <span className="inline-flex items-center gap-1 text-primary">
+                      <CheckCircle2 size={14} />
+                      {t("settings.emailVerified")}
+                    </span>
+                  ) : (
+                    <span className="inline-flex items-center gap-1 text-amber-600 dark:text-amber-400">
+                      <MailCheck size={14} />
+                      {t("settings.emailUnverified")}
+                    </span>
+                  )}
+                </div>
+              </div>
+
+              {!accountInfo.emailVerified && (
+                <button
+                  type="button"
+                  disabled={isResending}
+                  onClick={handleResendVerification}
+                  className="min-h-10 rounded-xl border border-primary/30 bg-primary/10 px-4 py-2 text-xs font-bold text-primary transition hover:bg-primary/15 disabled:opacity-60"
+                >
+                  {isResending ? t("auth.oneMoment") : t("settings.resendVerification")}
+                </button>
+              )}
+            </div>
+
+            {verifyStatus && (
+              <p role="status" className="text-xs font-medium text-primary">
+                {verifyStatus}
+              </p>
+            )}
+            {verifyDevUrl && (
+              <div className="rounded-xl border border-border bg-background p-3 text-xs">
+                <p className="font-semibold text-muted">{t("auth.devPreviewLink")}:</p>
+                <a
+                  href={verifyDevUrl}
+                  className="mt-1 block break-all font-medium text-primary hover:underline"
+                >
+                  {verifyDevUrl}
+                </a>
+              </div>
+            )}
+            {verifyError && (
+              <p role="alert" className="rounded-xl bg-danger/10 p-3 text-xs text-danger">
+                {verifyError}
+              </p>
+            )}
+          </section>
+        )}
       </div>
     </AppShell>
   );

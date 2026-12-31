@@ -1,0 +1,523 @@
+import type { ListeningTrackItem } from "./types.ts";
+
+export const europeanListeningTracks: ListeningTrackItem[] = [
+  // GERMAN (de-DE)
+  {
+    id: "de-a1-listen-bakery",
+    languageCode: "de-DE",
+    level: "A1",
+    title: "Morning at the Bakery",
+    context: "Short café & bakery order",
+    transcript: "Guten Morgen! Ich hätte gern zwei Brötchen und einen Kaffee mit Milch, bitte. Das macht vier Euro fünfzig. Vielen Dank und einen schönen Tag!",
+    translation: "Good morning! I would like two bread rolls and a coffee with milk, please. That comes to four euros fifty. Thank you very much and have a nice day!",
+    questions: [
+      { prompt: "What does the customer order?", options: ["One tea and bread", "Two bread rolls and a coffee with milk", "Two coffees and cake", "Orange juice and a roll"], correct: 1, explanation: "They ask for 'zwei Brötchen und einen Kaffee mit Milch'." },
+      { prompt: "How much does the order cost?", options: ["€3.50", "€4.50", "€5.40", "€2.50"], correct: 1, explanation: "'vier Euro fünfzig' = €4.50." },
+    ],
+    dictation: [
+      { sentence: "Ich hätte gern einen Kaffee.", translation: "I would like a coffee." },
+      { sentence: "Das macht vier Euro fünfzig.", translation: "That comes to four euros fifty." },
+    ],
+  },
+  {
+    id: "de-a2-listen-train",
+    languageCode: "de-DE",
+    level: "A2",
+    title: "Platform Announcement",
+    context: "Train station update",
+    transcript: "Achtung auf Gleis vier: Der Regionalzug nach München hat heute zehn Minuten Verspätung. Er fährt voraussichtlich um vierzehn Uhr zwanzig ab. Wir bitten um Entschuldigung.",
+    translation: "Attention on platform four: the regional train to Munich is ten minutes delayed today. It is expected to depart at 14:20. We apologize.",
+    questions: [
+      { prompt: "Which platform is mentioned?", options: ["Platform 2", "Platform 4", "Platform 10", "Platform 14"], correct: 1, explanation: "'auf Gleis vier' = on platform four." },
+      { prompt: "How long is the delay?", options: ["5 minutes", "10 minutes", "14 minutes", "20 minutes"], correct: 1, explanation: "'zehn Minuten Verspätung' = 10 minutes delay." },
+    ],
+    dictation: [
+      { sentence: "Der Zug hat zehn Minuten Verspätung.", translation: "The train is ten minutes delayed." },
+      { sentence: "Wir bitten um Entschuldigung.", translation: "We apologize." },
+    ],
+  },
+  {
+    id: "de-b1-listen-voicemail",
+    languageCode: "de-DE",
+    level: "B1",
+    title: "Rescheduling an Appointment",
+    context: "Clinic voicemail message",
+    transcript: "Guten Tag, hier spricht die Praxis Dr. Weber. Ihr Termin am Donnerstag muss leider verschoben werden, weil die Ärztin auf einer Konferenz ist. Könnten Sie am Freitag um elf Uhr vorbeikommen?",
+    translation: "Hello, this is Dr. Weber's practice. Unfortunately your appointment on Thursday has to be rescheduled because the doctor is at a conference. Could you come by on Friday at eleven o'clock?",
+    questions: [
+      { prompt: "Why is the appointment moved?", options: ["The clinic is closed", "The doctor is at a conference", "The patient cancelled", "A holiday"], correct: 1, explanation: "'weil die Ärztin auf einer Konferenz ist'." },
+      { prompt: "What new time is proposed?", options: ["Thursday at 11:00", "Friday at 11:00", "Friday at 14:00", "Monday at 10:00"], correct: 1, explanation: "'am Freitag um elf Uhr'." },
+    ],
+    dictation: [
+      { sentence: "Ihr Termin muss leider verschoben werden.", translation: "Your appointment unfortunately has to be rescheduled." },
+      { sentence: "Könnten Sie am Freitag vorbeikommen?", translation: "Could you come by on Friday?" },
+    ],
+  },
+  {
+    id: "de-b2-listen-remote-work",
+    languageCode: "de-DE",
+    level: "B2",
+    title: "Hybrid Work Policy Update",
+    context: "Internal team briefing",
+    transcript: "Ab dem nächsten Quartal führen wir ein flexibles Hybridmodell ein. Mitarbeitende können bis zu drei Tage pro Woche im Homeoffice arbeiten, sofern wichtige Teammeetings weiterhin gemeinsam vor Ort stattfinden.",
+    translation: "Starting next quarter, we are introducing a flexible hybrid model. Employees can work from home up to three days per week, provided key team meetings still take place together on site.",
+    questions: [
+      { prompt: "How many days per week can staff work remotely?", options: ["Up to 2 days", "Up to 3 days", "Full-time remote", "1 day"], correct: 1, explanation: "'bis zu drei Tage pro Woche im Homeoffice'." },
+      { prompt: "What condition applies?", options: ["Manager approval daily", "Key team meetings remain on site", "Shorter workdays", "Weekend shifts"], correct: 1, explanation: "'sofern wichtige Teammeetings weiterhin gemeinsam vor Ort stattfinden'." },
+    ],
+    dictation: [
+      { sentence: "Wir führen ein flexibles Hybridmodell ein.", translation: "We are introducing a flexible hybrid model." },
+      { sentence: "Wichtige Meetings finden weiterhin vor Ort statt.", translation: "Important meetings continue to take place on site." },
+    ],
+  },
+  {
+    id: "de-c1-listen-urban-transit",
+    languageCode: "de-DE",
+    level: "C1",
+    title: "Urban Mobility Commentary",
+    context: "Radio feature excerpt",
+    transcript: "Trotz erheblicher Investitionen in den öffentlichen Nahverkehr bleibt die Anbindung ländlicher Regionen eine Herausforderung. Fachleute betonen, dass verlässliche Taktzeiten entscheidender sind als bloße Preissenkungen.",
+    translation: "Despite substantial investments in public transit, connecting rural regions remains a challenge. Experts emphasize that reliable frequencies are more decisive than mere price cuts.",
+    questions: [
+      { prompt: "What remains a challenge according to the report?", options: ["City parking", "Connecting rural regions", "Ticket apps", "Airport rail"], correct: 1, explanation: "'die Anbindung ländlicher Regionen bleibt eine Herausforderung'." },
+      { prompt: "What do experts consider more decisive than price cuts?", options: ["New stations", "Reliable service frequency", "Advertising", "Electric buses"], correct: 1, explanation: "'verlässliche Taktzeiten' (reliable frequencies)." },
+    ],
+    dictation: [
+      { sentence: "Trotz erheblicher Investitionen bleibt die Anbindung schwierig.", translation: "Despite substantial investments, connectivity remains difficult." },
+      { sentence: "Verlässliche Taktzeiten sind entscheidend.", translation: "Reliable intervals are decisive." },
+    ],
+  },
+  {
+    id: "de-c2-listen-ethics",
+    languageCode: "de-DE",
+    level: "C2",
+    title: "Public Debate on Digital Archives",
+    context: "Panel summary",
+    transcript: "Die Referentin wandte ein, die bloße Digitalisierung historischer Bestände garantiere keineswegs deren dauerhafte Zugänglichkeit; vielmehr bedürfe es verbindlicher Standards für offene Formate.",
+    translation: "The speaker objected that merely digitizing historical holdings in no way guarantees their lasting accessibility; rather, binding standards for open formats are needed.",
+    questions: [
+      { prompt: "What is the speaker's main objection?", options: ["Digitization is too slow", "Digitization alone does not ensure long-term access", "Paper is cheaper", "Archives should stay private"], correct: 1, explanation: "'garantiere keineswegs deren dauerhafte Zugänglichkeit'." },
+      { prompt: "What solution does she call for?", options: ["Higher fees", "Binding standards for open formats", "Fewer archives", "Manual indexing"], correct: 1, explanation: "'verbindlicher Standards für offene Formate'." },
+    ],
+    dictation: [
+      { sentence: "Es bedarf verbindlicher Standards für offene Formate.", translation: "Binding standards for open formats are needed." },
+      { sentence: "Die dauerhafte Zugänglichkeit ist nicht garantiert.", translation: "Lasting accessibility is not guaranteed." },
+    ],
+  },
+
+  // SPANISH (es-ES)
+  {
+    id: "es-a1-listen-cafe",
+    languageCode: "es-ES",
+    level: "A1",
+    title: "Ordering Breakfast in Madrid",
+    context: "Café dialogue",
+    transcript: "¡Buenos días! Quiero un café con leche y una tostada con tomate, por favor. ¿Cuánto cuesta? Son tres euros con veinte. Muchas gracias.",
+    translation: "Good morning! I want a coffee with milk and toast with tomato, please. How much is it? It's three euros twenty. Thank you very much.",
+    questions: [
+      { prompt: "What food does the speaker order?", options: ["A croissant", "Toast with tomato", "Fruit salad", "Churros"], correct: 1, explanation: "'una tostada con tomate'." },
+      { prompt: "What is the total price?", options: ["€2.20", "€3.20", "€4.20", "€3.50"], correct: 1, explanation: "'tres euros con veinte'." },
+    ],
+    dictation: [
+      { sentence: "Quiero un café con leche, por favor.", translation: "I want a coffee with milk, please." },
+      { sentence: "Son tres euros con veinte.", translation: "It is three euros twenty." },
+    ],
+  },
+  {
+    id: "es-a2-listen-weather",
+    languageCode: "es-ES",
+    level: "A2",
+    title: "Weekend Weather Forecast",
+    context: "Local radio forecast",
+    transcript: "Este sábado hará sol en casi toda la costa, con temperaturas alrededor de veinticuatro grados. Sin embargo, el domingo por la tarde esperamos lluvias ligeras en el norte.",
+    translation: "This Saturday will be sunny across almost the entire coast, with temperatures around twenty-four degrees. However, on Sunday afternoon we expect light rain in the north.",
+    questions: [
+      { prompt: "What will the weather be like on Saturday?", options: ["Rainy", "Sunny around 24°C", "Snowy", "Windy and cold"], correct: 1, explanation: "'hará sol ... alrededor de veinticuatro grados'." },
+      { prompt: "When is rain expected?", options: ["Saturday morning", "Sunday morning", "Sunday afternoon", "Monday"], correct: 2, explanation: "'el domingo por la tarde esperamos lluvias ligeras'." },
+    ],
+    dictation: [
+      { sentence: "Este sábado hará sol en la costa.", translation: "This Saturday it will be sunny on the coast." },
+      { sentence: "El domingo esperamos lluvias ligeras.", translation: "On Sunday we expect light rain." },
+    ],
+  },
+  {
+    id: "es-b1-listen-museum",
+    languageCode: "es-ES",
+    level: "B1",
+    title: "Museum Visitor Information",
+    context: "Recorded museum greeting",
+    transcript: "Bienvenidos al Museo de Arte Contemporáneo. La entrada es gratuita los miércoles a partir de las seis de la tarde. Les recordamos que no está permitido hacer fotos con flash en las salas.",
+    translation: "Welcome to the Museum of Contemporary Art. Admission is free on Wednesdays starting at 6 p.m. We remind you that flash photography is not permitted in the galleries.",
+    questions: [
+      { prompt: "When is admission free?", options: ["Every Sunday", "Wednesdays from 6 p.m.", "Fridays all day", "Mondays at noon"], correct: 1, explanation: "'los miércoles a partir de las seis de la tarde'." },
+      { prompt: "What is prohibited?", options: ["Backpacks", "Flash photography", "Audio guides", "Sketching"], correct: 1, explanation: "'no está permitido hacer fotos con flash'." },
+    ],
+    dictation: [
+      { sentence: "La entrada es gratuita los miércoles.", translation: "Admission is free on Wednesdays." },
+      { sentence: "No está permitido hacer fotos con flash.", translation: "Flash photography is not permitted." },
+    ],
+  },
+  {
+    id: "es-b2-listen-podcast",
+    languageCode: "es-ES",
+    level: "B2",
+    title: "Sustainable Cities Podcast",
+    context: "Urban planning interview",
+    transcript: "Cuando una ciudad amplía sus carriles bici y sus zonas peatonales, el comercio local suele beneficiarse. Aunque al principio algunos vecinos dudan, pronto valoran la reducción del ruido y la mejora del aire.",
+    translation: "When a city expands its bike lanes and pedestrian zones, local shops usually benefit. Although some residents doubt it at first, they soon appreciate the reduced noise and cleaner air.",
+    questions: [
+      { prompt: "Who tends to benefit from pedestrian zones?", options: ["Highway tolls", "Local businesses", "Parking garages", "Airlines"], correct: 1, explanation: "'el comercio local suele beneficiarse'." },
+      { prompt: "What do residents come to appreciate?", options: ["Faster cars", "Less noise and better air", "Lower taxes", "Taller buildings"], correct: 1, explanation: "'la reducción del ruido y la mejora del aire'." },
+    ],
+    dictation: [
+      { sentence: "El comercio local suele beneficiarse.", translation: "Local commerce tends to benefit." },
+      { sentence: "Valoran la reducción del ruido.", translation: "They appreciate the reduction in noise." },
+    ],
+  },
+  {
+    id: "es-c1-listen-editorial",
+    languageCode: "es-ES",
+    level: "C1",
+    title: "Education Reform Commentary",
+    context: "News analysis",
+    transcript: "No basta con dotar a las aulas de dispositivos digitales si no se acompaña esa inversión de formación continua para el profesorado. De lo contrario, la brecha educativa corre el riesgo de ampliarse.",
+    translation: "It is not enough to equip classrooms with digital devices if that investment is not accompanied by ongoing teacher training. Otherwise, the educational gap risks widening.",
+    questions: [
+      { prompt: "What must accompany classroom hardware investments?", options: ["Longer exams", "Ongoing teacher training", "New uniforms", "Smaller libraries"], correct: 1, explanation: "'formación continua para el profesorado'." },
+      { prompt: "What risk is mentioned if training is missing?", options: ["Lower attendance", "Widening the educational gap", "Higher tuition", "Teacher strikes"], correct: 1, explanation: "'la brecha educativa corre el riesgo de ampliarse'." },
+    ],
+    dictation: [
+      { sentence: "Se necesita formación continua para el profesorado.", translation: "Ongoing training for teachers is needed." },
+      { sentence: "La brecha educativa podría ampliarse.", translation: "The educational gap could widen." },
+    ],
+  },
+  {
+    id: "es-c2-listen-culture",
+    languageCode: "es-ES",
+    level: "C2",
+    title: "Literary Translation Lecture",
+    context: "University seminar",
+    transcript: "Traducir una novela no consiste en sustituir vocablos de manera mecánica, sino en recrear el ritmo, la ironía y el registro social del original sin traicionar la naturalidad de la lengua de llegada.",
+    translation: "Translating a novel does not consist of replacing words mechanically, but of recreating the rhythm, irony, and social register of the original without betraying the naturalness of the target language.",
+    questions: [
+      { prompt: "What should a literary translator recreate?", options: ["Only literal definitions", "Rhythm, irony, and social register", "Footnotes only", "Page numbers"], correct: 1, explanation: "'el ritmo, la ironía y el registro social'." },
+      { prompt: "What must not be betrayed?", options: ["The cover design", "The naturalness of the target language", "The publisher's deadline", "Word count"], correct: 1, explanation: "'la naturalidad de la lengua de llegada'." },
+    ],
+    dictation: [
+      { sentence: "Traducir requiere recrear el ritmo del original.", translation: "Translating requires recreating the rhythm of the original." },
+      { sentence: "Hay que respetar la lengua de llegada.", translation: "One must respect the target language." },
+    ],
+  },
+
+  // FRENCH (fr-FR)
+  {
+    id: "fr-a1-listen-boulangerie",
+    languageCode: "fr-FR",
+    level: "A1",
+    title: "At the Parisian Bakery",
+    context: "Everyday shop interaction",
+    transcript: "Bonjour madame ! Je voudrais une baguette tradition et deux croissants, s'il vous plaît. Très bien, cela fait trois euros quatre-vingts. Merci beaucoup, bonne journée !",
+    translation: "Hello madam! I would like a traditional baguette and two croissants, please. Very well, that comes to three euros eighty. Thank you very much, have a great day!",
+    questions: [
+      { prompt: "What does the customer buy?", options: ["Two baguettes", "One baguette and two croissants", "One croissant and coffee", "Bread and cheese"], correct: 1, explanation: "'une baguette tradition et deux croissants'." },
+      { prompt: "How much is the total?", options: ["€3.20", "€3.80", "€4.80", "€2.80"], correct: 1, explanation: "'trois euros quatre-vingts' = €3.80." },
+    ],
+    dictation: [
+      { sentence: "Je voudrais deux croissants, s'il vous plaît.", translation: "I would like two croissants, please." },
+      { sentence: "Merci beaucoup, bonne journée !", translation: "Thank you very much, have a nice day!" },
+    ],
+  },
+  {
+    id: "fr-a2-listen-metro",
+    languageCode: "fr-FR",
+    level: "A2",
+    title: "Metro Service Notice",
+    context: "Public transport announcement",
+    transcript: "Mesdames et messieurs, en raison d'un incident technique, le trafic est ralenti sur la ligne quatre en direction de Porte de Clignancourt. Nous vous remercions de votre patience.",
+    translation: "Ladies and gentlemen, due to a technical incident, service is slowed on line 4 toward Porte de Clignancourt. We thank you for your patience.",
+    questions: [
+      { prompt: "Which metro line is affected?", options: ["Line 1", "Line 4", "Line 7", "Line 14"], correct: 1, explanation: "'sur la ligne quatre'." },
+      { prompt: "Why is traffic slowed?", options: ["Heavy rain", "A technical incident", "A strike", "Roadworks"], correct: 1, explanation: "'en raison d'un incident technique'." },
+    ],
+    dictation: [
+      { sentence: "Le trafic est ralenti sur la ligne quatre.", translation: "Traffic is slowed on line four." },
+      { sentence: "Nous vous remercions de votre patience.", translation: "We thank you for your patience." },
+    ],
+  },
+  {
+    id: "fr-b1-listen-library",
+    languageCode: "fr-FR",
+    level: "B1",
+    title: "Library Membership Info",
+    context: "Front desk explanation",
+    transcript: "Avec votre carte de bibliothèque, vous pouvez emprunter jusqu'à dix livres pendant trois semaines. Si vous avez besoin de plus de temps, il suffit de prolonger le prêt sur notre site internet.",
+    translation: "With your library card, you can borrow up to ten books for three weeks. If you need more time, simply renew the loan on our website.",
+    questions: [
+      { prompt: "How long is the standard loan period?", options: ["One week", "Two weeks", "Three weeks", "One month"], correct: 2, explanation: "'pendant trois semaines'." },
+      { prompt: "How can you extend a loan?", options: ["Only in person", "On the website", "By letter", "Extensions are not allowed"], correct: 1, explanation: "'prolonger le prêt sur notre site internet'." },
+    ],
+    dictation: [
+      { sentence: "Vous pouvez emprunter dix livres.", translation: "You can borrow ten books." },
+      { sentence: "Il suffit de prolonger le prêt en ligne.", translation: "You just need to renew the loan online." },
+    ],
+  },
+  {
+    id: "fr-b2-listen-culture",
+    languageCode: "fr-FR",
+    level: "B2",
+    title: "Independent Bookshops",
+    context: "Cultural radio segment",
+    transcript: "Bien que le commerce en ligne progresse, les librairies indépendantes conservent un public fidèle. Les lecteurs apprécient surtout les conseils personnalisés et les rencontres avec les auteurs.",
+    translation: "Although online retail is growing, independent bookshops retain a loyal audience. Readers especially value personalized recommendations and author events.",
+    questions: [
+      { prompt: "What helps independent bookshops keep loyal readers?", options: ["24-hour delivery", "Personalized advice and author events", "Free coffee", "Discount coupons"], correct: 1, explanation: "'les conseils personnalisés et les rencontres avec les auteurs'." },
+      { prompt: "What trend is contrasted in the first clause?", options: ["Print costs", "Growth of online retail", "Library closures", "Newspapers"], correct: 1, explanation: "'Bien que le commerce en ligne progresse'." },
+    ],
+    dictation: [
+      { sentence: "Les librairies conservent un public fidèle.", translation: "Bookshops retain a loyal audience." },
+      { sentence: "Les lecteurs apprécient les conseils personnalisés.", translation: "Readers appreciate personalized advice." },
+    ],
+  },
+  {
+    id: "fr-c1-listen-energy",
+    languageCode: "fr-FR",
+    level: "C1",
+    title: "Energy Transition Brief",
+    context: "Economic briefing",
+    transcript: "L'essor des énergies renouvelables suppose non seulement de nouvelles capacités de production, mais aussi une modernisation profonde des réseaux afin d'absorber les variations saisonnières.",
+    translation: "The rise of renewable energy requires not only new generation capacity, but also a deep modernization of grids in order to absorb seasonal variations.",
+    questions: [
+      { prompt: "Besides new capacity, what is required?", options: ["Lower demand", "Deep grid modernization", "Fewer subsidies", "Coal reserves"], correct: 1, explanation: "'une modernisation profonde des réseaux'." },
+      { prompt: "What is the goal of modernizing grids?", options: ["Cut staff", "Absorb seasonal variations", "Export gas", "Build highways"], correct: 1, explanation: "'afin d'absorber les variations saisonnières'." },
+    ],
+    dictation: [
+      { sentence: "Il faut une modernisation profonde des réseaux.", translation: "A deep modernization of the grids is needed." },
+      { sentence: "Cela permet d'absorber les variations saisonnières.", translation: "That makes it possible to absorb seasonal variations." },
+    ],
+  },
+  {
+    id: "fr-c2-listen-cinema",
+    languageCode: "fr-FR",
+    level: "C2",
+    title: "Film Criticism Roundtable",
+    context: "Arts review",
+    transcript: "Aussi séduisante que soit la photographie du film, le scénario souffre d'ellipses trop abruptes qui privent certains personnages de la nuance psychologique qu'exigeait le sujet.",
+    translation: "However captivating the film's cinematography may be, the screenplay suffers from overly abrupt ellipses that deprive certain characters of the psychological nuance the subject demanded.",
+    questions: [
+      { prompt: "What aspect of the film does the critic praise?", options: ["The dialogue", "The cinematography", "The pacing", "The soundtrack"], correct: 1, explanation: "'Aussi séduisante que soit la photographie'." },
+      { prompt: "What is the main criticism?", options: ["Too long", "Abrupt ellipses reducing psychological nuance", "Poor casting", "Predictable ending"], correct: 1, explanation: "'ellipses trop abruptes qui privent certains personnages de la nuance psychologique'." },
+    ],
+    dictation: [
+      { sentence: "La photographie du film est séduisante.", translation: "The film's cinematography is captivating." },
+      { sentence: "Le scénario manque de nuance psychologique.", translation: "The screenplay lacks psychological nuance." },
+    ],
+  },
+
+  // ITALIAN (it-IT)
+  {
+    id: "it-a1-listen-gelato",
+    languageCode: "it-IT",
+    level: "A1",
+    title: "Ordering Gelato",
+    context: "Gelateria counter",
+    transcript: "Buonasera! Vorrei un cono medio con pistacchio e limone, per favore. Ecco a lei, sono tre euro. Grazie mille e arrivederci!",
+    translation: "Good evening! I would like a medium cone with pistachio and lemon, please. Here you are, that is three euros. Thank you very much and goodbye!",
+    questions: [
+      { prompt: "Which flavors are ordered?", options: ["Chocolate and vanilla", "Pistachio and lemon", "Strawberry and mint", "Hazelnut and coffee"], correct: 1, explanation: "'pistacchio e limone'." },
+      { prompt: "How much does it cost?", options: ["€2", "€3", "€4", "€5"], correct: 1, explanation: "'sono tre euro'." },
+    ],
+    dictation: [
+      { sentence: "Vorrei un cono medio, per favore.", translation: "I would like a medium cone, please." },
+      { sentence: "Grazie mille e arrivederci!", translation: "Thank you very much and goodbye!" },
+    ],
+  },
+  {
+    id: "it-a2-listen-market",
+    languageCode: "it-IT",
+    level: "A2",
+    title: "At the Local Market",
+    context: "Fruit stall chat",
+    transcript: "Oggi abbiamo pesche fresche della Sicilia e pomodori maturi. Se prende due chili di frutta, le faccio un piccolo sconto.",
+    translation: "Today we have fresh peaches from Sicily and ripe tomatoes. If you take two kilos of fruit, I will give you a small discount.",
+    questions: [
+      { prompt: "Where are the peaches from?", options: ["Tuscany", "Sicily", "Piedmont", "Lombardy"], correct: 1, explanation: "'pesche fresche della Sicilia'." },
+      { prompt: "How do you get a discount?", options: ["Pay in cash", "Buy two kilos of fruit", "Come before noon", "Bring a bag"], correct: 1, explanation: "'Se prende due chili di frutta'." },
+    ],
+    dictation: [
+      { sentence: "Oggi abbiamo pesche fresche.", translation: "Today we have fresh peaches." },
+      { sentence: "Le faccio un piccolo sconto.", translation: "I will give you a small discount." },
+    ],
+  },
+  {
+    id: "it-b1-listen-hotel",
+    languageCode: "it-IT",
+    level: "B1",
+    title: "Hotel Check-In Briefing",
+    context: "Reception desk",
+    transcript: "La sua camera si trova al terzo piano ed è già pronta. La colazione viene servita sulla terrazza dalle sette alle dieci. Se desidera una mappa del centro, gliela consegno subito.",
+    translation: "Your room is on the third floor and is already ready. Breakfast is served on the terrace from seven to ten. If you would like a map of the center, I'll hand you one right away.",
+    questions: [
+      { prompt: "Where is breakfast served?", options: ["In the lobby", "On the terrace", "In the garden", "In the room"], correct: 1, explanation: "'sulla terrazza dalle sette alle dieci'." },
+      { prompt: "Which floor is the room on?", options: ["First floor", "Second floor", "Third floor", "Fourth floor"], correct: 2, explanation: "'al terzo piano'." },
+    ],
+    dictation: [
+      { sentence: "La sua camera è al terzo piano.", translation: "Your room is on the third floor." },
+      { sentence: "La colazione viene servita sulla terrazza.", translation: "Breakfast is served on the terrace." },
+    ],
+  },
+  {
+    id: "it-b2-listen-design",
+    languageCode: "it-IT",
+    level: "B2",
+    title: "Italian Craft & Design",
+    context: "Exhibition audio guide",
+    transcript: "Il design italiano nasce spesso dal dialogo tra artigianato tradizionale e innovazione industriale. Proprio questa combinazione consente di creare oggetti funzionali ma durevoli nel tempo.",
+    translation: "Italian design is often born from the dialogue between traditional craftsmanship and industrial innovation. Precisely this combination makes it possible to create functional yet lasting objects.",
+    questions: [
+      { prompt: "What two elements shape Italian design here?", options: ["Fashion and cinema", "Craftsmanship and industrial innovation", "Tourism and cuisine", "Music and architecture"], correct: 1, explanation: "'artigianato tradizionale e innovazione industriale'." },
+      { prompt: "What quality of objects is highlighted?", options: ["Disposable", "Functional and durable", "Purely decorative", "Heavy"], correct: 1, explanation: "'funzionali ma durevoli nel tempo'." },
+    ],
+    dictation: [
+      { sentence: "Il design nasce dal dialogo con l'artigianato.", translation: "Design is born from dialogue with craftsmanship." },
+      { sentence: "Crea oggetti funzionali e durevoli.", translation: "It creates functional and durable objects." },
+    ],
+  },
+  {
+    id: "it-c1-listen-heritage",
+    languageCode: "it-IT",
+    level: "C1",
+    title: "Restoring Historic Centers",
+    context: "Documentary excerpt",
+    transcript: "Tutelare un centro storico non significa trasformarlo in un museo immobile, bensì conciliare la conservazione architettonica con le esigenze quotidiane dei residenti.",
+    translation: "Protecting a historic center does not mean turning it into a static museum, but rather reconciling architectural preservation with the daily needs of residents.",
+    questions: [
+      { prompt: "What should historic centers NOT become?", options: ["Pedestrian zones", "Static museums", "Commercial streets", "University towns"], correct: 1, explanation: "'non significa trasformarlo in un museo immobile'." },
+      { prompt: "What must preservation be balanced with?", options: ["Hotel profits", "Residents' daily needs", "Highway access", "Skyscrapers"], correct: 1, explanation: "'le esigenze quotidiane dei residenti'." },
+    ],
+    dictation: [
+      { sentence: "Bisogna conciliare conservazione e vita quotidiana.", translation: "One must reconcile preservation and daily life." },
+      { sentence: "Il centro storico non è un museo immobile.", translation: "The historic center is not a static museum." },
+    ],
+  },
+  {
+    id: "it-c2-listen-policy",
+    languageCode: "it-IT",
+    level: "C2",
+    title: "Coastal Climate Adaptation",
+    context: "Conference keynote",
+    transcript: "Qualora gli interventi infrastrutturali non vengano pianificati con un orizzonte pluriennale, i costi di emergenza finiranno per superare di gran lunga quelli della prevenzione.",
+    translation: "Should infrastructure measures fail to be planned on a multi-year horizon, emergency costs will end up far exceeding those of prevention.",
+    questions: [
+      { prompt: "What planning horizon is advocated?", options: ["Quarterly", "Multi-year", "Weekly", "Ad-hoc"], correct: 1, explanation: "'un orizzonte pluriennale'." },
+      { prompt: "What happens without long-term planning?", options: ["Projects finish early", "Emergency costs far exceed prevention costs", "Funding increases", "Tourism doubles"], correct: 1, explanation: "'i costi di emergenza finiranno per superare ... quelli della prevenzione'." },
+    ],
+    dictation: [
+      { sentence: "Occorre pianificare con un orizzonte pluriennale.", translation: "It is necessary to plan with a multi-year horizon." },
+      { sentence: "La prevenzione costa meno dell'emergenza.", translation: "Prevention costs less than emergency." },
+    ],
+  },
+
+  // ENGLISH (en-GB)
+  {
+    id: "en-a1-listen-shop",
+    languageCode: "en-GB",
+    level: "A1",
+    title: "At the Bookshop",
+    context: "Short customer exchange",
+    transcript: "Good afternoon! Do you have a city map of London? Yes, they are right next to the travel guides on the second shelf. That will be five pounds, please.",
+    translation: "Everyday bookshop exchange asking for a map and its price.",
+    questions: [
+      { prompt: "Where are the city maps located?", options: ["By the door", "Next to the travel guides on the second shelf", "Behind the counter", "Upstairs"], correct: 1, explanation: "'next to the travel guides on the second shelf'." },
+      { prompt: "How much is the map?", options: ["£3", "£4", "£5", "£6"], correct: 2, explanation: "'five pounds'." },
+    ],
+    dictation: [
+      { sentence: "Do you have a city map of London?", translation: "Polite shop question." },
+      { sentence: "That will be five pounds, please.", translation: "Stating the price politely." },
+    ],
+  },
+  {
+    id: "en-a2-listen-station",
+    languageCode: "en-GB",
+    level: "A2",
+    title: "Rail Service Update",
+    context: "Station loudspeaker",
+    transcript: "The 10:15 service to Oxford is now boarding at platform seven. Please remember to keep your belongings with you at all times and stand clear of the closing doors.",
+    translation: "Standard British rail boarding announcement.",
+    questions: [
+      { prompt: "Where is the train going?", options: ["Cambridge", "Oxford", "Bristol", "York"], correct: 1, explanation: "'service to Oxford'." },
+      { prompt: "Which platform is it boarding from?", options: ["Platform 5", "Platform 7", "Platform 10", "Platform 15"], correct: 1, explanation: "'at platform seven'." },
+    ],
+    dictation: [
+      { sentence: "The train to Oxford is boarding at platform seven.", translation: "Boarding announcement." },
+      { sentence: "Please keep your belongings with you.", translation: "Safety reminder." },
+    ],
+  },
+  {
+    id: "en-b1-listen-meeting",
+    languageCode: "en-GB",
+    level: "B1",
+    title: "Project Kick-off Reminder",
+    context: "Workplace voice note",
+    transcript: "Hi everyone, just a quick heads-up that we've moved tomorrow's design review from ten to eleven thirty so our colleagues in Dublin can join. Please upload your slides beforehand.",
+    translation: "Colleague rescheduling a review meeting.",
+    questions: [
+      { prompt: "What is the new meeting time?", options: ["10:00", "11:00", "11:30", "12:30"], correct: 2, explanation: "'moved ... from ten to eleven thirty'." },
+      { prompt: "What should team members do before the call?", options: ["Book a room", "Upload their slides", "Call Dublin", "Print handouts"], correct: 1, explanation: "'Please upload your slides beforehand'." },
+    ],
+    dictation: [
+      { sentence: "We moved tomorrow's review to eleven thirty.", translation: "Rescheduling update." },
+      { sentence: "Please upload your slides beforehand.", translation: "Preparation request." },
+    ],
+  },
+  {
+    id: "en-b2-listen-radio",
+    languageCode: "en-GB",
+    level: "B2",
+    title: "Community Gardens Feature",
+    context: "Radio lifestyle segment",
+    transcript: "Over the past five years, dozens of unused urban plots have been turned into shared vegetable gardens. Organizers say the biggest benefit isn't just fresh produce, but stronger ties between neighbors.",
+    translation: "Feature on urban community gardens.",
+    questions: [
+      { prompt: "What is cited as the biggest benefit?", options: ["Lower rent", "Stronger ties between neighbors", "Free tools", "Export crops"], correct: 1, explanation: "'stronger ties between neighbors'." },
+      { prompt: "What were the spaces before?", options: ["Schools", "Unused urban plots", "Car factories", "Parks"], correct: 1, explanation: "'unused urban plots'." },
+    ],
+    dictation: [
+      { sentence: "Unused urban plots became shared gardens.", translation: "Summary sentence." },
+      { sentence: "The biggest benefit is stronger neighborhood ties.", translation: "Key takeaway." },
+    ],
+  },
+  {
+    id: "en-c1-listen-science",
+    languageCode: "en-GB",
+    level: "C1",
+    title: "Sleep & Memory Research",
+    context: "Science podcast excerpt",
+    transcript: "While short naps can restore alertness in the afternoon, researchers emphasize that deep overnight sleep remains indispensable for consolidating complex skills and long-term vocabulary.",
+    translation: "Neuroscience podcast snippet on sleep and learning.",
+    questions: [
+      { prompt: "What do short naps help with?", options: ["Replacing night sleep", "Restoring afternoon alertness", "Memorizing textbooks", "Eliminating fatigue permanently"], correct: 1, explanation: "'restore alertness in the afternoon'." },
+      { prompt: "What is deep overnight sleep indispensable for?", options: ["Running faster", "Consolidating complex skills and vocabulary", "Waking early", "Dream recall"], correct: 1, explanation: "'consolidating complex skills and long-term vocabulary'." },
+    ],
+    dictation: [
+      { sentence: "Deep overnight sleep remains indispensable.", translation: "Academic statement." },
+      { sentence: "Short naps can restore afternoon alertness.", translation: "Contrastive observation." },
+    ],
+  },
+  {
+    id: "en-c2-listen-editorial",
+    languageCode: "en-GB",
+    level: "C2",
+    title: "Editorial on Public Data",
+    context: "Policy commentary",
+    transcript: "Rarely has raw transparency alone guaranteed public trust; what matters equally is whether citizens are given the context and analytical tools to interpret the figures responsibly.",
+    translation: "High-register policy commentary using inversion and a wh-cleft.",
+    questions: [
+      { prompt: "What does the commentator argue is insufficient on its own?", options: ["Public debate", "Raw transparency", "Press freedom", "Local elections"], correct: 1, explanation: "'Rarely has raw transparency alone guaranteed public trust'." },
+      { prompt: "What else is required?", options: ["Simpler laws", "Context and analytical tools", "Private audits", "Shorter reports"], correct: 1, explanation: "'the context and analytical tools to interpret the figures'." },
+    ],
+    dictation: [
+      { sentence: "Rarely has raw transparency alone guaranteed trust.", translation: "Negative inversion example." },
+      { sentence: "Citizens need context to interpret the figures.", translation: "Core policy point." },
+    ],
+  },
+];

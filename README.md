@@ -1,406 +1,243 @@
-# 🌱 Verve — Learn languages. Find your voice.
-
-<p align="center">
-  <strong>A free, playful, and personalized language-learning platform.</strong>
-  <br />
-  Learn at your own pace, build real-world vocabulary, practice conversations, and make progress every day.
-</p>
-
-<p align="center">
-  <img src="https://img.shields.io/badge/Status-Active-12B981?style=for-the-badge" alt="Status: Active" />
-  <img src="https://img.shields.io/badge/Price-100%25%20Free-12B981?style=for-the-badge" alt="100% Free" />
-  <img src="https://img.shields.io/badge/Next.js-16-black?style=for-the-badge&logo=next.js" alt="Next.js 16" />
-  <img src="https://img.shields.io/badge/TypeScript-Ready-3178C6?style=for-the-badge&logo=typescript" alt="TypeScript" />
-</p>
+<div align="center">
 
 ---
 
-## ✨ What is Verve?
+## ✨ At a Glance
 
-**Verve** is a language-learning application built around one simple idea: learning a new language should be accessible, enjoyable, and genuinely useful.
+Verve combines structured CEFR courses, dedicated grammar guides, standalone listening and writing labs, verb conjugation drills, interactive conversations, spaced-repetition vocabulary revision, and placement tests into one cohesive learning workspace.
 
-Inspired by the playful experience of modern language-learning platforms, Verve combines structured courses, interactive lessons, vocabulary practice, revision, and conversational exercises into one learning experience.
-
-No subscriptions. No energy systems. No artificial restrictions.
-
-Just learn.
-
-Whether you're starting from zero or looking to improve your existing skills, Verve helps you build a consistent learning habit and develop practical language abilities.
-
-### 💚 Our philosophy
-
-- **Free for everyone:** No premium subscriptions or paywalled learning features.
-- **Learn at your own pace:** No pressure, energy limits, or artificial deadlines.
-- **Learn by doing:** Interactive lessons, practical exercises, and conversations.
-- **Track real progress:** Meaningful statistics based on actual learning activity.
-- **Build lasting knowledge:** Vocabulary revision and spaced repetition help reinforce what you've learned.
+| Curriculum & Skills            | Coverage                                                                                    |
+| ------------------------------ | ------------------------------------------------------------------------------------------- |
+| 🌍 **Playable Courses**  | **54 courses** — 9 languages × 6 CEFR tiers (`A1`–`C2`), 20 lessons per course |
+| 🗣️ **Conversations**   | **231 authored scenarios** (at least 4 per CEFR level per language)                   |
+| ✍️ **Verbs & Tenses**  | **144 core verbs** (16 per language across 12–14 A1–C2 tenses)                      |
+| 📘 **Grammar Guide**     | **54 reference guides** (A1–C2 rules, tables, TTS examples & quick checks)           |
+| 🎧 **Listening Lab**     | **54 audio labs** (normal & slow neural speech, comprehension & dictation)            |
+| 📝 **Writing Studio**    | **54 writing labs** (guided drills & CEFR compositions with live rubric checks)       |
+| 🎯 **Placement Tests**   | **9 full 6-band assessments** (24 questions per language, 4 per CEFR tier)            |
+| 🌐 **Interface Locales** | **4 UI languages** — English, French, Arabic (full RTL), and Spanish                 |
 
 ---
 
 ## 📸 Screenshots
 
-### Dashboard
-![Verve Dashboard](docs/screenshots/dashboard.png)
-
-### Structured Courses
-![Verve Courses](docs/screenshots/courses.png)
-
-### Interactive Conversations
-![Verve Conversations](docs/screenshots/conversations.png)
-
-### Vocabulary Garden
-![Verve Vocabulary](docs/screenshots/vocabulary.png)
-
-### Profile & Cartoonish Avatars
-![Verve Settings and Avatars](docs/screenshots/settings.png)
+<table>
+  <tr>
+    <td width="50%" align="center">
+      <strong>📊 Personalized Dashboard</strong><br /><br />
+      <img src="docs/screenshots/dashboard.png" alt="Verve Dashboard" />
+    </td>
+    <td width="50%" align="center">
+      <strong>📚 Structured Courses (A1–C2)</strong><br /><br />
+      <img src="docs/screenshots/courses.png" alt="Verve Courses" />
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" align="center">
+      <strong>🗣️ Interactive Conversations</strong><br /><br />
+      <img src="docs/screenshots/conversations.png" alt="Verve Conversations" />
+    </td>
+    <td width="50%" align="center">
+      <strong>✍️ Verbs & Tenses Lab</strong><br /><br />
+      <img src="docs/screenshots/verbs.png" alt="Verve Verbs & Tenses" />
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" align="center">
+      <strong>📖 Vocabulary Garden</strong><br /><br />
+      <img src="docs/screenshots/vocabulary.png" alt="Verve Vocabulary" />
+    </td>
+    <td width="50%" align="center">
+      <strong>⚙️ Profile, Avatars & Verification</strong><br /><br />
+      <img src="docs/screenshots/settings.png" alt="Verve Settings and Avatars" />
+    </td>
+  </tr>
+</table>
 
 ---
 
-## 🌍 Languages
+## 🌍 Languages & Curriculum
 
-Verve offers **54 playable courses** — nine languages × six CEFR tiers (A1–C2):
+Courses are organized **by country**, and every language tracks its own independent A1–C2 progress, vocabulary mastery, revision schedule, and placement floor.
 
-| Language | Available content |
-|---|---|
-| 🇩🇪 German | A1 – C2 (complete) |
-| 🇪🇸 Spanish | A1 – C2 (complete) |
-| 🇫🇷 French | A1 – C2 (complete) |
-| 🇮🇹 Italian | A1 – C2 (complete) |
-| 🇬🇧 English | A1 – C2 (complete) |
-| 🇷🇺 Russian | A1 – C2 (complete) |
-| 🇸🇦 Arabic | A1 – C2 (complete) |
-| 🇯🇵 Japanese | A1 – C2 (complete) |
-| 🇹🇷 Turkish | A1 – C2 (complete) |
+| Language                | Code      | CEFR Tiers | Highlights                                                                          |
+| ----------------------- | --------- | ---------- | ----------------------------------------------------------------------------------- |
+| 🇩🇪 **German**   | `de-DE` | A1 – C2   | Handcrafted A1 course, V2/case grammar guides, 16 core verbs, A1–C2 skills         |
+| 🇪🇸 **Spanish**  | `es-ES` | A1 – C2   | Enriched A1 authentic materials, *ser/estar* & subjunctive guides, A1–C2 skills  |
+| 🇫🇷 **French**   | `fr-FR` | A1 – C2   | Enriched A1 authentic materials, partitives & *subjonctif* guides, A1–C2 skills  |
+| 🇮🇹 **Italian**  | `it-IT` | A1 – C2   | Enriched A1 authentic materials, articulated prepositions & *congiuntivo*, A1–C2 |
+| 🇬🇧 **English**  | `en-GB` | A1 – C2   | Enriched A1 authentic materials, British usage, inversion & hedging, A1–C2         |
+| 🇷🇺 **Russian**  | `ru-RU` | A1 – C2   | Cyrillic support, aspect pairs, motion verbs & cases, A1–C2 skills                 |
+| 🇸🇦 **Arabic**   | `ar-SA` | A1 – C2   | RTL script & bidi rendering, Idafa, derived verb measures & MSA, A1–C2 skills      |
+| 🇯🇵 **Japanese** | `ja-JP` | A1 – C2   | Kana/kanji support, core particles, て-form & keigo guides, A1–C2 skills           |
+| 🇹🇷 **Turkish**  | `tr-TR` | A1 – C2   | Vowel harmony, evidential `-mIş`, converbs & voice stacking, A1–C2 skills       |
 
-Every course includes **20 lessons organized into 4 units**, with CEFR-aligned vocabulary, grammar checks, reading and listening comprehension, and speaking tasks. German A1 is handcrafted; the remaining courses are built from structured, language-specific content banks.
-
-Courses are selected **by country**, and each country keeps its own independent A1–C2 progress, vocabulary, and placement.
+Every course contains **20 lessons organized into 4 units** (including end-of-unit reviews). All A1 courses feature authentic real-world materials (menus, transit signs, dialogues), cultural/grammar notes, and bespoke exercises, while A2–C2 courses build on CEFR-aligned, language-specific banks.
 
 ---
 
 ## 🚀 Features
 
-Verve is more than a collection of vocabulary flashcards. It's a complete learning environment.
+### 📚 Structured Courses & Interactive Lessons (`/courses`, `/learn/[courseId]/[lessonId]`)
 
-### 📊 Personalized Dashboard
+- **9 language paths × 6 CEFR tiers (A1–C2)** with independent progress per language.
+- Multi-format lesson exercises: **multiple-choice**, **typing**, **dictation**, **word-bank assembly**, **term matching**, and **speaking**.
+- Fisher–Yates option shuffling on every attempt and retake while keeping grading intact.
+- Neural voice playback for prompts and answer options, plus XP count-ups, success bursts, and confetti celebrations (with reduced-motion support).
 
-Your learning journey starts with a dashboard that gives you a clear picture of your progress.
+### 📘 Grammar Guide (`/grammar`)
 
-- Personalized welcome and learning overview.
-- Total XP and completed lessons.
-- Current learning streak.
-- Weekly learning activity.
-- Course progress and completion.
-- Weekly lesson goals.
+- Searchable, category-filterable **A1–C2 grammar reference** for all 9 languages.
+- Core syntax patterns, concise rules, and compact reference tables (German cases, Japanese particles, Arabic verb measures, Turkish vowel harmony, Russian declensions, and more).
+- Spoken examples with neural TTS audio, **"Watch out" common-mistake callouts**, and interactive inline **quick checks**.
 
-Everything reflects your actual learning activity rather than hardcoded demonstration statistics.
+### 🎧 Listening Lab (`/listening`)
 
-### 📚 Structured Learning
+- **54 CEFR-graded listening modules** (A1–C2 across all 9 languages) powered by `/api/tts` neural voices.
+- **`1.0x` normal** and **`0.78x` slow** playback speeds, on-demand revealable transcripts with translations, comprehension questions, and interactive dictation drills with special-character helper chips.
 
-Learn through carefully organized courses and interactive lessons.
+### 📝 Writing Studio (`/writing`)
 
-- Six country-based language paths, each with all six CEFR tiers (A1–C2).
-- Country and tier selectors, with independent progress for every language.
-- Structured courses with units and lessons.
-- Interactive, multi-stage lesson experiences.
-- Vocabulary introduction and comprehension.
-- Practice exercises and knowledge checks.
-- Every answer option is spoken aloud when selected, in the right language voice.
-- Answer options are shuffled with a Fisher–Yates shuffle on every test and lesson attempt (and again on retake/restart) while keeping grading intact.
-- Animated success bursts, confetti, trophy badges, and XP count-ups on completion.
-- Automatic lesson completion tracking.
-- XP rewards based on performance.
+- **54 CEFR-graded writing labs** (A1–C2 across all 9 languages) with two practice modes:
+  - **Composition Lab**: Real-world tasks scaled by level (postcards, emails, reviews, essays, policy briefs) featuring a live word-count meter, automated detection of required expressions (with diacritic/script normalization), self-checklists, and revealable model answers with TTS playback.
+  - **Guided Drills**: Targeted sentence-construction exercises with instant grading and grammar notes.
 
-### 🗣️ Conversations
+### 🗣️ Interactive Conversations (`/conversations`)
 
-Practice using your target language in conversational contexts.
+- **231 authored scenarios** (at least 4 per CEFR level per language) that automatically match your active tier.
+- Browser speech recognition where supported, neural voice playback for partner prompts and examples, and smart response normalization (case, punctuation, diacritics, German `ß`, Cyrillic `ё`).
 
-- Dedicated scenarios for **all nine languages at every CEFR level (A1–C2)**.
-- Conversations follow your active tier, so B1 learners practise B1 dialogue instead of A1.
-- Practical everyday expressions up to formal debates and ethical discussions.
-- Interactive speaking exercises with browser speech recognition where supported.
-- Natural neural voice playback for partner prompts, examples, and your own replies.
-- Animated feedback and completion celebrations.
+### ✍️ Verbs & Tenses (`/verbs`)
 
-The goal is to move beyond memorizing words and start using them naturally.
+- **144 core verbs** (16 per language) conjugated across **12–14 tenses** spanning A1–C2.
+- Full reference tables with neural audio playback for every form, plus interactive multiple-choice and typing practice drills.
 
-### ✍️ Verbs & Tenses
+### 📖 Vocabulary & 🔁 Smart Revision (`/vocabulary`, `/revision`)
 
-Master verb conjugations across Present, Past, and Future tenses for every supported language.
+- Language-specific vocabulary gardens with search, category filters, pronunciation guides, and contextual examples.
+- Spaced-repetition review queue with **Again / Hard / Good / Easy** ratings, automatic interval scheduling, and mastery classification.
 
-- Full conjugation reference tables with neural audio playback for every form.
-- Interactive practice drills in both multiple-choice and typing modes.
-- Instant feedback, streak tracking, and smart normalization across scripts and diacritics.
+### 🎯 Placement Tests (`/placement-test`)
 
-### 📖 Vocabulary
+- **6-band placement test for all 9 languages** (24 questions per language, 4 per CEFR tier).
+- Passing a band requires at least 3 of 4 correct at that band and all preceding bands. Results save to your account, activate the placed tier (e.g., `spanish-b1`), and hide lower tiers.
 
-Build your vocabulary one word at a time.
+### 📊 Dashboard, Progress, Achievements & Settings (`/dashboard`, `/progress`, `/achievements`, `/settings`)
 
-- Language-specific vocabulary collections.
-- Search and category filtering.
-- Translations and pronunciation guides.
-- Contextual example sentences.
-- Vocabulary unlocking and mastery tracking.
-- Integration with the revision system.
-
-Vocabulary progress is tracked independently for each language.
-
-### 🔁 Smart Revision
-
-Remembering what you learn is just as important as learning something new.
-
-Verve includes a vocabulary revision system based on spaced repetition.
-
-- Personalized revision queues.
-- Review scheduling based on previous answers.
-- Again, Hard, Good and Easy-style review ratings.
-- Automatic review scheduling.
-- Vocabulary mastery classification.
-- Persistent review progress.
-- Daily revision activity tracking.
-
-The system prioritizes words that need reinforcement, helping you retain vocabulary over time.
-
-### 🎯 Placement Tests
-
-Not everyone starts at the same level.
-
-Verve includes a **6-band placement test for every language** (24 questions per language, 4 per CEFR band).
-
-The assessment covers:
-
-- Grammar.
-- Vocabulary.
-- Reading comprehension.
-- Everyday language usage.
-
-Passing a band requires at least 3 of 4 correct at that band and every preceding band. Answer choices are shuffled for each attempt. Your result is saved to your account, sets your active course to the recommended CEFR tier (for example, `spanish-b1`), and hides all tiers below your placed level. You can retake the test at any time to update your placement.
-
-### 📈 Progress & Statistics
-
-See how far you've come.
-
-Verve tracks meaningful learning activity across your languages.
-
-- Total XP earned.
-- Completed lessons.
-- Current and historical learning streaks.
-- Average lesson scores.
-- Vocabulary unlocked.
-- Vocabulary mastered.
-- Vocabulary currently being learned.
-- Revision activity.
-- Weekly learning activity.
-- Language-specific course progress.
-
-Progress is separated by language, so learning French doesn't overwrite your German achievements.
-
-### 🏆 Achievements
-
-Celebrate your milestones along the way.
-
-Achievements unlock automatically based on learning activity, including:
-
-- Completing lessons.
-- Unlocking vocabulary.
-- Mastering vocabulary.
-- Maintaining learning streaks.
-- Completing revision sessions.
-- Accumulating XP.
-
-Keep learning, collect achievements, and watch your progress grow!
-
-### ⚙️ Personalization & Settings
-
-Make Verve feel like your own learning space.
-
-Available preferences include:
-
-- Cartoonish profile avatar (12 selectable characters).
-- Display name.
-- Weekly lesson goal.
-- Learning focus.
-- Light and dark themes.
-- **Interface language:** English, French, Arabic, or Spanish.
-
-The interface language can be switched from the header, authentication form, or settings page using JSON message dictionaries (`src/lib/i18n/messages/`). Choosing Arabic switches the layout to right-to-left (RTL). The saved locale syncs to your account preferences when signed in, or to local storage for guests — and never changes the target language of your courses. Appearance theme selection remains browser-specific.
-
----
-
-## 🧠 How Verve Tracks Your Progress
-
-Verve is designed around real learning activity.
-
-Completing a lesson, unlocking a word, revising vocabulary, or maintaining a streak contributes to your learning statistics.
-
-The application maintains separate progress for each language, allowing you to study multiple languages without mixing their learning histories.
-
-Your learning data includes:
-
-| Category | Tracked information |
-|---|---|
-| Lessons | Completion status, scores and XP |
-| Vocabulary | Unlocked words, review status and mastery |
-| Revision | Review history and scheduling |
-| Activity | Daily learning activity and streaks |
-| Courses | Language-specific progress and completion |
-| Achievements | Automatically unlocked milestones |
-| Preferences | Learning goals and personal settings |
-
-Your progress and preferences are persisted through the backend using MongoDB.
-
----
-
-## 🎨 The Experience
-
-Verve aims to make learning feel rewarding rather than overwhelming.
-
-- A clean, modern interface.
-- Playful gamification and rewarding interactions (success bursts, confetti, trophy badges), with reduced-motion support.
-- Light and dark themes.
-- Responsive layouts with right-to-left (RTL) support for Arabic.
-- Localized interface chrome in English, French, Arabic, and Spanish.
-- Consistent language-specific learning experiences.
-- A friendly visual identity built around Verve's signature green.
-
-<p align="center">
-  <strong>Learn a little. Practice a little. Grow a lot. 🌱</strong>
-</p>
+- **Dashboard & Progress**: Real-time XP, streaks, weekly goals, average lesson scores, vocabulary mastery, and Recharts activity visualizations scoped per language.
+- **Achievements**: Automatically unlocked milestones for lessons, vocabulary, streaks, revision sessions, and XP.
+- **Personalization & Account Security**: 12 selectable cartoon avatars, display name, weekly lesson goal, learning focus, sound effects toggle, light/dark themes, 4 UI locales (`en`, `fr`, `ar` RTL, `es`), and email verification status with one-click resend.
 
 ---
 
 ## 🛠️ Tech Stack
 
-Verve is built using modern web technologies with a focus on maintainability, scalability, and a smooth user experience.
-
-### Frontend
-
-| Technology | Purpose |
-|---|---|
-| [Next.js 16](https://nextjs.org/) | React framework and App Router |
-| [React 19](https://react.dev/) | User interface |
-| [TypeScript](https://www.typescriptlang.org/) | Type safety |
-| [Tailwind CSS 3](https://tailwindcss.com/) | Styling |
-| [Framer Motion](https://www.framer.com/motion/) | Animations and interactions |
-| [Lucide React](https://lucide.dev/) | Icons |
-| [Recharts](https://recharts.org/) | Progress visualization |
-
-### Backend & Data
-
-| Technology | Purpose |
-|---|---|
-| Next.js Route Handlers | REST API endpoints |
-| [MongoDB](https://www.mongodb.com/) | Persistent data storage |
-| [MongoDB Node.js Driver](https://www.mongodb.com/docs/drivers/node/current/) | Database connectivity |
-| [node-edge-tts](https://www.npmjs.com/package/node-edge-tts) | Free neural text-to-speech voices |
-| HTTP-only session cookies | Authenticated user sessions |
-
-### Speech & Browser Capabilities
-
-- **Neural text-to-speech** via [node-edge-tts](https://www.npmjs.com/package/node-edge-tts) and Microsoft Edge's free online neural voices (no API key), served through `/api/tts` with curated voices for German, Spanish, French, Italian, English (`en-GB`/`en-US`),Russian, Arabic, Japanese and Turkish, plus in-memory audio caching and automatic retry.
-- Automatic browser `speechSynthesis` fallback if the neural service is unavailable.
-- Browser speech recognition where supported.
-- Local appearance preferences.
+| Layer                  | Technologies                                                                                                                                                                               |
+| ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| **Frontend**     | [Next.js 16](https://nextjs.org/) (App Router), [React 19](https://react.dev/), [TypeScript 5](https://www.typescriptlang.org/), [Tailwind CSS 3](https://tailwindcss.com/)                    |
+| **UI & Motion**  | [Framer Motion](https://www.framer.com/motion/), [Lucide React](https://lucide.dev/), [Recharts](https://recharts.org/)                                                                       |
+| **Backend & DB** | Next.js Route Handlers, `src/proxy.ts` route protection, [MongoDB 7](https://www.mongodb.com/), HTTP-only session cookies, `scrypt` password hashing                                    |
+| **Speech**       | [node-edge-tts](https://www.npmjs.com/package/node-edge-tts) neural voices via `/api/tts` (in-memory caching + retry + browser `speechSynthesis` fallback) & Web Speech API recognition |
+| **Testing**      | Built-in Node.js test runner (`node --test`), ESLint 10, TypeScript strict checks                                                                                                        |
 
 ---
 
-## 🏗️ Architecture
+## ⚡ Getting Started
 
-Verve follows a feature-oriented architecture to keep the codebase organized and make future development easier.
+### Prerequisites
 
-Learning features are separated into dedicated areas, allowing courses, vocabulary, revision, progress, and other functionality to evolve independently. Interface translations live in `src/lib/i18n/messages/` and are exposed through `LocaleProvider` (`src/providers/locale-provider.tsx`), so lesson, vocabulary, and conversation content always stays in the target language.
+- **Node.js** `>= 20.19.0`
+- A running **MongoDB** instance (local or MongoDB Atlas)
 
-The application uses Next.js App Router for both its frontend and backend API.
+### 1. Install dependencies
 
-MongoDB provides persistent, account-scoped storage for user data.
+```bash
+npm install
+```
 
-### Backend structure
+### 2. Configure environment variables
 
-The REST API is organized into two main groups:
+Copy `.env.example` to `.env` and fill in your MongoDB connection:
 
-**Authentication — `/api/auth`**
+```bash
+cp .env.example .env
+```
 
-| Endpoint | Method | Description |
-|---|---|---|
-| `/api/auth/register` | POST | Create an account |
-| `/api/auth/login` | POST | Authenticate a user |
-| `/api/auth/logout` | POST | End the current session |
+| Variable           | Required   | Description                                                                 |
+| ------------------ | ---------- | --------------------------------------------------------------------------- |
+| `MONGODB_URI`    | Yes        | MongoDB connection string                                                   |
+| `MONGODB_DB`     | No         | Database name (defaults to `verve`)                                       |
+| `RESEND_API_KEY` | Production | Resend API key for email verification & password recovery                   |
+| `EMAIL_FROM`     | Production | Sender address (e.g., `Verve <no-reply@yourdomain.com>`)                  |
+| `APP_URL`        | Production | Canonical app URL for verification/reset links (defaults to request origin) |
 
-**User data — `/api/user`**
+> When `RESEND_API_KEY` is not set in local development, verification and password-reset links are logged to the server console and surfaced as local dev preview links in the UI.
 
-| Endpoint | Method | Description |
-|---|---|---|
-| `/api/user/progress` | GET / PUT | Retrieve or update learning progress |
-| `/api/user/vocabulary` | GET / PUT | Retrieve or update vocabulary data |
-| `/api/user/preferences` | GET / PATCH | Retrieve or update user preferences |
-| `/api/user/placement-test` | GET / POST | Retrieve or submit placement results and update the active tier |
-| `/api/user/achievements` | GET | Retrieve unlocked achievements |
+### 3. Run the app & verification suite
 
-All `/api/user` endpoints require an authenticated session cookie.
+```bash
+```
 
-**Speech — `/api/tts`**
+---
 
-| Endpoint | Method | Description |
-|---|---|---|
-| `/api/tts?lang=<code>&text=<text>` | GET | Stream neural speech audio (`audio/mpeg`) for supported course languages; public, with a browser speech-synthesis fallback on failure |
+## 🏗️ Architecture & API
+
+Verve follows a feature-oriented App Router architecture:
+
+- `src/app/(auth)/` — Authentication pages (`/login`, `/register`, `/forgot-password`, `/reset-password`, `/verify-email`).
+- `src/app/(learning)/` — Protected learning workspace (`/dashboard`, `/courses`, `/learn/...`, `/grammar`, `/listening`, `/writing`, `/conversations`, `/verbs`, `/vocabulary`, `/revision`, `/placement-test`, `/progress`, `/achievements`, `/settings`).
+- `src/proxy.ts` — Session-cookie route guard protecting all learning routes.
+- `src/features/` — Self-contained domain modules (`learning`, `vocabulary`, `progress`, `gamification`, `settings`).
+- `src/lib/i18n/messages/` — Synchronized JSON dictionaries (`en`, `fr`, `ar`, `es`) verified by automated key-parity tests.
+
+### REST API Endpoints
+
+The backend API is organized into three groups:
+
+#### Authentication — `/api/auth`
+
+| Endpoint                          | Method   | Description                                                            |
+| --------------------------------- | -------- | ---------------------------------------------------------------------- |
+| `/api/auth/register`            | `POST` | Create an account (rate-limited, sends email verification link)        |
+| `/api/auth/login`               | `POST` | Sign in with email & password (rate-limited by IP and email)           |
+| `/api/auth/logout`              | `POST` | End the current session and clear cookie                               |
+| `/api/auth/me`                  | `GET`  | Return current authenticated user and email verification status        |
+| `/api/auth/verify-email`        | `POST` | Consume a single-use token to verify the account email                 |
+| `/api/auth/verify-email/resend` | `POST` | Resend a verification link for the signed-in user (rate-limited)       |
+| `/api/auth/forgot-password`     | `POST` | Request a 1-hour password reset link (rate-limited, enumeration-safe)  |
+| `/api/auth/reset-password`      | `POST` | Consume a reset token, update password hash, and revoke prior sessions |
+
+#### User Data — `/api/user` *(authenticated)*
+
+| Endpoint                     | Method              | Description                                                                |
+| ---------------------------- | ------------------- | -------------------------------------------------------------------------- |
+| `/api/user/progress`       | `GET` / `PUT`   | Retrieve or update lesson completions, XP, streaks, and activity           |
+| `/api/user/vocabulary`     | `GET` / `PUT`   | Retrieve or update unlocked words and spaced-repetition review state       |
+| `/api/user/preferences`    | `GET` / `PATCH` | Retrieve or update profile, avatar, weekly goal, locale, and active course |
+| `/api/user/placement-test` | `GET` / `POST`  | Retrieve or submit placement results and update the CEFR floor             |
+| `/api/user/achievements`   | `GET`             | Retrieve unlocked achievement milestones                                   |
+
+#### Neural Speech — `/api/tts`
+
+| Endpoint                             | Method  | Description                                                                                                           |
+| ------------------------------------ | ------- | --------------------------------------------------------------------------------------------------------------------- |
+| `/api/tts?lang=<code>&text=<text>` | `GET` | Stream neural speech audio (`audio/mpeg`) for all 9 languages with in-memory caching and automatic browser fallback |
 
 ---
 
 ## 🔐 Data & Security
 
-Verve uses MongoDB to persist account-specific information.
-
-A few important implementation details:
-
-- Database connections are reused between requests.
-- Required unique and TTL indexes are created when the database is first used.
-- Authenticated user endpoints require the session cookie.
-- MongoDB credentials remain server-side.
-- Learning progress and preferences are associated with individual accounts.
-
-**Existing browser-stored progress is not automatically imported into newly created accounts.** Signing in starts a new account-scoped learning data set.
-
-### Before a public production launch
-
-Additional production hardening is recommended:
-
-- Sign-in and registration rate limiting.
-- Email verification.
-- Account recovery.
-- Deployment-specific security configuration.
+- **Password Security**: `scrypt` key derivation with per-user random salts and constant-time comparison (`timingSafeEqual`), plus dummy verification on unknown emails to mitigate timing side channels.
+- **Sessions**: Cryptographically random tokens stored as SHA-256 hashes in MongoDB (`sessions` collection with automatic TTL expiration) and set as `HttpOnly`, `SameSite=Lax` cookies (`Secure` in production).
+- **Rate Limiting**: MongoDB-backed window buckets (`auth_rate_limits` TTL collection) protecting login, registration, email verification, and password recovery with `429 Too Many Requests` and `Retry-After` headers.
+- **Single-Use Recovery & Verification Tokens**: Stored hashed in `auth_tokens` with TTL expiration; resetting a password immediately revokes all existing sessions for that account.
+- **Database Indexes**: Unique and TTL indexes are created automatically on first connection in `src/lib/server/mongodb.ts`.
 
 ---
 
-## 🗺️ What's Next?
-
-Verve is an evolving project, and there's plenty more to explore.
-
-Areas of continued development include:
-
-- Improving lesson content and curriculum quality.
-- Expanding country and language coverage.
-- Making speaking exercises more interactive.
-- Improving conversational practice.
-- Enhancing vocabulary retention and revision.
-- Refining learning analytics and personalization.
-
-The long-term vision is to make Verve a comprehensive, accessible language-learning platform for everyone.
-
----
-
-## 💚 A Little Reminder
-
-Learning a language isn't about being perfect.
-
-It's about understanding your first sentence, remembering a new word, having your first conversation, and getting a little better every day.
-
-Verve is here to make that journey enjoyable.
-
-<p align="center">
+<div align="center">
   <br />
-  <strong>🌱 Verve</strong>
-  <br />
-  <em>Find your words. Find your voice.</em>
+  <strong>Learn a little. Practice a little. Grow a lot. 🌱</strong>
   <br /><br />
-  Made with 💚 and a passion for learning.
-</p>
+  <strong>Verve</strong> — <em>Find your words. Find your voice.</em>
+</div>

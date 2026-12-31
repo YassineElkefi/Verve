@@ -21,6 +21,7 @@ import {
   isNonLatinLanguage,
   tokenizeForWordBank,
 } from "../lib/exercise-grading.ts";
+import { a1UnitEnrichments } from "./a1-enrichments.ts";
 
 export interface LanguageLessonSeed {
   title: string;
@@ -110,7 +111,11 @@ export function buildLanguageCourse(seed: LanguageCourseSeed): BuiltLanguageCour
   let questionNumber = 0;
   const units: CourseUnit[] = seed.units.map((unit, unitIndex) => {
     const unitVocabulary: VocabularyItem[] = [];
-    const grammarChecks = unit.grammarChecks ?? [];
+    const unitEnrichment = a1UnitEnrichments[seed.id]?.[unitIndex];
+    const grammarChecks = [
+      ...(unit.grammarChecks ?? []),
+      ...(unitEnrichment?.bespokeQuestions ?? []),
+    ];
 
     const lessons: CourseLesson[] = unit.lessons.map((lessonSeed, lessonIndex) => {
       const lessonNumber = unitIndex * 5 + lessonIndex + 1;
@@ -158,6 +163,21 @@ export function buildLanguageCourse(seed: LanguageCourseSeed): BuiltLanguageCour
         isReview: type === "review",
       });
 
+      const effectiveAuthenticMaterial =
+        lessonSeed.authenticMaterial ??
+        (lessonIndex === 0 || lessonIndex === 3
+          ? unitEnrichment?.authenticMaterial
+          : undefined);
+      const explanations = buildExplanations(
+        lessonSeed,
+        unit,
+        level,
+        seed.language,
+      );
+      if (unitEnrichment?.cultureNote) {
+        explanations.push(unitEnrichment.cultureNote);
+      }
+
       lessonContent[id] = {
         id,
         courseId: seed.id,
@@ -165,9 +185,9 @@ export function buildLanguageCourse(seed: LanguageCourseSeed): BuiltLanguageCour
         unitTitle: unit.title,
         introduction: lessonSeed.description,
         vocabulary,
-        explanations: buildExplanations(lessonSeed, unit, level, seed.language),
-        ...(lessonSeed.authenticMaterial
-          ? { authenticMaterial: lessonSeed.authenticMaterial }
+        explanations,
+        ...(effectiveAuthenticMaterial
+          ? { authenticMaterial: effectiveAuthenticMaterial }
           : {}),
         questions,
         speakingExercise: {

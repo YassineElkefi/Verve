@@ -10,6 +10,9 @@ const protectedRoutes = [
   "/settings",
   "/conversations",
   "/verbs",
+  "/grammar",
+  "/listening",
+  "/writing",
   "/placement-test"
 ];
 

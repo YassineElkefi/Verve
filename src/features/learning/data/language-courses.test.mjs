@@ -4,6 +4,7 @@ import test from "node:test";
 import { arabicA1Course } from "./arabic-a1.ts";
 import { englishA1Course } from "./english-a1.ts";
 import { frenchA1Course } from "./french-a1.ts";
+import { italianA1Course } from "./italian-a1.ts";
 import { japaneseA1Course } from "./japanese-a1.ts";
 import { russianA1Course } from "./russian-a1.ts";
 import { spanishA1Course } from "./spanish-a1.ts";
@@ -12,6 +13,7 @@ import { turkishA1Course } from "./turkish-a1.ts";
 const languageCourses = [
   spanishA1Course,
   frenchA1Course,
+  italianA1Course,
   englishA1Course,
   russianA1Course,
   arabicA1Course,
@@ -35,10 +37,18 @@ test("each new A1 course has four complete units with playable lessons", () => {
       assert.equal(unit.lessons.length, 5);
       assert.equal(unit.lessons[4].type, "review");
 
+      const unitAuthenticCount = unit.lessons.filter(
+        (lesson) => Boolean(course.lessonContent[lesson.id].authenticMaterial),
+      ).length;
+      assert.ok(
+        unitAuthenticCount >= 2,
+        `${course.curriculum.id} ${unit.id} should include handcrafted authentic material`,
+      );
+
       for (const lesson of unit.lessons) {
         const content = course.lessonContent[lesson.id];
         assert.ok(content.vocabulary.length >= 3);
-        assert.ok(content.explanations.length > 0);
+        assert.ok(content.explanations.length >= 4);
         assert.ok(content.speakingExercise.expectedAnswers.length > 0);
         assert.equal(content.questions.length, lesson.type === "review" ? 10 : 6);
         for (const question of content.questions) {

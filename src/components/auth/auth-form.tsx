@@ -192,12 +192,22 @@ export function AuthForm({ mode }: AuthFormProps) {
                 />
               </div>
               <div>
-                <label
-                  htmlFor="password"
-                  className="mb-2 block text-sm font-semibold"
-                >
-                  {t("auth.password")}
-                </label>
+                <div className="mb-2 flex items-center justify-between gap-2">
+                  <label
+                    htmlFor="password"
+                    className="block text-sm font-semibold"
+                  >
+                    {t("auth.password")}
+                  </label>
+                  {!isRegister && (
+                    <Link
+                      href="/forgot-password"
+                      className="text-xs font-semibold text-primary hover:underline"
+                    >
+                      {t("auth.forgotPasswordLink")}
+                    </Link>
+                  )}
+                </div>
                 <input
                   id="password"
                   type="password"
